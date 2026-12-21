@@ -19,38 +19,87 @@ from dsl import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CITY_SAMPLE_PATH = REPO_ROOT / "data" / "samples" / "city_commute_draft.json"
+SAMPLES_DIR = REPO_ROOT / "data" / "samples"
+CITY_SAMPLE_PATH = SAMPLES_DIR / "city_commute_draft.json"
+BATTERY_SAMPLE_PATH = SAMPLES_DIR / "battery_launch_6s.json"
+DATA_STORY_SAMPLE_PATH = SAMPLES_DIR / "ai_data_story_6s.json"
 
 
 class TestMotionFlowDSLAndValidator(unittest.TestCase):
-    def _load_city_scene(self) -> SceneSpec:
-        data = json.loads(CITY_SAMPLE_PATH.read_text(encoding="utf-8"))
+    def _load_scene(self, path: Path = CITY_SAMPLE_PATH) -> SceneSpec:
+        data = json.loads(path.read_text(encoding="utf-8"))
         return SceneSpec.from_dict(data)
 
-    def test_bidirectional_roundtrip_and_t5_safety(self) -> None:
-        scene = self._load_city_scene()
-        dsl_text = format_mfdsl(scene)
-        assert_t5_safe(dsl_text)
-        self.assertNotIn("{", dsl_text)
-        self.assertNotIn("}", dsl_text)
-        self.assertNotIn("<", dsl_text)
-        self.assertNotIn("\n", dsl_text)
+    def test_bidirectional_roundtrip_and_t5_safety_all_archetypes(self) -> None:
+        for sample_path in (CITY_SAMPLE_PATH, BATTERY_SAMPLE_PATH, DATA_STORY_SAMPLE_PATH):
+            with self.subTest(sample=sample_path.name):
+                scene = self._load_scene(sample_path)
+                dsl_text = format_mfdsl(scene)
+                assert_t5_safe(dsl_text)
+                self.assertNotIn("{", dsl_text)
+                self.assertNotIn("}", dsl_text)
+                self.assertNotIn("<", dsl_text)
+                self.assertNotIn("\n", dsl_text)
 
-        parsed = parse_mfdsl(dsl_text, slots=scene.slots)
-        self.assertEqual(parsed.to_dict(), scene.to_dict())
-        self.assertEqual(format_mfdsl(parsed), dsl_text)
+                parsed = parse_mfdsl(dsl_text, slots=scene.slots)
+                self.assertEqual(parsed.to_dict(), scene.to_dict())
+                self.assertEqual(format_mfdsl(parsed), dsl_text)
+
+                report = validate_scene(parsed)
+                self.assertTrue(
+                    report.valid,
+                    msg=f"{sample_path.name} failed validation: {report.to_dict()}",
+                )
 
     def test_positive_city_commute_6s(self) -> None:
-        scene = self._load_city_scene()
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         report = validate_scene(scene)
         self.assertTrue(report.valid, msg=f"Expected valid scene, got: {report.to_dict()}")
         self.assertEqual(report.issues, [])
-        # Frames 42..179 inclusive = 138 fully readable frames (matches 算法与实验设计.md §4)
         self.assertEqual(report.metrics["readableFramesByLayer"]["title"], 138)
         self.assertEqual(report.metrics["collidingFrameCount"], 0)
 
+    def test_battery_48h_slot_drop_caught_by_semantic_validator(self) -> None:
+        # Directly tests 算法与实验设计.md §4: dropping "48h" during duration compression
+        # must fail content validation even if remaining layout is clean.
+        scene = self._load_scene(BATTERY_SAMPLE_PATH)
+        required = set(scene.slots.keys())
+        scene.layers = [layer for layer in scene.layers if layer.id != "hero_metric"]
+        scene.springs = [sp for sp in scene.springs if sp.target != "hero_metric"]
+        scene.checks.no_overlap = []
+        report = validate_scene(scene, required_slots=required)
+        self.assertFalse(report.valid)
+        self.assertIn("semantic", report.failed_categories)
+        self.assertTrue(any(i.code == "REQUIRED_SLOT_MISSING" for i in report.issues))
+
+    def test_negative_new_component_syntax_and_overlap_checks(self) -> None:
+        bad_comp_dsl = (
+            "scene fps=30 frames=180 size=1920x1080 safe=0.05; "
+            "palette #041A15 #10B981 #FFFFFF; "
+            "layer ic kind=icon icon=invalid_ufo shape=triangle show=0..180 color=1; "
+            "layer ch kind=chart data=42 show=0..180 color=1; "
+            "layer rg kind=ring val=150 show=0..180 color=1;"
+        )
+        _, report = validate_mfdsl(bad_comp_dsl)
+        self.assertFalse(report.valid)
+        codes = {i.code for i in report.issues}
+        self.assertIn("UNKNOWN_ICON_NAME", codes)
+        self.assertIn("UNKNOWN_SHAPE_NAME", codes)
+        self.assertIn("INVALID_CHART_DATA", codes)
+        self.assertIn("INVALID_RING_VALUE", codes)
+
+        # Automatic card collision detection between metric and chart without explicit no_overlap
+        scene = self._load_scene(DATA_STORY_SAMPLE_PATH)
+        scene.checks.no_overlap = []
+        for layer in scene.layers:
+            if layer.id == "speed_metric":
+                layer.center = (0.45, 0.65)  # overlaps pass_chart at center=(0.34, 0.65)
+        overlap_report = validate_scene(scene)
+        self.assertFalse(overlap_report.valid)
+        self.assertTrue(any(i.code == "FORBIDDEN_OVERLAP" for i in overlap_report.issues))
+
     def test_negative_syntax_and_unknown_references(self) -> None:
-        bad_dsl = "layer ghost kind=spaceship show=0..100;"  # missing scene header
+        bad_dsl = "layer ghost kind=spaceship show=0..100;"
         parsed, report = validate_mfdsl(bad_dsl)
         self.assertIsNone(parsed)
         self.assertFalse(report.valid)
@@ -70,8 +119,7 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertIn("UNKNOWN_TARGET", codes)
 
     def test_negative_missing_required_slot_content(self) -> None:
-        # Simulates deleting the title or dropping "48h" required slot during compression
-        scene = self._load_city_scene()
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         scene.slots["t2"] = "48h BATTERY LIFE"
         report = validate_scene(scene, required_slots={"t1", "t2"})
         self.assertFalse(report.valid)
@@ -79,31 +127,26 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertTrue(any(i.code == "REQUIRED_SLOT_MISSING" for i in report.issues))
 
     def test_duration_compression_unscaled_vs_rule_baseline(self) -> None:
-        scene_6s = self._load_city_scene()
+        scene_6s = self._load_scene(CITY_SAMPLE_PATH)
 
-        # 1. Naive truncation to 4s (120 frames) without updating layer end frames -> fails temporal check
         naive_4s = copy.deepcopy(scene_6s)
         naive_4s.frames = 120
         naive_report = validate_scene(naive_4s)
         self.assertFalse(naive_report.valid)
         self.assertTrue(any(i.code == "TIME_OUT_OF_BOUNDS" for i in naive_report.issues))
 
-        # 2. Proportional scaling to 4s (120 frames) -> passes with exactly 92 readable frames (120 - 28)
         scaled_4s = scale_scene_duration(scene_6s, 120)
         scaled_4s_report = validate_scene(scaled_4s)
         self.assertTrue(scaled_4s_report.valid, msg=f"Scaled 4s failed: {scaled_4s_report.to_dict()}")
         self.assertEqual(scaled_4s_report.metrics["readableFramesByLayer"]["title"], 92)
 
-        # 3. Aggressive proportional scaling to 2.5s (75 frames) -> fails readable duration (< 60 frames),
-        #    illustrating where simple proportional scaling fails and joint temporal rescheduling is needed.
         scaled_75f = scale_scene_duration(scene_6s, 75)
         scaled_75f_report = validate_scene(scaled_75f)
         self.assertFalse(scaled_75f_report.valid)
         self.assertTrue(any(i.code == "READABLE_DURATION_TOO_SHORT" for i in scaled_75f_report.issues))
 
     def test_negative_safe_area_violation(self) -> None:
-        scene = self._load_city_scene()
-        # Shift title near left/top boundary so its bounding box crosses the 5% safe margin
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         for layer in scene.layers:
             if layer.id == "title":
                 layer.center = (0.20, 0.06)
@@ -112,8 +155,7 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertTrue(any(i.code == "SAFE_AREA_VIOLATION" and "title" in i.layers for i in report.issues))
 
     def test_negative_readable_duration_too_short(self) -> None:
-        scene = self._load_city_scene()
-        # Title finishes fade at frame 42 and disappears at frame 90 -> 48 readable frames < 60
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         for layer in scene.layers:
             if layer.id == "title":
                 layer.show = (18, 90)
@@ -122,8 +164,7 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertTrue(any(i.code == "READABLE_DURATION_TOO_SHORT" for i in report.issues))
 
     def test_negative_forbidden_train_title_overlap(self) -> None:
-        scene = self._load_city_scene()
-        # Move train path up to y=0.25 right across the title
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         for layer in scene.layers:
             if layer.id == "train":
                 layer.path = ((-0.18, 0.25), (1.18, 0.25))
@@ -135,10 +176,7 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertGreater(overlap_issues[0].frame_count or 0, 10)
 
     def test_negative_spring_overshoot_caught_on_intermediate_frames(self) -> None:
-        scene = self._load_city_scene()
-        # Resting position y=0.11 keeps title (half-height ~0.05) inside y_min=0.06 >= 0.05 safe margin,
-        # so endpoint checking alone would think it's safe!
-        # Underdamped spring from y=0.35 -> y=0.11 overshoots below y=0.08 (y_min < 0.03 < 0.05) mid-flight.
+        scene = self._load_scene(CITY_SAMPLE_PATH)
         for layer in scene.layers:
             if layer.id == "title":
                 layer.center = (0.5, 0.11)
@@ -160,16 +198,6 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         safe_issues = [i for i in report.issues if i.code == "SAFE_AREA_VIOLATION"]
         self.assertEqual(len(safe_issues), 1)
         self.assertGreater(safe_issues[0].first_frame or 0, 18)
-
-    def test_chinese_slot_decoupled_roundtrip_and_cjk_bbox(self) -> None:
-        scene = self._load_city_scene()
-        scene.slots = {"t1": "数智未来 · 城市通行"}
-        dsl_text = format_mfdsl(scene)
-        # Model-facing MF-DSL remains 100% pure ASCII for T5 compatibility
-        assert_t5_safe(dsl_text)
-        restored = parse_mfdsl(dsl_text, slots=scene.slots)
-        report = validate_scene(restored)
-        self.assertTrue(report.valid)
 
 
 if __name__ == "__main__":

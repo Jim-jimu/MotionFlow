@@ -104,6 +104,8 @@ export function defaultLayerBaseSize(
   slots: Record<string, string>,
   canvasSize: [number, number]
 ): [number, number] {
+  const wCanvas = Math.max(1, canvasSize[0]);
+  const hCanvas = Math.max(1, canvasSize[1]);
   if (layer.kind === "text") {
     if (layer.size) return layer.size;
     const text = slots[layer.slot ?? ""] ?? layer.slot ?? "";
@@ -117,15 +119,24 @@ export function defaultLayerBaseSize(
       return [0.42, 0.14];
     case "rect":
       return [0.36, 0.22];
+    case "metric":
+      return [0.36, 0.3];
+    case "chart":
+      return [0.44, 0.38];
+    case "ring":
+      return [260 / wCanvas, 260 / hCanvas];
+    case "icon":
+      return [168 / wCanvas, 168 / hCanvas];
     case "badge": {
       const text = slots[layer.slot ?? ""] ?? layer.slot ?? "TAG";
-      const px = layer.fontPx ?? 32;
+      const px = layer.fontPx ?? 28;
+      const iconExtra = layer.icon ? (px * 1.15) / wCanvas : 0;
       const [tw, th] = estimateTextBoxNorm(text, px, canvasSize);
-      const padW = (px * 1.4) / Math.max(1, canvasSize[0]);
-      return [tw + padW, th * 1.45];
+      const padW = (px * 1.5) / wCanvas;
+      return [tw + padW + iconExtra, th * 1.55];
     }
     case "line": {
-      const thickness = Math.max(4, layer.stroke ?? 4) / Math.max(1, canvasSize[1]);
+      const thickness = Math.max(4, layer.stroke ?? 4) / hCanvas;
       return [0.4, thickness];
     }
     default:
@@ -137,7 +148,7 @@ export function defaultLayerCenter(layer: LayerSpec): [number, number] {
   if (layer.center) return layer.center;
   if (layer.kind === "skyline") return [0.5, 0.72];
   if (layer.kind === "train") return [0.5, 0.75];
-  if (layer.kind === "badge") return [0.5, 0.15];
+  if (layer.kind === "badge") return [0.5, 0.14];
   return [0.5, 0.5];
 }
 

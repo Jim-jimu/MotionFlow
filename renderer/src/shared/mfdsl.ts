@@ -1,10 +1,10 @@
 /**
  * TypeScript bidirectional MF-DSL v0.1 parser & formatter (mirrors `dsl/parser.py`).
- * Enables MotionFlow Studio in the browser to parse/format MF-DSL directly without a Python round-trip.
  */
 
 import {
   ChecksSpec,
+  IconShape,
   KeyframeSpec,
   LayerKind,
   LayerSpec,
@@ -40,6 +40,11 @@ export function formatMfDsl(scene: SceneSpec): string {
   for (const layer of scene.layers) {
     const lp = ["layer", layer.id, `kind=${layer.kind}`];
     if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
+    if (layer.subSlot !== undefined) lp.push(`sub_slot=${layer.subSlot}`);
+    if (layer.icon !== undefined) lp.push(`icon=${layer.icon}`);
+    if (layer.shape !== undefined) lp.push(`shape=${layer.shape}`);
+    if (layer.data !== undefined) lp.push(`data=${layer.data.map(fmtNum).join(",")}`);
+    if (layer.val !== undefined) lp.push(`val=${fmtNum(layer.val)}`);
     lp.push(`show=${layer.show[0]}..${layer.show[1]}`);
     if (layer.fade) lp.push(`fade=${layer.fade[0]}..${layer.fade[1]}`);
     if (layer.fadeOut) lp.push(`fade_out=${layer.fadeOut[0]}..${layer.fadeOut[1]}`);
@@ -164,6 +169,11 @@ export function parseMfDsl(
         color: kv.color !== undefined ? parseInt(kv.color, 10) : 1,
       };
       if (kv.slot) layer.slot = kv.slot;
+      if (kv.sub_slot) layer.subSlot = kv.sub_slot;
+      if (kv.icon) layer.icon = kv.icon;
+      if (kv.shape) layer.shape = kv.shape as IconShape;
+      if (kv.data) layer.data = kv.data.split(",").map((n) => parseFloat(n));
+      if (kv.val !== undefined) layer.val = parseFloat(kv.val);
       if (kv.fade) layer.fade = parseRange(kv.fade);
       if (kv.fade_out) layer.fadeOut = parseRange(kv.fade_out);
       if (kv.pos) layer.center = parsePair(kv.pos);

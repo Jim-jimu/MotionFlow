@@ -7,7 +7,11 @@ import {
   MotionFlowCompositionProps,
 } from "../shared/types";
 import { BadgeLayer } from "./BadgeLayer";
+import { ChartLayer } from "./ChartLayer";
+import { IconLayer } from "./IconLayer";
 import { LineLayer } from "./LineLayer";
+import { MetricLayer } from "./MetricLayer";
+import { ProgressRingLayer } from "./ProgressRingLayer";
 import { RectLayer } from "./RectLayer";
 import { SkylineLayer } from "./SkylineLayer";
 import { TextLayer } from "./TextLayer";
@@ -35,7 +39,6 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
     states[layer.id] = evaluateLayerAtFrame(frame, layer, scene);
   }
 
-  // Detect live forbidden overlaps on the current frame for debug / Studio HUD
   const collidingIds = new Set<string>();
   const activePairs: string[] = [];
   for (const [a, b] of scene.checks?.noOverlap ?? []) {
@@ -48,10 +51,16 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
     }
   }
 
-  const renderLayerContent = (layer: LayerSpec) => {
+  const renderLayerContent = (layer: LayerSpec, st: FrameLayerState) => {
     const color = resolveColor(scene.palette, layer.color, primaryColor);
     const textColor = resolveColor(scene.palette, layer.textColor, "#FFFFFF");
-    const slotText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : "";
+    const slotText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : undefined;
+    const subSlotText = layer.subSlot
+      ? scene.slots[layer.subSlot] ?? layer.subSlot
+      : undefined;
+    const localFrame = Math.max(0, frame - layer.show[0]);
+    const widthPx = st.baseWidth * W;
+    const heightPx = st.baseHeight * H;
 
     switch (layer.kind) {
       case "skyline":
@@ -73,7 +82,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       case "text":
         return (
           <TextLayer
-            text={slotText}
+            text={slotText ?? ""}
             fontPx={layer.fontPx ?? 72}
             color={color}
           />
@@ -83,14 +92,71 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       case "badge":
         return (
           <BadgeLayer
-            text={slotText}
-            fontPx={layer.fontPx ?? 32}
+            text={slotText ?? ""}
+            fontPx={layer.fontPx ?? 28}
             bgColor={color}
             textColor={textColor}
+            iconName={layer.icon}
           />
         );
       case "line":
         return <LineLayer color={color} />;
+      case "icon":
+        return (
+          <IconLayer
+            iconName={layer.icon ?? "sparkles"}
+            shape={layer.shape}
+            color={color}
+            iconColor={layer.textColor !== undefined ? textColor : color}
+            widthPx={widthPx}
+            heightPx={heightPx}
+          />
+        );
+      case "metric":
+        return (
+          <MetricLayer
+            valueText={slotText ?? ""}
+            labelText={subSlotText}
+            iconName={layer.icon}
+            progressVal={layer.val}
+            localFrame={localFrame}
+            accentColor={color}
+            textColor={textColor}
+            darkBgColor={bgColor}
+            fontPx={layer.fontPx ?? 104}
+            radius={layer.radius ?? 28}
+          />
+        );
+      case "chart":
+        return (
+          <ChartLayer
+            series={layer.data ?? [25, 50, 75, 100]}
+            titleText={slotText}
+            subText={subSlotText}
+            iconName={layer.icon}
+            localFrame={localFrame}
+            barColor={color}
+            peakColor={accentColor}
+            textColor={textColor}
+            darkBgColor={bgColor}
+            radius={layer.radius ?? 28}
+          />
+        );
+      case "ring":
+        return (
+          <ProgressRingLayer
+            targetPercent={layer.val ?? 85}
+            primaryText={slotText}
+            subText={subSlotText}
+            iconName={layer.icon}
+            localFrame={localFrame}
+            ringColor={color}
+            textColor={textColor}
+            darkBgColor={bgColor}
+            widthPx={widthPx}
+            heightPx={heightPx}
+          />
+        );
       default:
         return null;
     }
@@ -118,12 +184,12 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         <polygon
           points="320,140 435,140 295,540 180,540"
           fill={primaryColor}
-          fillOpacity={0.18}
+          fillOpacity={0.15}
         />
         <polygon
           points="465,140 535,140 395,540 325,540"
           fill={primaryColor}
-          fillOpacity={0.11}
+          fillOpacity={0.09}
         />
       </svg>
 
@@ -147,7 +213,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               pointerEvents: "none",
             }}
           >
-            {renderLayerContent(layer)}
+            {renderLayerContent(layer, st)}
           </div>
         );
       })}
@@ -155,7 +221,6 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       {/* Optional verification & bounding-box overlay */}
       {showDebugOverlay && (
         <AbsoluteFill style={{ pointerEvents: "none" }}>
-          {/* Safe area dashed boundary */}
           <div
             style={{
               position: "absolute",
@@ -168,7 +233,6 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
             }}
           />
 
-          {/* Per-layer AABB guides */}
           {scene.layers.map((layer) => {
             const st = states[layer.id];
             if (!st || !st.visible) return null;
@@ -212,7 +276,6 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
             );
           })}
 
-          {/* Frame telemetry HUD */}
           <div
             style={{
               position: "absolute",

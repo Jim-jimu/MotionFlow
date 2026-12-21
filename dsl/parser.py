@@ -12,7 +12,6 @@ import re
 
 from .schema import ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
 
-# Characters empirically proven to round-trip with 0 <unk> and exact match in google-t5/t5-small
 T5_FORBIDDEN_CHARS = frozenset("{}<>\\~^`")
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -77,6 +76,16 @@ def format_mfdsl(scene: SceneSpec) -> str:
         ]
         if layer.slot is not None:
             lp.append(f"slot={layer.slot}")
+        if layer.sub_slot is not None:
+            lp.append(f"sub_slot={layer.sub_slot}")
+        if layer.icon is not None:
+            lp.append(f"icon={layer.icon}")
+        if layer.shape is not None:
+            lp.append(f"shape={layer.shape}")
+        if layer.data is not None:
+            lp.append("data=" + ",".join(_fmt_num(x) for x in layer.data))
+        if layer.val is not None:
+            lp.append(f"val={_fmt_num(layer.val)}")
         lp.append(f"show={layer.show[0]}..{layer.show[1]}")
         if layer.fade is not None:
             lp.append(f"fade={layer.fade[0]}..{layer.fade[1]}")
@@ -193,7 +202,6 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
     if not isinstance(dsl_text, str) or not dsl_text.strip():
         raise DSLSyntaxError("Empty MF-DSL input")
 
-    # Normalize whitespace (tolerant to model outputs with or without trailing spaces/newlines)
     normalized = " ".join(dsl_text.strip().split())
     raw_stmts = [s.strip() for s in normalized.split(";") if s.strip()]
     if not raw_stmts:
@@ -253,6 +261,11 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
             allowed = {
                 "kind",
                 "slot",
+                "sub_slot",
+                "icon",
+                "shape",
+                "data",
+                "val",
                 "show",
                 "fade",
                 "fade_out",
@@ -286,6 +299,13 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                     raise DSLSyntaxError(f"Expected 0 or 1 for 'edge', got {kv['edge']!r}", idx, stmt)
                 edge_val = kv["edge"] in ("1", "true")
 
+            data_list: list[float] | None = None
+            if "data" in kv:
+                parts = [p for p in kv["data"].split(",") if p]
+                if not parts:
+                    raise DSLSyntaxError("Empty 'data' list", idx, stmt)
+                data_list = [_parse_float(p, "data", idx, stmt) for p in parts]
+
             layers.append(
                 LayerSpec(
                     id=layer_id,
@@ -293,6 +313,11 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                     show=_parse_range(kv["show"], "show", idx, stmt),
                     color=_parse_int(kv["color"], "color", idx, stmt) if "color" in kv else 1,
                     slot=kv.get("slot"),
+                    sub_slot=kv.get("sub_slot"),
+                    icon=kv.get("icon"),
+                    shape=kv.get("shape"),
+                    data=data_list,
+                    val=_parse_float(kv["val"], "val", idx, stmt) if "val" in kv else None,
                     fade=_parse_range(kv["fade"], "fade", idx, stmt) if "fade" in kv else None,
                     fade_out=_parse_range(kv["fade_out"], "fade_out", idx, stmt) if "fade_out" in kv else None,
                     center=_parse_pair_float(kv["pos"], "pos", idx, stmt) if "pos" in kv else None,

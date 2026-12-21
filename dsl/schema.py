@@ -5,8 +5,46 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-ALLOWED_LAYER_KINDS = ("skyline", "text", "train", "rect", "line", "badge")
+ALLOWED_LAYER_KINDS = (
+    "skyline",
+    "text",
+    "train",
+    "rect",
+    "line",
+    "badge",
+    "icon",
+    "metric",
+    "chart",
+    "ring",
+)
 ALLOWED_MOTION_PROPS = ("opacity", "scale", "x", "y")
+ALLOWED_ICONS = (
+    "battery",
+    "cpu",
+    "zap",
+    "sparkles",
+    "shield",
+    "globe",
+    "trending_up",
+    "smartphone",
+    "layers",
+    "clock",
+    "check",
+    "wifi",
+    "cloud",
+    "rocket",
+    "compass",
+    "award",
+    "bar_chart",
+    "train",
+    "building",
+    "sun",
+    "activity",
+    "lock",
+    "sliders",
+    "play",
+)
+ALLOWED_SHAPES = ("none", "circle", "hex", "rounded", "ring")
 DEFAULT_EDGE_ALLOWED_KINDS = frozenset({"skyline", "train", "line"})
 
 
@@ -24,6 +62,7 @@ class LayerSpec:
     show: tuple[int, int]
     color: int = 1
     slot: str | None = None
+    sub_slot: str | None = None
     fade: tuple[int, int] | None = None
     fade_out: tuple[int, int] | None = None
     center: tuple[float, float] | None = None
@@ -35,6 +74,10 @@ class LayerSpec:
     alpha: float | None = None
     allow_edge: bool | None = None
     text_color: int | None = None
+    icon: str | None = None
+    shape: str | None = None
+    data: list[float] | None = None
+    val: float | None = None
 
     def effective_allow_edge(self) -> bool:
         if self.allow_edge is not None:
@@ -49,6 +92,8 @@ class LayerSpec:
         center_raw = data.get("center") or data.get("pos")
         size_raw = data.get("size")
         path_raw = data.get("path") or data.get("move")
+        sub_slot_raw = data.get("subSlot") if "subSlot" in data else data.get("sub_slot")
+        series_raw = data.get("data")
 
         return cls(
             id=str(data["id"]),
@@ -56,6 +101,7 @@ class LayerSpec:
             show=(int(show_raw[0]), int(show_raw[1])),
             color=int(data.get("color", 1)),
             slot=str(data["slot"]) if data.get("slot") is not None else None,
+            sub_slot=str(sub_slot_raw) if sub_slot_raw is not None else None,
             fade=(int(fade_raw[0]), int(fade_raw[1])) if fade_raw is not None else None,
             fade_out=(int(fade_out_raw[0]), int(fade_out_raw[1])) if fade_out_raw is not None else None,
             center=(float(center_raw[0]), float(center_raw[1])) if center_raw is not None else None,
@@ -78,6 +124,10 @@ class LayerSpec:
             text_color=int(data["textColor"]) if "textColor" in data and data["textColor"] is not None else (
                 int(data["text_color"]) if "text_color" in data and data["text_color"] is not None else None
             ),
+            icon=str(data["icon"]) if data.get("icon") is not None else None,
+            shape=str(data["shape"]) if data.get("shape") is not None else None,
+            data=[float(x) for x in series_raw] if series_raw is not None else None,
+            val=float(data["val"]) if data.get("val") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -88,6 +138,16 @@ class LayerSpec:
         }
         if self.slot is not None:
             out["slot"] = self.slot
+        if self.sub_slot is not None:
+            out["subSlot"] = self.sub_slot
+        if self.icon is not None:
+            out["icon"] = self.icon
+        if self.shape is not None:
+            out["shape"] = self.shape
+        if self.data is not None:
+            out["data"] = [_clean_float(v) for v in self.data]
+        if self.val is not None:
+            out["val"] = _clean_float(self.val)
         if self.fade is not None:
             out["fade"] = [self.fade[0], self.fade[1]]
         if self.fade_out is not None:

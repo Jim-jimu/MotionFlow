@@ -1,10 +1,12 @@
 import React from "react";
+import { renderRegisteredIcon } from "./iconRegistry";
 
 interface BadgeLayerProps {
   text: string;
   fontPx: number;
   bgColor: string;
   textColor: string;
+  iconName?: string;
 }
 
 export const BadgeLayer: React.FC<BadgeLayerProps> = ({
@@ -12,28 +14,37 @@ export const BadgeLayer: React.FC<BadgeLayerProps> = ({
   fontPx,
   bgColor,
   textColor,
+  iconName,
 }) => {
   return (
     <div
       style={{
         width: "100%",
         height: "100%",
-        backgroundColor: bgColor,
+        backgroundColor: `${bgColor}33`,
+        border: `2px solid ${bgColor}`,
         color: textColor,
         borderRadius: "999px",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        gap: `${Math.round(fontPx * 0.36)}px`,
         fontSize: `${fontPx}px`,
         fontFamily:
           '"Inter", "SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif',
         fontWeight: 700,
-        letterSpacing: "0.03em",
+        letterSpacing: "0.05em",
         whiteSpace: "nowrap",
-        boxShadow: "0 8px 20px rgba(0, 0, 0, 0.22)",
+        boxSizing: "border-box",
       }}
     >
-      {text}
+      {iconName &&
+        renderRegisteredIcon(iconName, {
+          size: Math.round(fontPx * 0.95),
+          color: textColor,
+          strokeWidth: 2.4,
+        })}
+      <span>{text}</span>
     </div>
   );
 };

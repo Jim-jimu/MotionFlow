@@ -1,0 +1,95 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "product",
+  "style": "keynote",
+  "palette": ["#041A15", "#10B981", "#6EE7B7", "#FFFFFF"],
+  "slots": {
+    "t_tag": "PRO POWER ARCHITECTURE",
+    "t_title": "ALL-DAY ENDURANCE",
+    "t_val": "48h",
+    "t_unit": "BATTERY LIFE",
+    "t_fast": "FAST CHARGE"
+  },
+  "layers": [
+    {
+      "id": "tag",
+      "kind": "badge",
+      "slot": "t_tag",
+      "icon": "zap",
+      "show": [6, 180],
+      "fade": [6, 22],
+      "center": [0.5, 0.13],
+      "fontPx": 24,
+      "color": 1,
+      "textColor": 3
+    },
+    {
+      "id": "headline",
+      "kind": "text",
+      "slot": "t_title",
+      "show": [12, 180],
+      "fade": [12, 32],
+      "center": [0.5, 0.27],
+      "fontPx": 76,
+      "color": 3
+    },
+    {
+      "id": "hero_metric",
+      "kind": "metric",
+      "slot": "t_val",
+      "subSlot": "t_unit",
+      "icon": "battery",
+      "val": 94,
+      "show": [20, 180],
+      "fade": [20, 38],
+      "center": [0.36, 0.64],
+      "size": [0.38, 0.36],
+      "fontPx": 112,
+      "radius": 28,
+      "color": 1,
+      "textColor": 3
+    },
+    {
+      "id": "charge_ring",
+      "kind": "ring",
+      "subSlot": "t_fast",
+      "icon": "sparkles",
+      "val": 85,
+      "show": [28, 180],
+      "fade": [28, 46],
+      "center": [0.72, 0.64],
+      "size": [0.19, 0.338],
+      "color": 2,
+      "textColor": 3
+    }
+  ],
+  "springs": [
+    {
+      "target": "hero_metric",
+      "prop": "scale",
+      "from": 0.88,
+      "to": 1.0,
+      "at": 20,
+      "stiffness": 150,
+      "damping": 20,
+      "mass": 1.0
+    },
+    {
+      "target": "charge_ring",
+      "prop": "scale",
+      "from": 0.86,
+      "to": 1.0,
+      "at": 28,
+      "stiffness": 150,
+      "damping": 20,
+      "mass": 1.0
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["hero_metric", "charge_ring"], ["headline", "hero_metric"]]
+  }
+}

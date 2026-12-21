@@ -128,6 +128,7 @@ def estimate_text_box_norm(text: str, font_px: int, canvas_size: tuple[int, int]
 
 
 def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size: tuple[int, int]) -> tuple[float, float]:
+    w_canvas, h_canvas = max(1, canvas_size[0]), max(1, canvas_size[1])
     if layer.kind == "text":
         text = slots.get(layer.slot or "", layer.slot or "")
         px = layer.font_px or 72
@@ -145,14 +146,25 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         return (0.42, 0.14)
     if layer.kind == "rect":
         return (0.36, 0.22)
+    if layer.kind == "metric":
+        return (0.36, 0.30)
+    if layer.kind == "chart":
+        return (0.44, 0.38)
+    if layer.kind == "ring":
+        side_px = 260.0
+        return (side_px / w_canvas, side_px / h_canvas)
+    if layer.kind == "icon":
+        side_px = 168.0
+        return (side_px / w_canvas, side_px / h_canvas)
     if layer.kind == "badge":
         text = slots.get(layer.slot or "", layer.slot or "TAG")
-        px = layer.font_px or 32
+        px = layer.font_px or 28
+        icon_extra = (px * 1.15) / w_canvas if layer.icon else 0.0
         tw, th = estimate_text_box_norm(text, px, canvas_size)
-        pad_w = (px * 1.4) / max(1, canvas_size[0])
-        return (tw + pad_w, th * 1.45)
+        pad_w = (px * 1.5) / w_canvas
+        return (tw + pad_w + icon_extra, th * 1.55)
     if layer.kind == "line":
-        thickness = max(4, layer.stroke or 4) / max(1, canvas_size[1])
+        thickness = max(4, layer.stroke or 4) / h_canvas
         return (0.40, thickness)
     return (0.25, 0.15)
 
@@ -165,7 +177,7 @@ def default_layer_center(layer: LayerSpec) -> tuple[float, float]:
     if layer.kind == "train":
         return (0.5, 0.75)
     if layer.kind == "badge":
-        return (0.5, 0.15)
+        return (0.5, 0.14)
     return (0.5, 0.5)
 
 
@@ -181,7 +193,6 @@ def evaluate_layer_at_frame(
         empty_box = AABB(0.0, 0.0, 0.0, 0.0)
         return FrameLayerState(frame, layer.id, layer.kind, False, 0.0, 1.0, 0.0, 0.0, empty_box)
 
-    # 1. Base position (static center or linear path across `show`)
     cx, cy = default_layer_center(layer)
     if layer.path is not None:
         (x0, y0), (x1, y1) = layer.path
@@ -190,7 +201,6 @@ def evaluate_layer_at_frame(
         cx = x0 + (x1 - x0) * prog
         cy = y0 + (y1 - y0) * prog
 
-    # 2. Base opacity (alpha * fade-in * fade-out)
     opacity = layer.alpha if layer.alpha is not None else 1.0
     if layer.fade is not None:
         fi0, fi1 = layer.fade
@@ -207,7 +217,6 @@ def evaluate_layer_at_frame(
 
     scale = 1.0
 
-    # 3. Apply keyframes then springs (explicit modifiers override or modulate target property)
     for kf in keyframes_for_layer:
         val = eval_keyframe_value(frame, kf)
         if kf.prop == "opacity":

@@ -2,14 +2,31 @@
  * Canonical Scene JSON AST types shared across Remotion renderer and MotionFlow Studio.
  */
 
-export type LayerKind = "skyline" | "text" | "train" | "rect" | "line" | "badge";
+export type LayerKind =
+  | "skyline"
+  | "text"
+  | "train"
+  | "rect"
+  | "line"
+  | "badge"
+  | "icon"
+  | "metric"
+  | "chart"
+  | "ring";
+
 export type MotionProp = "opacity" | "scale" | "x" | "y";
+export type IconShape = "none" | "circle" | "hex" | "rounded" | "ring";
 
 export interface LayerSpec {
   id: string;
   kind: LayerKind;
   show: [number, number];
   slot?: string;
+  subSlot?: string;
+  icon?: string;
+  shape?: IconShape;
+  data?: number[];
+  val?: number;
   fade?: [number, number];
   fadeOut?: [number, number];
   center?: [number, number];

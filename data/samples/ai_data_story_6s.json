@@ -1,0 +1,110 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "tech",
+  "style": "vox",
+  "palette": ["#07132C", "#3B82F6", "#38BDF8", "#FFFFFF"],
+  "slots": {
+    "t_badge": "FLOW MATCHING BENCHMARK",
+    "t_title": "数智未来 · 连续流生成提速",
+    "t_chart": "单次全约束通过率 (%)",
+    "t_delta": "+38.4%",
+    "t_stat": "3.2x",
+    "t_stat_sub": "端到端吞吐提升"
+  },
+  "layers": [
+    {
+      "id": "chip_icon",
+      "kind": "icon",
+      "icon": "cpu",
+      "shape": "hex",
+      "show": [4, 180],
+      "fade": [4, 20],
+      "center": [0.13, 0.21],
+      "size": [0.085, 0.151],
+      "color": 2,
+      "textColor": 3
+    },
+    {
+      "id": "top_badge",
+      "kind": "badge",
+      "slot": "t_badge",
+      "icon": "sparkles",
+      "show": [6, 180],
+      "fade": [6, 22],
+      "center": [0.43, 0.13],
+      "fontPx": 22,
+      "color": 1,
+      "textColor": 3
+    },
+    {
+      "id": "headline",
+      "kind": "text",
+      "slot": "t_title",
+      "show": [12, 180],
+      "fade": [12, 32],
+      "center": [0.55, 0.26],
+      "fontPx": 64,
+      "color": 3
+    },
+    {
+      "id": "pass_chart",
+      "kind": "chart",
+      "slot": "t_chart",
+      "subSlot": "t_delta",
+      "icon": "trending_up",
+      "data": [42, 58, 76, 94],
+      "show": [18, 180],
+      "fade": [18, 38],
+      "center": [0.34, 0.65],
+      "size": [0.46, 0.42],
+      "radius": 28,
+      "color": 1,
+      "textColor": 3
+    },
+    {
+      "id": "speed_metric",
+      "kind": "metric",
+      "slot": "t_stat",
+      "subSlot": "t_stat_sub",
+      "icon": "rocket",
+      "val": 90,
+      "show": [26, 180],
+      "fade": [26, 44],
+      "center": [0.76, 0.65],
+      "size": [0.3, 0.42],
+      "fontPx": 98,
+      "radius": 28,
+      "color": 2,
+      "textColor": 3
+    }
+  ],
+  "springs": [
+    {
+      "target": "pass_chart",
+      "prop": "scale",
+      "from": 0.9,
+      "to": 1.0,
+      "at": 18,
+      "stiffness": 150,
+      "damping": 20,
+      "mass": 1.0
+    },
+    {
+      "target": "speed_metric",
+      "prop": "scale",
+      "from": 0.9,
+      "to": 1.0,
+      "at": 26,
+      "stiffness": 150,
+      "damping": 20,
+      "mass": 1.0
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["pass_chart", "speed_metric"], ["chip_icon", "headline"]]
+  }
+}

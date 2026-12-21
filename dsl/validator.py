@@ -1,7 +1,7 @@
 """Unified spatiotemporal & semantic constraint validator for MotionFlow scenes.
 
-Categorizes every violation into the 5 benchmark failure buckets from `实验记录模板.md`:
-- `syntax`:       parse failure, unknown kind/prop, duplicate ID, broken target/palette/slot ref
+Categorizes every violation into the benchmark failure buckets from `实验记录模板.md`:
+- `syntax`:       parse failure, unknown kind/prop/icon/shape, duplicate ID, broken target/palette/slot ref
 - `semantic`:     missing required text/number slot (`slots` key unused or empty)
 - `temporal`:     frame interval out of `[0, frames]`, `start >= end`, insufficient readable duration
 - `spatial`:      out-of-safe-area (`safe` margin violation) or forbidden layer AABB overlap
@@ -14,7 +14,15 @@ from typing import Any
 
 from .kinematics import evaluate_scene_frames
 from .parser import DSLSyntaxError, HEX_COLOR_RE, parse_mfdsl
-from .schema import ALLOWED_LAYER_KINDS, ALLOWED_MOTION_PROPS, SceneSpec
+from .schema import (
+    ALLOWED_ICONS,
+    ALLOWED_LAYER_KINDS,
+    ALLOWED_MOTION_PROPS,
+    ALLOWED_SHAPES,
+    SceneSpec,
+)
+
+TEXT_BEARING_KINDS = frozenset({"text", "badge", "metric", "chart", "ring"})
 
 
 @dataclass
@@ -150,28 +158,77 @@ def validate_scene(
                 )
             )
 
-        if layer.kind == "text" and not layer.slot:
+        if layer.icon is not None and layer.icon not in ALLOWED_ICONS:
             issues.append(
                 ValidationIssue(
                     "syntax",
-                    "TEXT_MISSING_SLOT",
-                    f"Text layer '{layer.id}' must bind a 'slot'",
+                    "UNKNOWN_ICON_NAME",
+                    f"Layer '{layer.id}' uses unsupported icon '{layer.icon}'",
+                    layers=[layer.id],
+                )
+            )
+        if layer.shape is not None and layer.shape not in ALLOWED_SHAPES:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "UNKNOWN_SHAPE_NAME",
+                    f"Layer '{layer.id}' uses unsupported shape '{layer.shape}'",
                     layers=[layer.id],
                 )
             )
 
-        if layer.slot is not None:
-            if layer.slot not in scene.slots or not scene.slots[layer.slot].strip():
+        if layer.kind in ("text", "metric") and not layer.slot:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "TEXT_MISSING_SLOT",
+                    f"Layer '{layer.id}' (kind={layer.kind}) must bind a primary 'slot'",
+                    layers=[layer.id],
+                )
+            )
+        if layer.kind == "icon" and not layer.icon:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "ICON_MISSING_NAME",
+                    f"Icon layer '{layer.id}' must specify 'icon=<name>'",
+                    layers=[layer.id],
+                )
+            )
+        if layer.kind == "chart":
+            if not layer.data or len(layer.data) < 2 or len(layer.data) > 10:
                 issues.append(
                     ValidationIssue(
                         "syntax",
-                        "INVALID_SLOT_REF",
-                        f"Layer '{layer.id}' references undefined or empty slot '{layer.slot}'",
+                        "INVALID_CHART_DATA",
+                        f"Chart layer '{layer.id}' requires 2..10 numeric values in 'data'",
                         layers=[layer.id],
                     )
                 )
-            else:
-                used_slots.add(layer.slot)
+        if layer.kind == "ring":
+            if layer.val is not None and not (0.0 <= layer.val <= 100.0):
+                issues.append(
+                    ValidationIssue(
+                        "syntax",
+                        "INVALID_RING_VALUE",
+                        f"Ring layer '{layer.id}' val={layer.val} must lie in [0, 100]",
+                        layers=[layer.id],
+                    )
+                )
+
+        for attr_name, slot_key in (("slot", layer.slot), ("sub_slot", layer.sub_slot)):
+            if slot_key is not None:
+                if slot_key not in scene.slots or not scene.slots[slot_key].strip():
+                    issues.append(
+                        ValidationIssue(
+                            "syntax",
+                            "INVALID_SLOT_REF",
+                            f"Layer '{layer.id}' {attr_name} references undefined or empty slot '{slot_key}'",
+                            layers=[layer.id],
+                        )
+                    )
+                else:
+                    used_slots.add(slot_key)
 
         check_interval(layer.show, "show", layer.id)
         if layer.fade is not None:
@@ -269,7 +326,6 @@ def validate_scene(
                 )
             )
 
-    # If total frames invalid or no layers, return early before frame simulation
     if scene.frames <= 0 or scene.frames > 3600 or not scene.layers:
         return ValidationReport(valid=len(issues) == 0, issues=issues)
 
@@ -284,8 +340,10 @@ def validate_scene(
 
     for layer in scene.layers:
         allow_edge = layer.effective_allow_edge()
-        is_text_like = layer.kind in ("text", "badge") and layer.slot is not None
-        if is_text_like:
+        has_bound_text = layer.kind in TEXT_BEARING_KINDS and (
+            layer.slot is not None or layer.sub_slot is not None
+        )
+        if has_bound_text:
             readable_counts[layer.id] = 0
 
         for f in range(scene.frames):
@@ -303,7 +361,7 @@ def validate_scene(
             if not allow_edge and not in_safe:
                 safe_violating_frames[layer.id].append(f)
 
-            if is_text_like and st.opacity >= 0.99 and st.scale >= 0.80 and in_safe:
+            if has_bound_text and st.opacity >= 0.99 and st.scale >= 0.80 and in_safe:
                 readable_counts[layer.id] += 1
 
     for layer in scene.layers:
@@ -338,7 +396,7 @@ def validate_scene(
                 )
             )
 
-    # Combine explicit no_overlap pairs + automatic text-vs-text anti-collision
+    # Combine explicit no_overlap pairs + automatic foreground card/text anti-collision
     pairs_to_check: list[tuple[str, str]] = []
     seen_pairs: set[tuple[str, str]] = set()
     for a, b in scene.checks.no_overlap:
@@ -348,10 +406,14 @@ def validate_scene(
                 seen_pairs.add(key)
                 pairs_to_check.append((a, b))
 
-    text_layers = [layer.id for layer in scene.layers if layer.kind in ("text", "badge")]
-    for i in range(len(text_layers)):
-        for j in range(i + 1, len(text_layers)):
-            a, b = text_layers[i], text_layers[j]
+    auto_non_overlapping = [
+        layer.id
+        for layer in scene.layers
+        if layer.kind in ("text", "badge", "metric", "chart", "ring", "icon")
+    ]
+    for i in range(len(auto_non_overlapping)):
+        for j in range(i + 1, len(auto_non_overlapping)):
+            a, b = auto_non_overlapping[i], auto_non_overlapping[j]
             key = (min(a, b), max(a, b))
             if key not in seen_pairs:
                 seen_pairs.add(key)
