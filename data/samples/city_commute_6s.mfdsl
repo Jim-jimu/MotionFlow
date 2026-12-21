@@ -1,0 +1,1 @@
+scene fps=30 frames=180 size=1920x1080 safe=0.05; palette #081F47 #408AEF #B6F7FF #FFFFFF; layer city kind=skyline show=0..180 fade=0..18 color=1; layer title kind=text slot=t1 show=18..180 fade=18..42 pos=0.5,0.25 px=86 color=3; layer train kind=train show=42..180 move=-0.18,0.75:1.18,0.75 edge=1 color=2; check readable=60 no_overlap=title/train;

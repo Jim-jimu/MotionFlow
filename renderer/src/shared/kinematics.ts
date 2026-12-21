@@ -1,0 +1,249 @@
+/**
+ * 1:1 TypeScript mirror of `dsl/kinematics.py`.
+ * Guarantees bit-exact alignment between Python constraint verification and Remotion rendering.
+ */
+
+import {
+  AABB,
+  FrameLayerState,
+  KeyframeSpec,
+  LayerKind,
+  LayerSpec,
+  SceneSpec,
+  SpringSpec,
+} from "./types";
+
+const DEFAULT_EDGE_ALLOWED = new Set<LayerKind>(["skyline", "train", "line"]);
+const NARROW_CHARS = new Set(["i", "I", "l", "1", "|", ".", ",", ":", ";", "!", "'", "`"]);
+
+export function effectiveAllowEdge(layer: LayerSpec): boolean {
+  if (typeof layer.allowEdge === "boolean") {
+    return layer.allowEdge;
+  }
+  return DEFAULT_EDGE_ALLOWED.has(layer.kind);
+}
+
+export function evalSpringValue(frame: number, fps: number, sp: SpringSpec): number {
+  const at = sp.at ?? 0;
+  if (frame <= at) {
+    return sp.from;
+  }
+  const t = (frame - at) / Math.max(1, fps);
+  const m = Math.max(1e-4, sp.mass ?? 1.0);
+  const k = Math.max(1e-4, sp.stiffness ?? 140.0);
+  const c = Math.max(0.0, sp.damping ?? 18.0);
+
+  const omega0 = Math.sqrt(k / m);
+  const zeta = c / (2.0 * Math.sqrt(k * m));
+
+  let progress = 1.0;
+  if (zeta < 1.0 - 1e-6) {
+    const omegaD = omega0 * Math.sqrt(1.0 - zeta * zeta);
+    const envelope = Math.exp(-zeta * omega0 * t);
+    progress =
+      1.0 -
+      envelope *
+        (Math.cos(omegaD * t) + ((zeta * omega0) / omegaD) * Math.sin(omegaD * t));
+  } else if (zeta <= 1.0 + 1e-6) {
+    progress = 1.0 - Math.exp(-omega0 * t) * (1.0 + omega0 * t);
+  } else {
+    const disc = Math.sqrt(zeta * zeta - 1.0);
+    const r1 = -omega0 * (zeta - disc);
+    const r2 = -omega0 * (zeta + disc);
+    progress = 1.0 - (r2 * Math.exp(r1 * t) - r1 * Math.exp(r2 * t)) / (r2 - r1);
+  }
+
+  return sp.from + (sp.to - sp.from) * progress;
+}
+
+export function evalKeyframeValue(frame: number, kf: KeyframeSpec): number {
+  const { frames, values } = kf;
+  if (frame <= frames[0]) return values[0];
+  if (frame >= frames[frames.length - 1]) return values[values.length - 1];
+  for (let i = 0; i < frames.length - 1; i++) {
+    const f0 = frames[i];
+    const f1 = frames[i + 1];
+    if (frame >= f0 && frame <= f1) {
+      if (f1 === f0) return values[i + 1];
+      const alpha = (frame - f0) / (f1 - f0);
+      return values[i] + (values[i + 1] - values[i]) * alpha;
+    }
+  }
+  return values[values.length - 1];
+}
+
+export function estimateTextBoxNorm(
+  text: string,
+  fontPx: number,
+  canvasSize: [number, number]
+): [number, number] {
+  const wCanvas = Math.max(1, canvasSize[0]);
+  const hCanvas = Math.max(1, canvasSize[1]);
+  let units = 0.42;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code > 0x2e80) {
+      units += 1.04;
+    } else if (ch === " ") {
+      units += 0.34;
+    } else if (NARROW_CHARS.has(ch)) {
+      units += 0.38;
+    } else if (ch >= "A" && ch <= "Z") {
+      units += 0.73;
+    } else {
+      units += 0.6;
+    }
+  }
+  const widthPx = Math.max(fontPx * 0.6, units * fontPx);
+  const heightPx = fontPx * 1.24;
+  return [widthPx / wCanvas, heightPx / hCanvas];
+}
+
+export function defaultLayerBaseSize(
+  layer: LayerSpec,
+  slots: Record<string, string>,
+  canvasSize: [number, number]
+): [number, number] {
+  if (layer.kind === "text") {
+    if (layer.size) return layer.size;
+    const text = slots[layer.slot ?? ""] ?? layer.slot ?? "";
+    return estimateTextBoxNorm(text, layer.fontPx ?? 72, canvasSize);
+  }
+  if (layer.size) return layer.size;
+  switch (layer.kind) {
+    case "skyline":
+      return [1.0, 0.56];
+    case "train":
+      return [0.42, 0.14];
+    case "rect":
+      return [0.36, 0.22];
+    case "badge": {
+      const text = slots[layer.slot ?? ""] ?? layer.slot ?? "TAG";
+      const px = layer.fontPx ?? 32;
+      const [tw, th] = estimateTextBoxNorm(text, px, canvasSize);
+      const padW = (px * 1.4) / Math.max(1, canvasSize[0]);
+      return [tw + padW, th * 1.45];
+    }
+    case "line": {
+      const thickness = Math.max(4, layer.stroke ?? 4) / Math.max(1, canvasSize[1]);
+      return [0.4, thickness];
+    }
+    default:
+      return [0.25, 0.15];
+  }
+}
+
+export function defaultLayerCenter(layer: LayerSpec): [number, number] {
+  if (layer.center) return layer.center;
+  if (layer.kind === "skyline") return [0.5, 0.72];
+  if (layer.kind === "train") return [0.5, 0.75];
+  if (layer.kind === "badge") return [0.5, 0.15];
+  return [0.5, 0.5];
+}
+
+export function aabbIntersects(a: AABB, b: AABB, eps = 1e-6): boolean {
+  return (
+    a.xMin < b.xMax - eps &&
+    a.xMax > b.xMin + eps &&
+    a.yMin < b.yMax - eps &&
+    a.yMax > b.yMin + eps
+  );
+}
+
+export function evaluateLayerAtFrame(
+  frame: number,
+  layer: LayerSpec,
+  scene: SceneSpec
+): FrameLayerState {
+  const [start, end] = layer.show;
+  if (frame < start || frame >= end) {
+    return {
+      frame,
+      layerId: layer.id,
+      kind: layer.kind,
+      visible: false,
+      opacity: 0,
+      scale: 1,
+      cx: 0,
+      cy: 0,
+      baseWidth: 0,
+      baseHeight: 0,
+      bbox: { xMin: 0, yMin: 0, xMax: 0, yMax: 0 },
+      safeViolation: false,
+    };
+  }
+
+  let [cx, cy] = defaultLayerCenter(layer);
+  if (layer.path) {
+    const [[x0, y0], [x1, y1]] = layer.path;
+    const span = Math.max(1, end - start);
+    const prog = (frame - start) / span;
+    cx = x0 + (x1 - x0) * prog;
+    cy = y0 + (y1 - y0) * prog;
+  }
+
+  let opacity = layer.alpha ?? 1.0;
+  if (layer.fade) {
+    const [fi0, fi1] = layer.fade;
+    if (frame <= fi0) opacity *= 0;
+    else if (frame < fi1) opacity *= (frame - fi0) / Math.max(1, fi1 - fi0);
+  }
+  if (layer.fadeOut) {
+    const [fo0, fo1] = layer.fadeOut;
+    if (frame >= fo1) opacity *= 0;
+    else if (frame > fo0) opacity *= 1.0 - (frame - fo0) / Math.max(1, fo1 - fo0);
+  }
+
+  let scale = 1.0;
+  for (const kf of scene.keyframes ?? []) {
+    if (kf.target !== layer.id) continue;
+    const v = evalKeyframeValue(frame, kf);
+    if (kf.prop === "opacity") opacity = v;
+    else if (kf.prop === "scale") scale = v;
+    else if (kf.prop === "x") cx = v;
+    else if (kf.prop === "y") cy = v;
+  }
+
+  for (const sp of scene.springs ?? []) {
+    if (sp.target !== layer.id) continue;
+    const v = evalSpringValue(frame, scene.fps, sp);
+    if (sp.prop === "opacity") opacity = v;
+    else if (sp.prop === "scale") scale = v;
+    else if (sp.prop === "x") cx = v;
+    else if (sp.prop === "y") cy = v;
+  }
+
+  opacity = Math.max(0, Math.min(1, opacity));
+  const [baseW, baseH] = defaultLayerBaseSize(layer, scene.slots, scene.size);
+  const effW = Math.max(0, baseW * Math.max(0, scale));
+  const effH = Math.max(0, baseH * Math.max(0, scale));
+  const bbox: AABB = {
+    xMin: cx - effW / 2,
+    yMin: cy - effH / 2,
+    xMax: cx + effW / 2,
+    yMax: cy + effH / 2,
+  };
+  const visible = opacity > 0.05 && effW > 0 && effH > 0;
+  const safeMin = scene.safe;
+  const safeMax = 1.0 - scene.safe;
+  const inSafe =
+    bbox.xMin >= safeMin - 1e-5 &&
+    bbox.xMax <= safeMax + 1e-5 &&
+    bbox.yMin >= safeMin - 1e-5 &&
+    bbox.yMax <= safeMax + 1e-5;
+
+  return {
+    frame,
+    layerId: layer.id,
+    kind: layer.kind,
+    visible,
+    opacity,
+    scale,
+    cx,
+    cy,
+    baseWidth: baseW,
+    baseHeight: baseH,
+    bbox,
+    safeViolation: visible && !effectiveAllowEdge(layer) && !inSafe,
+  };
+}

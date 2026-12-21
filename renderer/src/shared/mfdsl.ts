@@ -1,0 +1,242 @@
+/**
+ * TypeScript bidirectional MF-DSL v0.1 parser & formatter (mirrors `dsl/parser.py`).
+ * Enables MotionFlow Studio in the browser to parse/format MF-DSL directly without a Python round-trip.
+ */
+
+import {
+  ChecksSpec,
+  KeyframeSpec,
+  LayerKind,
+  LayerSpec,
+  MotionProp,
+  SceneSpec,
+  SpringSpec,
+} from "./types";
+
+function fmtNum(val: number): string {
+  const rounded = Math.round(val * 10000) / 10000;
+  if (Object.is(rounded, -0)) return "0";
+  return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+}
+
+export function formatMfDsl(scene: SceneSpec): string {
+  const stmts: string[] = [];
+
+  const sceneParts = [
+    "scene",
+    `fps=${scene.fps}`,
+    `frames=${scene.frames}`,
+    `size=${scene.size[0]}x${scene.size[1]}`,
+    `safe=${fmtNum(scene.safe)}`,
+  ];
+  if (scene.theme) sceneParts.push(`theme=${scene.theme}`);
+  if (scene.style) sceneParts.push(`style=${scene.style}`);
+  stmts.push(sceneParts.join(" "));
+
+  if (scene.palette.length > 0) {
+    stmts.push(`palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`);
+  }
+
+  for (const layer of scene.layers) {
+    const lp = ["layer", layer.id, `kind=${layer.kind}`];
+    if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
+    lp.push(`show=${layer.show[0]}..${layer.show[1]}`);
+    if (layer.fade) lp.push(`fade=${layer.fade[0]}..${layer.fade[1]}`);
+    if (layer.fadeOut) lp.push(`fade_out=${layer.fadeOut[0]}..${layer.fadeOut[1]}`);
+    if (layer.center) lp.push(`pos=${fmtNum(layer.center[0])},${fmtNum(layer.center[1])}`);
+    if (layer.size) lp.push(`size=${fmtNum(layer.size[0])},${fmtNum(layer.size[1])}`);
+    if (layer.path) {
+      const [p0, p1] = layer.path;
+      lp.push(`move=${fmtNum(p0[0])},${fmtNum(p0[1])}:${fmtNum(p1[0])},${fmtNum(p1[1])}`);
+    }
+    if (layer.fontPx !== undefined) lp.push(`px=${layer.fontPx}`);
+    if (layer.radius !== undefined) lp.push(`radius=${layer.radius}`);
+    if (layer.stroke !== undefined) lp.push(`stroke=${layer.stroke}`);
+    if (layer.alpha !== undefined) lp.push(`alpha=${fmtNum(layer.alpha)}`);
+    if (layer.allowEdge !== undefined) lp.push(`edge=${layer.allowEdge ? 1 : 0}`);
+    lp.push(`color=${layer.color ?? 1}`);
+    if (layer.textColor !== undefined) lp.push(`text_color=${layer.textColor}`);
+    stmts.push(lp.join(" "));
+  }
+
+  for (const sp of scene.springs ?? []) {
+    stmts.push(
+      [
+        "spring",
+        `target=${sp.target}`,
+        `prop=${sp.prop}`,
+        `from=${fmtNum(sp.from)}`,
+        `to=${fmtNum(sp.to)}`,
+        `at=${sp.at ?? 0}`,
+        `stiff=${fmtNum(sp.stiffness ?? 140)}`,
+        `damp=${fmtNum(sp.damping ?? 18)}`,
+        `mass=${fmtNum(sp.mass ?? 1)}`,
+      ].join(" ")
+    );
+  }
+
+  for (const kf of scene.keyframes ?? []) {
+    stmts.push(
+      `keyframe target=${kf.target} prop=${kf.prop} frames=${kf.frames.join(",")} values=${kf.values
+        .map(fmtNum)
+        .join(",")}`
+    );
+  }
+
+  const minReadable = scene.checks?.minReadableFrames ?? 60;
+  const chkParts = ["check", `readable=${minReadable}`];
+  if (scene.checks?.noOverlap && scene.checks.noOverlap.length > 0) {
+    chkParts.push(
+      `no_overlap=${scene.checks.noOverlap.map(([a, b]) => `${a}/${b}`).join(",")}`
+    );
+  }
+  stmts.push(chkParts.join(" "));
+
+  return `${stmts.join("; ")};`;
+}
+
+function parseRange(raw: string): [number, number] {
+  const [a, b] = raw.split("..").map((v) => parseInt(v, 10));
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new Error(`Invalid range: ${raw}`);
+  }
+  return [a, b];
+}
+
+function parsePair(raw: string): [number, number] {
+  const [a, b] = raw.split(",").map((v) => parseFloat(v));
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new Error(`Invalid pair: ${raw}`);
+  }
+  return [a, b];
+}
+
+export function parseMfDsl(
+  dslText: string,
+  slots: Record<string, string> = {}
+): SceneSpec {
+  const normalized = dslText.trim().replace(/\s+/g, " ");
+  const stmts = normalized
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  let fps = 30;
+  let frames = 180;
+  let size: [number, number] = [1920, 1080];
+  let safe = 0.05;
+  let theme: string | undefined;
+  let style: string | undefined;
+  const palette: string[] = [];
+  const layers: LayerSpec[] = [];
+  const springs: SpringSpec[] = [];
+  const keyframes: KeyframeSpec[] = [];
+  let checks: ChecksSpec = { minReadableFrames: 60, noOverlap: [] };
+
+  for (const stmt of stmts) {
+    const tokens = stmt.split(" ");
+    const head = tokens[0];
+    if (head === "scene") {
+      for (const tok of tokens.slice(1)) {
+        const [k, v] = tok.split("=");
+        if (k === "fps") fps = parseInt(v, 10);
+        else if (k === "frames") frames = parseInt(v, 10);
+        else if (k === "size") {
+          const [w, h] = v.split("x").map((n) => parseInt(n, 10));
+          size = [w, h];
+        } else if (k === "safe") safe = parseFloat(v);
+        else if (k === "theme") theme = v;
+        else if (k === "style") style = v;
+      }
+    } else if (head === "palette") {
+      for (const c of tokens.slice(1)) palette.push(c.toUpperCase());
+    } else if (head === "layer") {
+      const id = tokens[1];
+      const kv: Record<string, string> = {};
+      for (const tok of tokens.slice(2)) {
+        const [k, v] = tok.split("=");
+        kv[k] = v;
+      }
+      const layer: LayerSpec = {
+        id,
+        kind: kv.kind as LayerKind,
+        show: parseRange(kv.show),
+        color: kv.color !== undefined ? parseInt(kv.color, 10) : 1,
+      };
+      if (kv.slot) layer.slot = kv.slot;
+      if (kv.fade) layer.fade = parseRange(kv.fade);
+      if (kv.fade_out) layer.fadeOut = parseRange(kv.fade_out);
+      if (kv.pos) layer.center = parsePair(kv.pos);
+      if (kv.size) layer.size = parsePair(kv.size);
+      if (kv.move) {
+        const [p0, p1] = kv.move.split(":");
+        layer.path = [parsePair(p0), parsePair(p1)];
+      }
+      if (kv.px !== undefined) layer.fontPx = parseInt(kv.px, 10);
+      if (kv.radius !== undefined) layer.radius = parseInt(kv.radius, 10);
+      if (kv.stroke !== undefined) layer.stroke = parseInt(kv.stroke, 10);
+      if (kv.alpha !== undefined) layer.alpha = parseFloat(kv.alpha);
+      if (kv.edge !== undefined) layer.allowEdge = kv.edge === "1" || kv.edge === "true";
+      if (kv.text_color !== undefined) layer.textColor = parseInt(kv.text_color, 10);
+      layers.push(layer);
+    } else if (head === "spring") {
+      const kv: Record<string, string> = {};
+      for (const tok of tokens.slice(1)) {
+        const [k, v] = tok.split("=");
+        kv[k] = v;
+      }
+      springs.push({
+        target: kv.target,
+        prop: kv.prop as MotionProp,
+        from: parseFloat(kv.from),
+        to: parseFloat(kv.to),
+        at: kv.at !== undefined ? parseInt(kv.at, 10) : 0,
+        stiffness: kv.stiff !== undefined ? parseFloat(kv.stiff) : 140,
+        damping: kv.damp !== undefined ? parseFloat(kv.damp) : 18,
+        mass: kv.mass !== undefined ? parseFloat(kv.mass) : 1,
+      });
+    } else if (head === "keyframe") {
+      const kv: Record<string, string> = {};
+      for (const tok of tokens.slice(1)) {
+        const [k, v] = tok.split("=");
+        kv[k] = v;
+      }
+      keyframes.push({
+        target: kv.target,
+        prop: kv.prop as MotionProp,
+        frames: kv.frames.split(",").map((n) => parseInt(n, 10)),
+        values: kv.values.split(",").map((n) => parseFloat(n)),
+      });
+    } else if (head === "check") {
+      const kv: Record<string, string> = {};
+      for (const tok of tokens.slice(1)) {
+        const [k, v] = tok.split("=");
+        kv[k] = v;
+      }
+      checks = {
+        minReadableFrames: kv.readable !== undefined ? parseInt(kv.readable, 10) : 60,
+        noOverlap: kv.no_overlap
+          ? kv.no_overlap.split(",").map((pair) => {
+              const [a, b] = pair.split("/");
+              return [a, b];
+            })
+          : [],
+      };
+    }
+  }
+
+  return {
+    fps,
+    frames,
+    size,
+    safe,
+    theme,
+    style,
+    palette: palette.length ? palette : ["#081F47", "#408AEF", "#B6F7FF", "#FFFFFF"],
+    slots: { ...slots },
+    layers,
+    springs: springs.length ? springs : undefined,
+    keyframes: keyframes.length ? keyframes : undefined,
+    checks,
+  };
+}

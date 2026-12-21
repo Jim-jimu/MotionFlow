@@ -18,6 +18,7 @@ build/
 .remotion/
 out/*.mp4
 out/*.webm
+results/renders/
 
 # Large model weights & temporary scratch (persist weights to HF Hub / Google Drive, keep best local)
 checkpoints/

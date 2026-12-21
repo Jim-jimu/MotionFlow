@@ -1,0 +1,176 @@
+"""Comprehensive unit tests for MotionFlow DSL v0.1 and spatiotemporal validator."""
+
+from __future__ import annotations
+
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from dsl import (
+    SceneSpec,
+    SpringSpec,
+    assert_t5_safe,
+    format_mfdsl,
+    parse_mfdsl,
+    scale_scene_duration,
+    validate_mfdsl,
+    validate_scene,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CITY_SAMPLE_PATH = REPO_ROOT / "data" / "samples" / "city_commute_draft.json"
+
+
+class TestMotionFlowDSLAndValidator(unittest.TestCase):
+    def _load_city_scene(self) -> SceneSpec:
+        data = json.loads(CITY_SAMPLE_PATH.read_text(encoding="utf-8"))
+        return SceneSpec.from_dict(data)
+
+    def test_bidirectional_roundtrip_and_t5_safety(self) -> None:
+        scene = self._load_city_scene()
+        dsl_text = format_mfdsl(scene)
+        assert_t5_safe(dsl_text)
+        self.assertNotIn("{", dsl_text)
+        self.assertNotIn("}", dsl_text)
+        self.assertNotIn("<", dsl_text)
+        self.assertNotIn("\n", dsl_text)
+
+        parsed = parse_mfdsl(dsl_text, slots=scene.slots)
+        self.assertEqual(parsed.to_dict(), scene.to_dict())
+        self.assertEqual(format_mfdsl(parsed), dsl_text)
+
+    def test_positive_city_commute_6s(self) -> None:
+        scene = self._load_city_scene()
+        report = validate_scene(scene)
+        self.assertTrue(report.valid, msg=f"Expected valid scene, got: {report.to_dict()}")
+        self.assertEqual(report.issues, [])
+        # Frames 42..179 inclusive = 138 fully readable frames (matches 算法与实验设计.md §4)
+        self.assertEqual(report.metrics["readableFramesByLayer"]["title"], 138)
+        self.assertEqual(report.metrics["collidingFrameCount"], 0)
+
+    def test_negative_syntax_and_unknown_references(self) -> None:
+        bad_dsl = "layer ghost kind=spaceship show=0..100;"  # missing scene header
+        parsed, report = validate_mfdsl(bad_dsl)
+        self.assertIsNone(parsed)
+        self.assertFalse(report.valid)
+        self.assertIn("syntax", report.failed_categories)
+
+        bad_ref_dsl = (
+            "scene fps=30 frames=180 size=1920x1080 safe=0.05; "
+            "palette #081F47 #FFFFFF; "
+            "layer title kind=text slot=missing_slot show=0..180 color=5; "
+            "spring target=nonexistent prop=scale from=0.5 to=1.0 at=0;"
+        )
+        _, ref_report = validate_mfdsl(bad_ref_dsl, slots={"t1": "HELLO"})
+        self.assertFalse(ref_report.valid)
+        codes = {i.code for i in ref_report.issues}
+        self.assertIn("INVALID_SLOT_REF", codes)
+        self.assertIn("INVALID_PALETTE_INDEX", codes)
+        self.assertIn("UNKNOWN_TARGET", codes)
+
+    def test_negative_missing_required_slot_content(self) -> None:
+        # Simulates deleting the title or dropping "48h" required slot during compression
+        scene = self._load_city_scene()
+        scene.slots["t2"] = "48h BATTERY LIFE"
+        report = validate_scene(scene, required_slots={"t1", "t2"})
+        self.assertFalse(report.valid)
+        self.assertIn("semantic", report.failed_categories)
+        self.assertTrue(any(i.code == "REQUIRED_SLOT_MISSING" for i in report.issues))
+
+    def test_duration_compression_unscaled_vs_rule_baseline(self) -> None:
+        scene_6s = self._load_city_scene()
+
+        # 1. Naive truncation to 4s (120 frames) without updating layer end frames -> fails temporal check
+        naive_4s = copy.deepcopy(scene_6s)
+        naive_4s.frames = 120
+        naive_report = validate_scene(naive_4s)
+        self.assertFalse(naive_report.valid)
+        self.assertTrue(any(i.code == "TIME_OUT_OF_BOUNDS" for i in naive_report.issues))
+
+        # 2. Proportional scaling to 4s (120 frames) -> passes with exactly 92 readable frames (120 - 28)
+        scaled_4s = scale_scene_duration(scene_6s, 120)
+        scaled_4s_report = validate_scene(scaled_4s)
+        self.assertTrue(scaled_4s_report.valid, msg=f"Scaled 4s failed: {scaled_4s_report.to_dict()}")
+        self.assertEqual(scaled_4s_report.metrics["readableFramesByLayer"]["title"], 92)
+
+        # 3. Aggressive proportional scaling to 2.5s (75 frames) -> fails readable duration (< 60 frames),
+        #    illustrating where simple proportional scaling fails and joint temporal rescheduling is needed.
+        scaled_75f = scale_scene_duration(scene_6s, 75)
+        scaled_75f_report = validate_scene(scaled_75f)
+        self.assertFalse(scaled_75f_report.valid)
+        self.assertTrue(any(i.code == "READABLE_DURATION_TOO_SHORT" for i in scaled_75f_report.issues))
+
+    def test_negative_safe_area_violation(self) -> None:
+        scene = self._load_city_scene()
+        # Shift title near left/top boundary so its bounding box crosses the 5% safe margin
+        for layer in scene.layers:
+            if layer.id == "title":
+                layer.center = (0.20, 0.06)
+        report = validate_scene(scene)
+        self.assertFalse(report.valid)
+        self.assertTrue(any(i.code == "SAFE_AREA_VIOLATION" and "title" in i.layers for i in report.issues))
+
+    def test_negative_readable_duration_too_short(self) -> None:
+        scene = self._load_city_scene()
+        # Title finishes fade at frame 42 and disappears at frame 90 -> 48 readable frames < 60
+        for layer in scene.layers:
+            if layer.id == "title":
+                layer.show = (18, 90)
+        report = validate_scene(scene)
+        self.assertFalse(report.valid)
+        self.assertTrue(any(i.code == "READABLE_DURATION_TOO_SHORT" for i in report.issues))
+
+    def test_negative_forbidden_train_title_overlap(self) -> None:
+        scene = self._load_city_scene()
+        # Move train path up to y=0.25 right across the title
+        for layer in scene.layers:
+            if layer.id == "train":
+                layer.path = ((-0.18, 0.25), (1.18, 0.25))
+        report = validate_scene(scene)
+        self.assertFalse(report.valid)
+        overlap_issues = [i for i in report.issues if i.code == "FORBIDDEN_OVERLAP"]
+        self.assertEqual(len(overlap_issues), 1)
+        self.assertIsNotNone(overlap_issues[0].first_frame)
+        self.assertGreater(overlap_issues[0].frame_count or 0, 10)
+
+    def test_negative_spring_overshoot_caught_on_intermediate_frames(self) -> None:
+        scene = self._load_city_scene()
+        # Resting position y=0.11 keeps title (half-height ~0.05) inside y_min=0.06 >= 0.05 safe margin,
+        # so endpoint checking alone would think it's safe!
+        # Underdamped spring from y=0.35 -> y=0.11 overshoots below y=0.08 (y_min < 0.03 < 0.05) mid-flight.
+        for layer in scene.layers:
+            if layer.id == "title":
+                layer.center = (0.5, 0.11)
+                layer.fade = (18, 20)
+        scene.springs.append(
+            SpringSpec(
+                target="title",
+                prop="y",
+                from_val=0.35,
+                to_val=0.11,
+                at=18,
+                stiffness=280.0,
+                damping=5.0,
+                mass=1.0,
+            )
+        )
+        report = validate_scene(scene)
+        self.assertFalse(report.valid)
+        safe_issues = [i for i in report.issues if i.code == "SAFE_AREA_VIOLATION"]
+        self.assertEqual(len(safe_issues), 1)
+        self.assertGreater(safe_issues[0].first_frame or 0, 18)
+
+    def test_chinese_slot_decoupled_roundtrip_and_cjk_bbox(self) -> None:
+        scene = self._load_city_scene()
+        scene.slots = {"t1": "数智未来 · 城市通行"}
+        dsl_text = format_mfdsl(scene)
+        # Model-facing MF-DSL remains 100% pure ASCII for T5 compatibility
+        assert_t5_safe(dsl_text)
+        restored = parse_mfdsl(dsl_text, slots=scene.slots)
+        report = validate_scene(restored)
+        self.assertTrue(report.valid)
+
+
+if __name__ == "__main__":
+    unittest.main()

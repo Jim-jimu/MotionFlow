@@ -1,0 +1,416 @@
+"""Unified spatiotemporal & semantic constraint validator for MotionFlow scenes.
+
+Categorizes every violation into the 5 benchmark failure buckets from `实验记录模板.md`:
+- `syntax`:       parse failure, unknown kind/prop, duplicate ID, broken target/palette/slot ref
+- `semantic`:     missing required text/number slot (`slots` key unused or empty)
+- `temporal`:     frame interval out of `[0, frames]`, `start >= end`, insufficient readable duration
+- `spatial`:      out-of-safe-area (`safe` margin violation) or forbidden layer AABB overlap
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from .kinematics import evaluate_scene_frames
+from .parser import DSLSyntaxError, HEX_COLOR_RE, parse_mfdsl
+from .schema import ALLOWED_LAYER_KINDS, ALLOWED_MOTION_PROPS, SceneSpec
+
+
+@dataclass
+class ValidationIssue:
+    category: str  # "syntax" | "semantic" | "temporal" | "spatial"
+    code: str
+    message: str
+    first_frame: int | None = None
+    frame_count: int | None = None
+    layers: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "category": self.category,
+            "code": self.code,
+            "message": self.message,
+        }
+        if self.first_frame is not None:
+            out["firstFrame"] = self.first_frame
+        if self.frame_count is not None:
+            out["frameCount"] = self.frame_count
+        if self.layers:
+            out["layers"] = self.layers
+        return out
+
+
+@dataclass
+class ValidationReport:
+    valid: bool
+    issues: list[ValidationIssue] = field(default_factory=list)
+    metrics: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def failed_categories(self) -> set[str]:
+        return {issue.category for issue in self.issues}
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "valid": self.valid,
+            "failedCategories": sorted(self.failed_categories),
+            "issueCount": len(self.issues),
+            "issues": [i.to_dict() for i in self.issues],
+            "metrics": self.metrics,
+        }
+
+
+def validate_scene(
+    scene: SceneSpec,
+    required_slots: set[str] | list[str] | None = None,
+) -> ValidationReport:
+    """Runs static + frame-by-frame spatiotemporal verification on a `SceneSpec`."""
+    issues: list[ValidationIssue] = []
+
+    # 1. Scene-level checks
+    if scene.fps <= 0 or scene.fps > 120:
+        issues.append(ValidationIssue("syntax", "INVALID_FPS", f"Invalid fps={scene.fps}"))
+    if scene.frames <= 0 or scene.frames > 3600:
+        issues.append(ValidationIssue("temporal", "INVALID_TOTAL_FRAMES", f"Invalid frames={scene.frames}"))
+    if scene.size[0] <= 0 or scene.size[1] <= 0:
+        issues.append(ValidationIssue("syntax", "INVALID_CANVAS_SIZE", f"Invalid canvas size={scene.size}"))
+    if not (0.0 <= scene.safe < 0.4):
+        issues.append(ValidationIssue("syntax", "INVALID_SAFE_MARGIN", f"Invalid safe margin={scene.safe}"))
+
+    if not scene.palette:
+        issues.append(ValidationIssue("syntax", "EMPTY_PALETTE", "Palette cannot be empty"))
+    for idx, color in enumerate(scene.palette):
+        if not HEX_COLOR_RE.match(color):
+            issues.append(ValidationIssue("syntax", "INVALID_HEX_COLOR", f"Palette[{idx}]={color!r} is not #RRGGBB"))
+
+    if not scene.layers:
+        issues.append(ValidationIssue("syntax", "NO_LAYERS", "Scene must contain at least one layer"))
+
+    # 2. Layer static & reference checks
+    seen_ids: set[str] = set()
+    used_slots: set[str] = set()
+    palette_len = len(scene.palette)
+
+    def check_interval(iv: tuple[int, int], label: str, lid: str) -> None:
+        s, e = iv
+        if s >= e:
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "INVALID_INTERVAL",
+                    f"Layer '{lid}' {label}={iv} must satisfy start < end",
+                    layers=[lid],
+                )
+            )
+        if s < 0 or e > scene.frames:
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "TIME_OUT_OF_BOUNDS",
+                    f"Layer '{lid}' {label}={iv} exceeds scene frame bounds [0, {scene.frames}]",
+                    first_frame=max(0, min(s, scene.frames)),
+                    layers=[lid],
+                )
+            )
+
+    for layer in scene.layers:
+        if layer.id in seen_ids:
+            issues.append(
+                ValidationIssue("syntax", "DUPLICATE_LAYER_ID", f"Duplicate layer id '{layer.id}'", layers=[layer.id])
+            )
+        seen_ids.add(layer.id)
+
+        if layer.kind not in ALLOWED_LAYER_KINDS:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "UNKNOWN_LAYER_KIND",
+                    f"Layer '{layer.id}' has unknown kind '{layer.kind}'",
+                    layers=[layer.id],
+                )
+            )
+
+        if palette_len > 0 and not (0 <= layer.color < palette_len):
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "INVALID_PALETTE_INDEX",
+                    f"Layer '{layer.id}' color={layer.color} out of range [0, {palette_len - 1}]",
+                    layers=[layer.id],
+                )
+            )
+        if layer.text_color is not None and palette_len > 0 and not (0 <= layer.text_color < palette_len):
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "INVALID_PALETTE_INDEX",
+                    f"Layer '{layer.id}' text_color={layer.text_color} out of range [0, {palette_len - 1}]",
+                    layers=[layer.id],
+                )
+            )
+
+        if layer.kind == "text" and not layer.slot:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "TEXT_MISSING_SLOT",
+                    f"Text layer '{layer.id}' must bind a 'slot'",
+                    layers=[layer.id],
+                )
+            )
+
+        if layer.slot is not None:
+            if layer.slot not in scene.slots or not scene.slots[layer.slot].strip():
+                issues.append(
+                    ValidationIssue(
+                        "syntax",
+                        "INVALID_SLOT_REF",
+                        f"Layer '{layer.id}' references undefined or empty slot '{layer.slot}'",
+                        layers=[layer.id],
+                    )
+                )
+            else:
+                used_slots.add(layer.slot)
+
+        check_interval(layer.show, "show", layer.id)
+        if layer.fade is not None:
+            check_interval(layer.fade, "fade", layer.id)
+            if layer.fade[0] < layer.show[0] or layer.fade[1] > layer.show[1]:
+                issues.append(
+                    ValidationIssue(
+                        "temporal",
+                        "FADE_OUTSIDE_SHOW",
+                        f"Layer '{layer.id}' fade={layer.fade} lies outside show={layer.show}",
+                        layers=[layer.id],
+                    )
+                )
+        if layer.fade_out is not None:
+            check_interval(layer.fade_out, "fade_out", layer.id)
+            if layer.fade_out[0] < layer.show[0] or layer.fade_out[1] > layer.show[1]:
+                issues.append(
+                    ValidationIssue(
+                        "temporal",
+                        "FADE_OUTSIDE_SHOW",
+                        f"Layer '{layer.id}' fade_out={layer.fade_out} lies outside show={layer.show}",
+                        layers=[layer.id],
+                    )
+                )
+
+    # 3. Springs & Keyframes reference & temporal checks
+    for sp in scene.springs:
+        if sp.target not in seen_ids:
+            issues.append(
+                ValidationIssue("syntax", "UNKNOWN_TARGET", f"Spring targets unknown layer '{sp.target}'")
+            )
+        if sp.prop not in ALLOWED_MOTION_PROPS:
+            issues.append(
+                ValidationIssue("syntax", "UNKNOWN_MOTION_PROP", f"Spring uses unknown prop '{sp.prop}'")
+            )
+        if sp.at < 0 or sp.at >= scene.frames:
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "TIME_OUT_OF_BOUNDS",
+                    f"Spring on '{sp.target}' starts at={sp.at} outside [0, {scene.frames - 1}]",
+                    first_frame=max(0, sp.at),
+                    layers=[sp.target],
+                )
+            )
+
+    for kf in scene.keyframes:
+        if kf.target not in seen_ids:
+            issues.append(
+                ValidationIssue("syntax", "UNKNOWN_TARGET", f"Keyframe targets unknown layer '{kf.target}'")
+            )
+        if kf.prop not in ALLOWED_MOTION_PROPS:
+            issues.append(
+                ValidationIssue("syntax", "UNKNOWN_MOTION_PROP", f"Keyframe uses unknown prop '{kf.prop}'")
+            )
+        if any(kf.frames[i] > kf.frames[i + 1] for i in range(len(kf.frames) - 1)):
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "NON_MONOTONIC_KEYFRAMES",
+                    f"Keyframe frames on '{kf.target}' must be non-decreasing: {kf.frames}",
+                    layers=[kf.target],
+                )
+            )
+        if kf.frames[0] < 0 or kf.frames[-1] > scene.frames:
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "TIME_OUT_OF_BOUNDS",
+                    f"Keyframe frames {kf.frames} on '{kf.target}' exceed [0, {scene.frames}]",
+                    layers=[kf.target],
+                )
+            )
+
+    for a, b in scene.checks.no_overlap:
+        if a not in seen_ids or b not in seen_ids:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "UNKNOWN_CHECK_LAYER",
+                    f"no_overlap pair ({a!r}, {b!r}) references unknown layer ID",
+                    layers=[x for x in (a, b) if x not in seen_ids],
+                )
+            )
+
+    # 4. Semantic required slot preservation check
+    req_slots = set(required_slots) if required_slots is not None else set(scene.slots.keys())
+    for sid in sorted(req_slots):
+        if sid not in used_slots:
+            issues.append(
+                ValidationIssue(
+                    "semantic",
+                    "REQUIRED_SLOT_MISSING",
+                    f"Required content slot '{sid}' ({scene.slots.get(sid, '')!r}) is not displayed by any layer",
+                )
+            )
+
+    # If total frames invalid or no layers, return early before frame simulation
+    if scene.frames <= 0 or scene.frames > 3600 or not scene.layers:
+        return ValidationReport(valid=len(issues) == 0, issues=issues)
+
+    # 5. Frame-by-frame simulation: Safe Area, Readable Duration, and Forbidden Overlaps
+    timeline = evaluate_scene_frames(scene)
+    safe_min = scene.safe
+    safe_max = 1.0 - scene.safe
+    eps = 1e-5
+
+    readable_counts: dict[str, int] = {}
+    safe_violating_frames: dict[str, list[int]] = {layer.id: [] for layer in scene.layers}
+
+    for layer in scene.layers:
+        allow_edge = layer.effective_allow_edge()
+        is_text_like = layer.kind in ("text", "badge") and layer.slot is not None
+        if is_text_like:
+            readable_counts[layer.id] = 0
+
+        for f in range(scene.frames):
+            st = timeline[f][layer.id]
+            if not st.visible:
+                continue
+
+            in_safe = (
+                st.bbox.x_min >= safe_min - eps
+                and st.bbox.x_max <= safe_max + eps
+                and st.bbox.y_min >= safe_min - eps
+                and st.bbox.y_max <= safe_max + eps
+            )
+
+            if not allow_edge and not in_safe:
+                safe_violating_frames[layer.id].append(f)
+
+            if is_text_like and st.opacity >= 0.99 and st.scale >= 0.80 and in_safe:
+                readable_counts[layer.id] += 1
+
+    for layer in scene.layers:
+        v_frames = safe_violating_frames[layer.id]
+        if v_frames:
+            first_f = v_frames[0]
+            b = timeline[first_f][layer.id].bbox
+            issues.append(
+                ValidationIssue(
+                    "spatial",
+                    "SAFE_AREA_VIOLATION",
+                    (
+                        f"Layer '{layer.id}' exceeds {scene.safe * 100:.1f}% safe zone [{safe_min:.3f}, {safe_max:.3f}] "
+                        f"starting at frame {first_f} (bbox=[{b.x_min:.3f}, {b.y_min:.3f}, {b.x_max:.3f}, {b.y_max:.3f}])"
+                    ),
+                    first_frame=first_f,
+                    frame_count=len(v_frames),
+                    layers=[layer.id],
+                )
+            )
+
+    min_req = scene.checks.min_readable_frames
+    for lid, r_count in readable_counts.items():
+        if r_count < min_req:
+            issues.append(
+                ValidationIssue(
+                    "temporal",
+                    "READABLE_DURATION_TOO_SHORT",
+                    f"Layer '{lid}' is clearly readable for only {r_count} frames (required >= {min_req})",
+                    frame_count=r_count,
+                    layers=[lid],
+                )
+            )
+
+    # Combine explicit no_overlap pairs + automatic text-vs-text anti-collision
+    pairs_to_check: list[tuple[str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for a, b in scene.checks.no_overlap:
+        if a in seen_ids and b in seen_ids and a != b:
+            key = (min(a, b), max(a, b))
+            if key not in seen_pairs:
+                seen_pairs.add(key)
+                pairs_to_check.append((a, b))
+
+    text_layers = [layer.id for layer in scene.layers if layer.kind in ("text", "badge")]
+    for i in range(len(text_layers)):
+        for j in range(i + 1, len(text_layers)):
+            a, b = text_layers[i], text_layers[j]
+            key = (min(a, b), max(a, b))
+            if key not in seen_pairs:
+                seen_pairs.add(key)
+                pairs_to_check.append((a, b))
+
+    overlap_frames_by_pair: dict[tuple[str, str], list[int]] = {}
+    for a, b in pairs_to_check:
+        colliding: list[int] = []
+        for f in range(scene.frames):
+            sa = timeline[f][a]
+            sb = timeline[f][b]
+            if sa.visible and sb.visible and sa.bbox.intersects(sb.bbox):
+                colliding.append(f)
+        if colliding:
+            overlap_frames_by_pair[(a, b)] = colliding
+            first_f = colliding[0]
+            inter = timeline[first_f][a].bbox.intersection(timeline[first_f][b].bbox)
+            inter_str = (
+                f"[{inter.x_min:.3f}, {inter.y_min:.3f}, {inter.x_max:.3f}, {inter.y_max:.3f}]"
+                if inter
+                else "overlap"
+            )
+            issues.append(
+                ValidationIssue(
+                    "spatial",
+                    "FORBIDDEN_OVERLAP",
+                    (
+                        f"Layers '{a}' and '{b}' overlap on {len(colliding)} frames "
+                        f"(first at frame {first_f}, intersection={inter_str})"
+                    ),
+                    first_frame=first_f,
+                    frame_count=len(colliding),
+                    layers=[a, b],
+                )
+            )
+
+    metrics = {
+        "totalFrames": scene.frames,
+        "durationSec": round(scene.frames / max(1, scene.fps), 3),
+        "layerCount": len(scene.layers),
+        "readableFramesByLayer": readable_counts,
+        "collidingFrameCount": sum(len(v) for v in overlap_frames_by_pair.values()),
+    }
+    return ValidationReport(valid=len(issues) == 0, issues=issues, metrics=metrics)
+
+
+def validate_mfdsl(
+    dsl_text: str,
+    slots: dict[str, str] | None = None,
+    required_slots: set[str] | list[str] | None = None,
+) -> tuple[SceneSpec | None, ValidationReport]:
+    """Parses and validates a raw `MF-DSL` string in one step (never raises on bad model output)."""
+    try:
+        scene = parse_mfdsl(dsl_text, slots=slots)
+    except DSLSyntaxError as exc:
+        issue = ValidationIssue(
+            category="syntax",
+            code="SYNTAX_ERROR",
+            message=str(exc),
+        )
+        return None, ValidationReport(valid=False, issues=[issue])
+    return scene, validate_scene(scene, required_slots=required_slots)

@@ -1,0 +1,26 @@
+{
+  "name": "@motionflow/renderer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic Remotion MG animation renderer for MotionFlow DSL v0.1",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:city": "remotion render src/index.ts MotionFlowScene ../results/renders/city_commute_6s.mp4",
+    "still:city": "remotion still src/index.ts MotionFlowScene ../results/renders/city_commute_f090.png --frame=90",
+    "still:debug": "remotion still src/index.ts MotionFlowDebug ../results/renders/city_commute_f090_debug.png --frame=90",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/player": "4.0.551",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}

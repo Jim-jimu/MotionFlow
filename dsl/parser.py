@@ -1,0 +1,381 @@
+"""Bidirectional lossless parser & formatter for MotionFlow DSL v0.1 (`MF-DSL`).
+
+Design verified against `google-t5/t5-small` (ELF's frozen encoder/tokenizer):
+- Uses ONLY T5 100%-safe ASCII tokens (zero `{`, `}`, `<`, `>`, or newline reliance).
+- Semicolon-separated statements (`scene ...; palette ...; layer ...; spring ...; keyframe ...; check ...;`).
+- Decouples natural-language/Chinese slot strings into `slots: dict[str, str]` passed via condition.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .schema import ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
+
+# Characters empirically proven to round-trip with 0 <unk> and exact match in google-t5/t5-small
+T5_FORBIDDEN_CHARS = frozenset("{}<>\\~^`")
+HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+IDENT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+
+
+class DSLSyntaxError(ValueError):
+    """Raised when an MF-DSL string cannot be parsed cleanly."""
+
+    def __init__(self, message: str, statement_index: int | None = None, statement: str | None = None) -> None:
+        prefix = f"Statement #{statement_index} ({statement!r}): " if statement_index is not None else ""
+        super().__init__(f"{prefix}{message}")
+        self.statement_index = statement_index
+        self.statement = statement
+
+
+def _fmt_num(val: float | int) -> str:
+    if isinstance(val, int):
+        return str(val)
+    rounded = round(float(val), 4)
+    if rounded == int(rounded):
+        return str(int(rounded))
+    text = f"{rounded:.4f}".rstrip("0").rstrip(".")
+    return text if text != "-0" else "0"
+
+
+def assert_t5_safe(dsl_text: str) -> None:
+    """Raises ValueError if `dsl_text` contains any character corrupted by `google-t5/t5-small`."""
+    bad = [ch for ch in dsl_text if ord(ch) >= 128 or ch in T5_FORBIDDEN_CHARS or ch in ("\n", "\r", "\t")]
+    if bad:
+        uniq = "".join(sorted(set(bad)))
+        raise ValueError(f"MF-DSL contains non-T5-safe characters: {uniq!r}")
+
+
+def format_mfdsl(scene: SceneSpec) -> str:
+    """Serializes a `SceneSpec` into canonical single-line semicolon-delimited `MF-DSL v0.1`."""
+    stmts: list[str] = []
+
+    # 1. scene header
+    scene_parts = [
+        "scene",
+        f"fps={scene.fps}",
+        f"frames={scene.frames}",
+        f"size={scene.size[0]}x{scene.size[1]}",
+        f"safe={_fmt_num(scene.safe)}",
+    ]
+    if scene.theme:
+        scene_parts.append(f"theme={scene.theme}")
+    if scene.style:
+        scene_parts.append(f"style={scene.style}")
+    stmts.append(" ".join(scene_parts))
+
+    # 2. palette
+    if scene.palette:
+        stmts.append("palette " + " ".join(c.upper() for c in scene.palette))
+
+    # 3. layers
+    for layer in scene.layers:
+        lp = [
+            "layer",
+            layer.id,
+            f"kind={layer.kind}",
+        ]
+        if layer.slot is not None:
+            lp.append(f"slot={layer.slot}")
+        lp.append(f"show={layer.show[0]}..{layer.show[1]}")
+        if layer.fade is not None:
+            lp.append(f"fade={layer.fade[0]}..{layer.fade[1]}")
+        if layer.fade_out is not None:
+            lp.append(f"fade_out={layer.fade_out[0]}..{layer.fade_out[1]}")
+        if layer.center is not None:
+            lp.append(f"pos={_fmt_num(layer.center[0])},{_fmt_num(layer.center[1])}")
+        if layer.size is not None:
+            lp.append(f"size={_fmt_num(layer.size[0])},{_fmt_num(layer.size[1])}")
+        if layer.path is not None:
+            p0, p1 = layer.path
+            lp.append(f"move={_fmt_num(p0[0])},{_fmt_num(p0[1])}:{_fmt_num(p1[0])},{_fmt_num(p1[1])}")
+        if layer.font_px is not None:
+            lp.append(f"px={layer.font_px}")
+        if layer.radius is not None:
+            lp.append(f"radius={layer.radius}")
+        if layer.stroke is not None:
+            lp.append(f"stroke={layer.stroke}")
+        if layer.alpha is not None:
+            lp.append(f"alpha={_fmt_num(layer.alpha)}")
+        if layer.allow_edge is not None:
+            lp.append(f"edge={1 if layer.allow_edge else 0}")
+        lp.append(f"color={layer.color}")
+        if layer.text_color is not None:
+            lp.append(f"text_color={layer.text_color}")
+        stmts.append(" ".join(lp))
+
+    # 4. springs
+    for sp in scene.springs:
+        stmts.append(
+            " ".join(
+                [
+                    "spring",
+                    f"target={sp.target}",
+                    f"prop={sp.prop}",
+                    f"from={_fmt_num(sp.from_val)}",
+                    f"to={_fmt_num(sp.to_val)}",
+                    f"at={sp.at}",
+                    f"stiff={_fmt_num(sp.stiffness)}",
+                    f"damp={_fmt_num(sp.damping)}",
+                    f"mass={_fmt_num(sp.mass)}",
+                ]
+            )
+        )
+
+    # 5. keyframes
+    for kf in scene.keyframes:
+        f_str = ",".join(str(f) for f in kf.frames)
+        v_str = ",".join(_fmt_num(v) for v in kf.values)
+        stmts.append(f"keyframe target={kf.target} prop={kf.prop} frames={f_str} values={v_str}")
+
+    # 6. checks
+    chk_parts = ["check", f"readable={scene.checks.min_readable_frames}"]
+    if scene.checks.no_overlap:
+        pairs_str = ",".join(f"{a}/{b}" for a, b in scene.checks.no_overlap)
+        chk_parts.append(f"no_overlap={pairs_str}")
+    stmts.append(" ".join(chk_parts))
+
+    result = "; ".join(stmts) + ";"
+    assert_t5_safe(result)
+    return result
+
+
+def _parse_int(raw: str, field_name: str, idx: int, stmt: str) -> int:
+    try:
+        if "." in raw:
+            raise ValueError("expected integer")
+        return int(raw)
+    except ValueError as exc:
+        raise DSLSyntaxError(f"Invalid integer for '{field_name}': {raw!r}", idx, stmt) from exc
+
+
+def _parse_float(raw: str, field_name: str, idx: int, stmt: str) -> float:
+    try:
+        return float(raw)
+    except ValueError as exc:
+        raise DSLSyntaxError(f"Invalid number for '{field_name}': {raw!r}", idx, stmt) from exc
+
+
+def _parse_range(raw: str, field_name: str, idx: int, stmt: str) -> tuple[int, int]:
+    if ".." not in raw:
+        raise DSLSyntaxError(f"Expected 'start..end' range for '{field_name}', got {raw!r}", idx, stmt)
+    parts = raw.split("..")
+    if len(parts) != 2:
+        raise DSLSyntaxError(f"Malformed range for '{field_name}': {raw!r}", idx, stmt)
+    return (_parse_int(parts[0], field_name, idx, stmt), _parse_int(parts[1], field_name, idx, stmt))
+
+
+def _parse_pair_float(raw: str, field_name: str, idx: int, stmt: str) -> tuple[float, float]:
+    parts = raw.split(",")
+    if len(parts) != 2:
+        raise DSLSyntaxError(f"Expected 'x,y' pair for '{field_name}', got {raw!r}", idx, stmt)
+    return (_parse_float(parts[0], field_name, idx, stmt), _parse_float(parts[1], field_name, idx, stmt))
+
+
+def _parse_kv_tokens(tokens: list[str], allowed_keys: set[str], idx: int, stmt: str) -> dict[str, str]:
+    kv: dict[str, str] = {}
+    for tok in tokens:
+        if "=" not in tok:
+            raise DSLSyntaxError(f"Expected key=value token, got {tok!r}", idx, stmt)
+        k, v = tok.split("=", 1)
+        if not k or not v:
+            raise DSLSyntaxError(f"Empty key or value in token {tok!r}", idx, stmt)
+        if k not in allowed_keys:
+            raise DSLSyntaxError(f"Unknown attribute '{k}' (allowed: {sorted(allowed_keys)})", idx, stmt)
+        if k in kv:
+            raise DSLSyntaxError(f"Duplicate attribute '{k}'", idx, stmt)
+        kv[k] = v
+    return kv
+
+
+def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec:
+    """Parses an `MF-DSL v0.1` string into a `SceneSpec`."""
+    if not isinstance(dsl_text, str) or not dsl_text.strip():
+        raise DSLSyntaxError("Empty MF-DSL input")
+
+    # Normalize whitespace (tolerant to model outputs with or without trailing spaces/newlines)
+    normalized = " ".join(dsl_text.strip().split())
+    raw_stmts = [s.strip() for s in normalized.split(";") if s.strip()]
+    if not raw_stmts:
+        raise DSLSyntaxError("No statements found in MF-DSL input")
+
+    has_scene_header = False
+    fps = 30
+    frames = 180
+    size = (1920, 1080)
+    safe = 0.05
+    theme: str | None = None
+    style: str | None = None
+    palette: list[str] = []
+    layers: list[LayerSpec] = []
+    springs: list[SpringSpec] = []
+    keyframes: list[KeyframeSpec] = []
+    checks = ChecksSpec()
+
+    for idx, stmt in enumerate(raw_stmts):
+        tokens = stmt.split(" ")
+        head = tokens[0]
+
+        if head == "scene":
+            if has_scene_header:
+                raise DSLSyntaxError("Duplicate 'scene' header statement", idx, stmt)
+            has_scene_header = True
+            kv = _parse_kv_tokens(tokens[1:], {"fps", "frames", "size", "safe", "theme", "style"}, idx, stmt)
+            if "frames" not in kv:
+                raise DSLSyntaxError("Missing required 'frames' in scene statement", idx, stmt)
+            if "fps" in kv:
+                fps = _parse_int(kv["fps"], "fps", idx, stmt)
+            frames = _parse_int(kv["frames"], "frames", idx, stmt)
+            if "size" in kv:
+                if "x" not in kv["size"]:
+                    raise DSLSyntaxError(f"Expected WxH for 'size', got {kv['size']!r}", idx, stmt)
+                w_str, h_str = kv["size"].split("x", 1)
+                size = (_parse_int(w_str, "size.w", idx, stmt), _parse_int(h_str, "size.h", idx, stmt))
+            if "safe" in kv:
+                safe = _parse_float(kv["safe"], "safe", idx, stmt)
+            theme = kv.get("theme")
+            style = kv.get("style")
+
+        elif head == "palette":
+            if len(tokens) < 2:
+                raise DSLSyntaxError("Palette statement requires at least one #RRGGBB color", idx, stmt)
+            for c in tokens[1:]:
+                if not HEX_COLOR_RE.match(c):
+                    raise DSLSyntaxError(f"Invalid hex color {c!r} (expected #RRGGBB)", idx, stmt)
+                palette.append(c.upper())
+
+        elif head == "layer":
+            if len(tokens) < 3:
+                raise DSLSyntaxError("Layer statement requires layer <id> and attributes", idx, stmt)
+            layer_id = tokens[1]
+            if "=" in layer_id or not IDENT_RE.match(layer_id):
+                raise DSLSyntaxError(f"Invalid layer identifier {layer_id!r}", idx, stmt)
+            allowed = {
+                "kind",
+                "slot",
+                "show",
+                "fade",
+                "fade_out",
+                "pos",
+                "size",
+                "move",
+                "px",
+                "radius",
+                "stroke",
+                "alpha",
+                "edge",
+                "color",
+                "text_color",
+            }
+            kv = _parse_kv_tokens(tokens[2:], allowed, idx, stmt)
+            if "kind" not in kv:
+                raise DSLSyntaxError(f"Layer '{layer_id}' missing required 'kind'", idx, stmt)
+            if "show" not in kv:
+                raise DSLSyntaxError(f"Layer '{layer_id}' missing required 'show'", idx, stmt)
+
+            move_val = None
+            if "move" in kv:
+                if ":" not in kv["move"]:
+                    raise DSLSyntaxError(f"Expected 'x0,y0:x1,y1' for 'move', got {kv['move']!r}", idx, stmt)
+                p0_s, p1_s = kv["move"].split(":", 1)
+                move_val = (_parse_pair_float(p0_s, "move.from", idx, stmt), _parse_pair_float(p1_s, "move.to", idx, stmt))
+
+            edge_val: bool | None = None
+            if "edge" in kv:
+                if kv["edge"] not in ("0", "1", "true", "false"):
+                    raise DSLSyntaxError(f"Expected 0 or 1 for 'edge', got {kv['edge']!r}", idx, stmt)
+                edge_val = kv["edge"] in ("1", "true")
+
+            layers.append(
+                LayerSpec(
+                    id=layer_id,
+                    kind=kv["kind"],
+                    show=_parse_range(kv["show"], "show", idx, stmt),
+                    color=_parse_int(kv["color"], "color", idx, stmt) if "color" in kv else 1,
+                    slot=kv.get("slot"),
+                    fade=_parse_range(kv["fade"], "fade", idx, stmt) if "fade" in kv else None,
+                    fade_out=_parse_range(kv["fade_out"], "fade_out", idx, stmt) if "fade_out" in kv else None,
+                    center=_parse_pair_float(kv["pos"], "pos", idx, stmt) if "pos" in kv else None,
+                    size=_parse_pair_float(kv["size"], "size", idx, stmt) if "size" in kv else None,
+                    path=move_val,
+                    font_px=_parse_int(kv["px"], "px", idx, stmt) if "px" in kv else None,
+                    radius=_parse_int(kv["radius"], "radius", idx, stmt) if "radius" in kv else None,
+                    stroke=_parse_int(kv["stroke"], "stroke", idx, stmt) if "stroke" in kv else None,
+                    alpha=_parse_float(kv["alpha"], "alpha", idx, stmt) if "alpha" in kv else None,
+                    allow_edge=edge_val,
+                    text_color=_parse_int(kv["text_color"], "text_color", idx, stmt) if "text_color" in kv else None,
+                )
+            )
+
+        elif head == "spring":
+            kv = _parse_kv_tokens(
+                tokens[1:],
+                {"target", "prop", "from", "to", "at", "stiff", "damp", "mass"},
+                idx,
+                stmt,
+            )
+            for req in ("target", "prop", "from", "to"):
+                if req not in kv:
+                    raise DSLSyntaxError(f"Spring missing required '{req}'", idx, stmt)
+            springs.append(
+                SpringSpec(
+                    target=kv["target"],
+                    prop=kv["prop"],
+                    from_val=_parse_float(kv["from"], "from", idx, stmt),
+                    to_val=_parse_float(kv["to"], "to", idx, stmt),
+                    at=_parse_int(kv["at"], "at", idx, stmt) if "at" in kv else 0,
+                    stiffness=_parse_float(kv["stiff"], "stiff", idx, stmt) if "stiff" in kv else 140.0,
+                    damping=_parse_float(kv["damp"], "damp", idx, stmt) if "damp" in kv else 18.0,
+                    mass=_parse_float(kv["mass"], "mass", idx, stmt) if "mass" in kv else 1.0,
+                )
+            )
+
+        elif head == "keyframe":
+            kv = _parse_kv_tokens(tokens[1:], {"target", "prop", "frames", "values"}, idx, stmt)
+            for req in ("target", "prop", "frames", "values"):
+                if req not in kv:
+                    raise DSLSyntaxError(f"Keyframe missing required '{req}'", idx, stmt)
+            f_list = [_parse_int(x, "frames", idx, stmt) for x in kv["frames"].split(",") if x]
+            v_list = [_parse_float(x, "values", idx, stmt) for x in kv["values"].split(",") if x]
+            if len(f_list) < 2 or len(f_list) != len(v_list):
+                raise DSLSyntaxError("Keyframe 'frames' and 'values' must have equal length >= 2", idx, stmt)
+            keyframes.append(KeyframeSpec(target=kv["target"], prop=kv["prop"], frames=f_list, values=v_list))
+
+        elif head == "check":
+            kv = _parse_kv_tokens(tokens[1:], {"readable", "no_overlap"}, idx, stmt)
+            min_read = _parse_int(kv["readable"], "readable", idx, stmt) if "readable" in kv else 60
+            pairs: list[tuple[str, str]] = []
+            if "no_overlap" in kv and kv["no_overlap"].lower() != "none":
+                for item in kv["no_overlap"].split(","):
+                    if "/" not in item:
+                        raise DSLSyntaxError(f"Expected 'layerA/layerB' in no_overlap, got {item!r}", idx, stmt)
+                    a, b = item.split("/", 1)
+                    if not a or not b:
+                        raise DSLSyntaxError(f"Empty layer ID in no_overlap pair {item!r}", idx, stmt)
+                    pairs.append((a, b))
+            checks = ChecksSpec(min_readable_frames=min_read, no_overlap=pairs)
+
+        else:
+            raise DSLSyntaxError(
+                f"Unknown statement keyword {head!r} (expected scene, palette, layer, spring, keyframe, check)",
+                idx,
+                stmt,
+            )
+
+    if not has_scene_header:
+        raise DSLSyntaxError("Missing required 'scene' header statement")
+
+    return SceneSpec(
+        fps=fps,
+        frames=frames,
+        size=size,
+        safe=safe,
+        palette=palette or ["#081F47", "#408AEF", "#B6F7FF", "#FFFFFF"],
+        slots=dict(slots) if slots else {},
+        layers=layers,
+        springs=springs,
+        keyframes=keyframes,
+        checks=checks,
+        theme=theme,
+        style=style,
+    )
