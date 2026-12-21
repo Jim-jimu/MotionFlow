@@ -61,6 +61,8 @@ def format_mfdsl(scene: SceneSpec) -> str:
         scene_parts.append(f"theme={scene.theme}")
     if scene.style:
         scene_parts.append(f"style={scene.style}")
+    if scene.atmo:
+        scene_parts.append(f"atmo={scene.atmo}")
     stmts.append(" ".join(scene_parts))
 
     # 2. palette
@@ -214,6 +216,7 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
     safe = 0.05
     theme: str | None = None
     style: str | None = None
+    atmo: str | None = None
     palette: list[str] = []
     layers: list[LayerSpec] = []
     springs: list[SpringSpec] = []
@@ -228,7 +231,7 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
             if has_scene_header:
                 raise DSLSyntaxError("Duplicate 'scene' header statement", idx, stmt)
             has_scene_header = True
-            kv = _parse_kv_tokens(tokens[1:], {"fps", "frames", "size", "safe", "theme", "style"}, idx, stmt)
+            kv = _parse_kv_tokens(tokens[1:], {"fps", "frames", "size", "safe", "theme", "style", "atmo"}, idx, stmt)
             if "frames" not in kv:
                 raise DSLSyntaxError("Missing required 'frames' in scene statement", idx, stmt)
             if "fps" in kv:
@@ -243,6 +246,7 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                 safe = _parse_float(kv["safe"], "safe", idx, stmt)
             theme = kv.get("theme")
             style = kv.get("style")
+            atmo = kv.get("atmo")
 
         elif head == "palette":
             if len(tokens) < 2:
@@ -403,4 +407,5 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
         checks=checks,
         theme=theme,
         style=style,
+        atmo=atmo,
     )

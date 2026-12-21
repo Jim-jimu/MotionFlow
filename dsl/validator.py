@@ -15,6 +15,7 @@ from typing import Any
 from .kinematics import evaluate_scene_frames
 from .parser import DSLSyntaxError, HEX_COLOR_RE, parse_mfdsl
 from .schema import (
+    ALLOWED_ATMOS,
     ALLOWED_ICONS,
     ALLOWED_LAYER_KINDS,
     ALLOWED_MOTION_PROPS,
@@ -22,7 +23,35 @@ from .schema import (
     SceneSpec,
 )
 
-TEXT_BEARING_KINDS = frozenset({"text", "badge", "metric", "chart", "ring"})
+TEXT_BEARING_KINDS = frozenset(
+    {
+        "text",
+        "badge",
+        "metric",
+        "chart",
+        "ring",
+        "title_card",
+        "stat_card",
+        "blur_text",
+        "pulse_pill",
+        "onda_chart",
+        "bento_grid",
+        "code_block",
+        "spotlight_card",
+        "lower_third",
+    }
+)
+INTRINSIC_REVEAL_FRAMES: dict[str, int] = {
+    "pulse_pill": 12,
+    "blur_text": 18,
+    "lower_third": 20,
+    "spotlight_card": 20,
+    "code_block": 22,
+    "bento_grid": 24,
+    "title_card": 24,
+    "onda_chart": 28,
+    "stat_card": 30,
+}
 
 
 @dataclass
@@ -85,6 +114,8 @@ def validate_scene(
         issues.append(ValidationIssue("syntax", "INVALID_CANVAS_SIZE", f"Invalid canvas size={scene.size}"))
     if not (0.0 <= scene.safe < 0.4):
         issues.append(ValidationIssue("syntax", "INVALID_SAFE_MARGIN", f"Invalid safe margin={scene.safe}"))
+    if scene.atmo is not None and scene.atmo not in ALLOWED_ATMOS:
+        issues.append(ValidationIssue("syntax", "UNKNOWN_ATMO", f"Unknown scene atmo={scene.atmo!r}"))
 
     if not scene.palette:
         issues.append(ValidationIssue("syntax", "EMPTY_PALETTE", "Palette cannot be empty"))
@@ -177,7 +208,7 @@ def validate_scene(
                 )
             )
 
-        if layer.kind in ("text", "metric") and not layer.slot:
+        if layer.kind in ("text", "metric", "blur_text", "title_card", "bento_grid", "code_block", "spotlight_card", "lower_third") and not layer.slot:
             issues.append(
                 ValidationIssue(
                     "syntax",
@@ -195,7 +226,7 @@ def validate_scene(
                     layers=[layer.id],
                 )
             )
-        if layer.kind == "chart":
+        if layer.kind in ("chart", "onda_chart"):
             if not layer.data or len(layer.data) < 2 or len(layer.data) > 10:
                 issues.append(
                     ValidationIssue(
@@ -345,6 +376,7 @@ def validate_scene(
         )
         if has_bound_text:
             readable_counts[layer.id] = 0
+        intrinsic_settle_frame = layer.show[0] + INTRINSIC_REVEAL_FRAMES.get(layer.kind, 0)
 
         for f in range(scene.frames):
             st = timeline[f][layer.id]
@@ -361,7 +393,7 @@ def validate_scene(
             if not allow_edge and not in_safe:
                 safe_violating_frames[layer.id].append(f)
 
-            if has_bound_text and st.opacity >= 0.99 and st.scale >= 0.80 and in_safe:
+            if has_bound_text and f >= intrinsic_settle_frame and st.opacity >= 0.99 and st.scale >= 0.80 and in_safe:
                 readable_counts[layer.id] += 1
 
     for layer in scene.layers:
@@ -409,7 +441,7 @@ def validate_scene(
     auto_non_overlapping = [
         layer.id
         for layer in scene.layers
-        if layer.kind in ("text", "badge", "metric", "chart", "ring", "icon")
+        if layer.kind in TEXT_BEARING_KINDS or layer.kind == "icon"
     ]
     for i in range(len(auto_non_overlapping)):
         for j in range(i + 1, len(auto_non_overlapping)):
@@ -425,7 +457,8 @@ def validate_scene(
         for f in range(scene.frames):
             sa = timeline[f][a]
             sb = timeline[f][b]
-            if sa.visible and sb.visible and sa.bbox.intersects(sb.bbox):
+            # Allows smooth cross-dissolves where outgoing & incoming beats never simultaneously exceed 0.55 opacity
+            if sa.visible and sb.visible and sa.opacity > 0.55 and sb.opacity > 0.55 and sa.bbox.intersects(sb.bbox):
                 colliding.append(f)
         if colliding:
             overlap_frames_by_pair[(a, b)] = colliding

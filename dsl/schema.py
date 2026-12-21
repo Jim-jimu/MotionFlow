@@ -16,7 +16,17 @@ ALLOWED_LAYER_KINDS = (
     "metric",
     "chart",
     "ring",
+    "title_card",
+    "stat_card",
+    "blur_text",
+    "pulse_pill",
+    "onda_chart",
+    "bento_grid",
+    "code_block",
+    "spotlight_card",
+    "lower_third",
 )
+ALLOWED_ATMOS = ("none", "mesh", "shift", "grid")
 ALLOWED_MOTION_PROPS = ("opacity", "scale", "x", "y")
 ALLOWED_ICONS = (
     "battery",
@@ -278,6 +288,7 @@ class SceneSpec:
     checks: ChecksSpec = field(default_factory=ChecksSpec)
     theme: str | None = None
     style: str | None = None
+    atmo: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SceneSpec:
@@ -295,6 +306,7 @@ class SceneSpec:
             checks=ChecksSpec.from_dict(data.get("checks")),
             theme=str(data["theme"]) if data.get("theme") is not None else None,
             style=str(data["style"]) if data.get("style") is not None else None,
+            atmo=str(data["atmo"]) if data.get("atmo") is not None else None,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -308,6 +320,8 @@ class SceneSpec:
             out["theme"] = self.theme
         if self.style is not None:
             out["style"] = self.style
+        if self.atmo is not None:
+            out["atmo"] = self.atmo
         out["palette"] = list(self.palette)
         out["slots"] = dict(self.slots)
         out["layers"] = [layer.to_dict() for layer in self.layers]

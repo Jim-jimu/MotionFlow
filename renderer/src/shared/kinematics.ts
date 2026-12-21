@@ -106,13 +106,53 @@ export function defaultLayerBaseSize(
 ): [number, number] {
   const wCanvas = Math.max(1, canvasSize[0]);
   const hCanvas = Math.max(1, canvasSize[1]);
-  if (layer.kind === "text") {
+  if (layer.kind === "text" || layer.kind === "blur_text") {
     if (layer.size) return layer.size;
     const text = slots[layer.slot ?? ""] ?? layer.slot ?? "";
     return estimateTextBoxNorm(text, layer.fontPx ?? 72, canvasSize);
   }
   if (layer.size) return layer.size;
   switch (layer.kind) {
+    case "title_card": {
+      const title = slots[layer.slot ?? ""] ?? layer.slot ?? "Title";
+      const sub = layer.subSlot ? slots[layer.subSlot] ?? "" : "";
+      const tPx = layer.fontPx ?? 116;
+      const sPx = Math.max(20, Math.round(tPx * 0.24));
+      const [tw] = estimateTextBoxNorm(title, tPx, canvasSize);
+      const [sw] = sub ? estimateTextBoxNorm(sub, sPx, canvasSize) : [0];
+      const hPx = tPx * 1.25 + (sub ? sPx * 1.6 + 38 : 0) + 28;
+      return [Math.max(tw, sw * 1.12, 0.22), hPx / hCanvas];
+    }
+    case "stat_card": {
+      const affix = layer.slot ? slots[layer.slot] ?? "" : "";
+      const numStr = `${Math.round(layer.val ?? 98)}${affix.replace("|", "")}`;
+      const sub = layer.subSlot ? slots[layer.subSlot] ?? "METRIC" : "METRIC";
+      const nPx = layer.fontPx ?? 156;
+      const lPx = Math.max(20, Math.round(nPx * 0.16));
+      const [nw] = estimateTextBoxNorm(numStr, nPx, canvasSize);
+      const [lw] = estimateTextBoxNorm(sub, lPx, canvasSize);
+      const hPx = nPx * 1.15 + lPx * 1.6 + 64;
+      return [Math.max(nw, lw * 1.14, 0.24), hPx / hCanvas];
+    }
+    case "pulse_pill": {
+      const label = slots[layer.slot ?? ""] ?? layer.slot ?? "LIVE";
+      const px = layer.fontPx ?? 20;
+      const [tw] = estimateTextBoxNorm(label, px, canvasSize);
+      return [tw + 52 / wCanvas, Math.max(44, px * 1.8) / hCanvas];
+    }
+    case "onda_chart": {
+      const rows = layer.data ? layer.data.length : 3;
+      const hPx = rows * 52 + 24;
+      return [0.48, Math.max(0.22, hPx / hCanvas)];
+    }
+    case "bento_grid":
+      return [0.58, 0.44];
+    case "code_block":
+      return [0.48, 0.36];
+    case "spotlight_card":
+      return [0.34, 0.3];
+    case "lower_third":
+      return [0.36, 0.12];
     case "skyline":
       return [1.0, 0.56];
     case "train":
@@ -149,6 +189,7 @@ export function defaultLayerCenter(layer: LayerSpec): [number, number] {
   if (layer.kind === "skyline") return [0.5, 0.72];
   if (layer.kind === "train") return [0.5, 0.75];
   if (layer.kind === "badge") return [0.5, 0.14];
+  if (layer.kind === "lower_third") return [0.26, 0.84];
   return [0.5, 0.5];
 }
 
@@ -194,10 +235,26 @@ export function evaluateLayerAtFrame(
   }
 
   let opacity = layer.alpha ?? 1.0;
+  const ondaKinds = new Set<LayerKind>([
+    "title_card",
+    "stat_card",
+    "blur_text",
+    "pulse_pill",
+    "onda_chart",
+    "bento_grid",
+    "code_block",
+    "spotlight_card",
+    "lower_third",
+  ]);
   if (layer.fade) {
     const [fi0, fi1] = layer.fade;
     if (frame <= fi0) opacity *= 0;
     else if (frame < fi1) opacity *= (frame - fi0) / Math.max(1, fi1 - fi0);
+  } else if (ondaKinds.has(layer.kind)) {
+    const rampEnd = Math.min(end, start + 16);
+    if (frame < rampEnd) {
+      opacity *= (frame - start + 1) / Math.max(1, rampEnd - start + 1);
+    }
   }
   if (layer.fadeOut) {
     const [fo0, fo1] = layer.fadeOut;

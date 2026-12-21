@@ -1,8 +1,27 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
+import { HOUSE_EASE } from "../onda/lib/easing";
+import { ONDA_BODY_STACK, ONDA_DISPLAY_STACK, useOndaFonts } from "../onda/fonts";
+import {
+  DynamicGrid,
+  dynamicGridSchema,
+} from "../onda/registry/components/dynamic-grid/DynamicGrid";
+import {
+  GradientShift,
+  gradientShiftSchema,
+} from "../onda/registry/components/gradient-shift/GradientShift";
+import {
+  MeshGradient,
+  meshGradientSchema,
+} from "../onda/registry/components/mesh-gradient/MeshGradient";
+import {
+  Vignette,
+  vignetteSchema,
+} from "../onda/registry/components/vignette/Vignette";
 import { aabbIntersects, evaluateLayerAtFrame } from "../shared/kinematics";
 import {
   FrameLayerState,
+  LayerKind,
   LayerSpec,
   MotionFlowCompositionProps,
 } from "../shared/types";
@@ -11,11 +30,24 @@ import { ChartLayer } from "./ChartLayer";
 import { IconLayer } from "./IconLayer";
 import { LineLayer } from "./LineLayer";
 import { MetricLayer } from "./MetricLayer";
+import { OndaLayerAdapter } from "./OndaLayerAdapter";
 import { ProgressRingLayer } from "./ProgressRingLayer";
 import { RectLayer } from "./RectLayer";
 import { SkylineLayer } from "./SkylineLayer";
 import { TextLayer } from "./TextLayer";
 import { TrainLayer } from "./TrainLayer";
+
+const ONDA_KINDS = new Set<LayerKind>([
+  "title_card",
+  "stat_card",
+  "blur_text",
+  "pulse_pill",
+  "onda_chart",
+  "bento_grid",
+  "code_block",
+  "spotlight_card",
+  "lower_third",
+]);
 
 function resolveColor(palette: string[], index: number | undefined, fallback: string): string {
   if (index === undefined || index < 0 || index >= palette.length) {
@@ -28,11 +60,17 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   scene,
   showDebugOverlay = false,
 }) => {
+  useOndaFonts();
   const frame = useCurrentFrame();
   const [W, H] = scene.size;
-  const bgColor = resolveColor(scene.palette, 0, "#081F47");
-  const primaryColor = resolveColor(scene.palette, 1, "#408AEF");
-  const accentColor = resolveColor(scene.palette, 2, "#B6F7FF");
+
+  const isOndaScene =
+    Boolean(scene.atmo) || scene.layers.some((l) => ONDA_KINDS.has(l.kind));
+
+  const bgColor = resolveColor(scene.palette, 0, isOndaScene ? "#08080A" : "#081F47");
+  const primaryColor = resolveColor(scene.palette, 1, isOndaScene ? "#D96B82" : "#408AEF");
+  const accentColor = resolveColor(scene.palette, 2, isOndaScene ? "#F2F2F4" : "#B6F7FF");
+  const dimTextColor = resolveColor(scene.palette, 3, "#8E8E98");
 
   const states: Record<string, FrameLayerState> = {};
   for (const layer of scene.layers) {
@@ -44,14 +82,20 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   for (const [a, b] of scene.checks?.noOverlap ?? []) {
     const sa = states[a];
     const sb = states[b];
-    if (sa?.visible && sb?.visible && aabbIntersects(sa.bbox, sb.bbox)) {
+    if (
+      sa?.visible &&
+      sb?.visible &&
+      sa.opacity > 0.55 &&
+      sb.opacity > 0.55 &&
+      aabbIntersects(sa.bbox, sb.bbox)
+    ) {
       collidingIds.add(a);
       collidingIds.add(b);
       activePairs.push(`${a}×${b}`);
     }
   }
 
-  const renderLayerContent = (layer: LayerSpec, st: FrameLayerState) => {
+  const renderLegacyLayerContent = (layer: LayerSpec, st: FrameLayerState) => {
     const color = resolveColor(scene.palette, layer.color, primaryColor);
     const textColor = resolveColor(scene.palette, layer.textColor, "#FFFFFF");
     const slotText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : undefined;
@@ -164,59 +208,177 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
 
   return (
     <AbsoluteFill
-      style={{
-        backgroundColor: bgColor,
-        backgroundImage: `radial-gradient(circle at 52% 34%, ${primaryColor}44 0%, ${bgColor} 72%)`,
-        overflow: "hidden",
-      }}
+      style={
+        {
+          backgroundColor: bgColor,
+          backgroundImage: isOndaScene
+            ? undefined
+            : `radial-gradient(circle at 52% 34%, ${primaryColor}44 0%, ${bgColor} 72%)`,
+          overflow: "hidden",
+          "--onda-bg": bgColor,
+          "--onda-surface": "#0E0E12",
+          "--onda-surface-2": "#121217",
+          "--onda-border": "#1C1C22",
+          "--onda-border-lit": "#26262E",
+          "--onda-text": isOndaScene ? accentColor : "#F2F2F4",
+          "--onda-dim": dimTextColor,
+          "--onda-faint": "#56565F",
+          "--onda-accent": primaryColor,
+          "--onda-font-display": ONDA_DISPLAY_STACK,
+          "--onda-font-body": ONDA_BODY_STACK,
+        } as React.CSSProperties
+      }
     >
-      {/* Subtle geometric diagonal accent beams matching MotionFlow Studio identity */}
-      <svg
-        viewBox="0 0 1920 1080"
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          pointerEvents: "none",
-        }}
-      >
-        <polygon
-          points="320,140 435,140 295,540 180,540"
-          fill={primaryColor}
-          fillOpacity={0.15}
+      {/* Onda atmospheric canvas backdrop */}
+      {scene.atmo === "mesh" && (
+        <MeshGradient
+          {...meshGradientSchema.parse({
+            colors: [primaryColor, "#26262E", "#121217"],
+            background: bgColor,
+            opacity: 0.24,
+            speed: 0.55,
+            seed: 7,
+          })}
         />
-        <polygon
-          points="465,140 535,140 395,540 325,540"
-          fill={primaryColor}
-          fillOpacity={0.09}
+      )}
+      {scene.atmo === "shift" && (
+        <GradientShift
+          {...gradientShiftSchema.parse({
+            from: bgColor,
+            to: "#11141D",
+            angle: 135,
+            speed: 0.18,
+          })}
         />
-      </svg>
+      )}
+      {scene.atmo === "grid" && (
+        <>
+          <MeshGradient
+            {...meshGradientSchema.parse({
+              colors: [primaryColor, "#1C1F2B", "#101015"],
+              background: bgColor,
+              opacity: 0.18,
+              speed: 0.45,
+              seed: 11,
+            })}
+          />
+          <DynamicGrid
+            {...dynamicGridSchema.parse({
+              cellSize: 72,
+              lineColor: "rgba(255, 255, 255, 0.045)",
+              speed: 0.25,
+            })}
+          />
+        </>
+      )}
 
-      {/* Deterministic scene layers */}
+      {/* Legacy decorative beams only when non-Onda classic scene */}
+      {!isOndaScene && (
+        <svg
+          viewBox="0 0 1920 1080"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+          }}
+        >
+          <polygon
+            points="320,140 435,140 295,540 180,540"
+            fill={primaryColor}
+            fillOpacity={0.15}
+          />
+          <polygon
+            points="465,140 535,140 395,540 325,540"
+            fill={primaryColor}
+            fillOpacity={0.09}
+          />
+        </svg>
+      )}
+
+      {/* Deterministic scene layers (supports multi-beat <Sequence> remapping + optical exit dissolve) */}
       {scene.layers.map((layer) => {
         const st = states[layer.id];
         if (!st || !st.visible) return null;
 
-        return (
+        const isOnda = ONDA_KINDS.has(layer.kind);
+        let exitBlurPx = 0;
+        let exitDropPx = 0;
+        let wrapperOpacity = st.opacity;
+
+        if (isOnda && layer.fadeOut) {
+          const [fo0, fo1] = layer.fadeOut;
+          if (frame > fo0) {
+            const exitProg = interpolate(frame, [fo0, fo1], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+              easing: HOUSE_EASE,
+            });
+            wrapperOpacity = 1 - exitProg;
+            exitBlurPx = exitProg * 8;
+            exitDropPx = exitProg * 12;
+          } else {
+            // Let Onda's internal SPRING_SMOOTH / BlurReveal own the entrance opacity!
+            wrapperOpacity = layer.alpha ?? 1;
+          }
+        } else if (isOnda && !layer.fade && !layer.fadeOut) {
+          wrapperOpacity = layer.alpha ?? 1;
+        }
+
+        const boxNode = (
           <div
-            key={layer.id}
             style={{
               position: "absolute",
               left: `${st.cx * W}px`,
               top: `${st.cy * H}px`,
               width: `${st.baseWidth * W}px`,
               height: `${st.baseHeight * H}px`,
-              transform: `translate(-50%, -50%) scale(${st.scale})`,
+              transform: `translate(-50%, calc(-50% + ${exitDropPx.toFixed(2)}px)) scale(${st.scale})`,
               transformOrigin: "center center",
-              opacity: st.opacity,
+              opacity: wrapperOpacity,
+              filter: exitBlurPx > 0.05 ? `blur(${exitBlurPx.toFixed(2)}px)` : undefined,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
               pointerEvents: "none",
             }}
           >
-            {renderLayerContent(layer, st)}
+            {isOnda ? (
+              <OndaLayerAdapter
+                layer={layer}
+                scene={scene}
+                accentColor={primaryColor}
+                primaryTextColor={isOndaScene ? accentColor : "#F2F2F4"}
+                dimTextColor={dimTextColor}
+                widthPx={st.baseWidth * W}
+              />
+            ) : (
+              renderLegacyLayerContent(layer, st)
+            )}
           </div>
         );
+
+        if (isOnda) {
+          return (
+            <Sequence
+              key={layer.id}
+              from={layer.show[0]}
+              durationInFrames={Math.max(1, layer.show[1] - layer.show[0])}
+              layout="none"
+            >
+              {boxNode}
+            </Sequence>
+          );
+        }
+
+        return <React.Fragment key={layer.id}>{boxNode}</React.Fragment>;
       })}
+
+      {/* Onda edge vignette for cinematic framing */}
+      {isOndaScene && (
+        <Vignette {...vignetteSchema.parse({ intensity: 0.52, innerRadius: 42 })} />
+      )}
 
       {/* Optional verification & bounding-box overlay */}
       {showDebugOverlay && (
@@ -228,7 +390,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               top: `${scene.safe * H}px`,
               width: `${(1 - 2 * scene.safe) * W}px`,
               height: `${(1 - 2 * scene.safe) * H}px`,
-              border: "2px dashed rgba(182, 247, 255, 0.55)",
+              border: "2px dashed rgba(242, 242, 244, 0.42)",
               boxSizing: "border-box",
             }}
           />
@@ -281,9 +443,9 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               position: "absolute",
               left: "24px",
               bottom: "20px",
-              backgroundColor: "rgba(4, 16, 38, 0.84)",
-              border: "1px solid rgba(182, 247, 255, 0.35)",
-              color: "#E2F2FF",
+              backgroundColor: "rgba(8, 8, 10, 0.88)",
+              border: "1px solid rgba(255, 255, 255, 0.22)",
+              color: "#F2F2F4",
               padding: "8px 14px",
               borderRadius: "8px",
               fontFamily: "monospace",

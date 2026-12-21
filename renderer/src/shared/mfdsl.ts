@@ -9,6 +9,7 @@ import {
   LayerKind,
   LayerSpec,
   MotionProp,
+  SceneAtmo,
   SceneSpec,
   SpringSpec,
 } from "./types";
@@ -31,6 +32,7 @@ export function formatMfDsl(scene: SceneSpec): string {
   ];
   if (scene.theme) sceneParts.push(`theme=${scene.theme}`);
   if (scene.style) sceneParts.push(`style=${scene.style}`);
+  if (scene.atmo) sceneParts.push(`atmo=${scene.atmo}`);
   stmts.push(sceneParts.join(" "));
 
   if (scene.palette.length > 0) {
@@ -132,6 +134,7 @@ export function parseMfDsl(
   let safe = 0.05;
   let theme: string | undefined;
   let style: string | undefined;
+  let atmo: SceneAtmo | undefined;
   const palette: string[] = [];
   const layers: LayerSpec[] = [];
   const springs: SpringSpec[] = [];
@@ -152,6 +155,7 @@ export function parseMfDsl(
         } else if (k === "safe") safe = parseFloat(v);
         else if (k === "theme") theme = v;
         else if (k === "style") style = v;
+        else if (k === "atmo") atmo = v as SceneAtmo;
       }
     } else if (head === "palette") {
       for (const c of tokens.slice(1)) palette.push(c.toUpperCase());
@@ -242,6 +246,7 @@ export function parseMfDsl(
     safe,
     theme,
     style,
+    atmo,
     palette: palette.length ? palette : ["#081F47", "#408AEF", "#B6F7FF", "#FFFFFF"],
     slots: { ...slots },
     layers,

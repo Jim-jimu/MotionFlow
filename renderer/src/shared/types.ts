@@ -12,7 +12,18 @@ export type LayerKind =
   | "icon"
   | "metric"
   | "chart"
-  | "ring";
+  | "ring"
+  | "title_card"
+  | "stat_card"
+  | "blur_text"
+  | "pulse_pill"
+  | "onda_chart"
+  | "bento_grid"
+  | "code_block"
+  | "spotlight_card"
+  | "lower_third";
+
+export type SceneAtmo = "none" | "mesh" | "shift" | "grid";
 
 export type MotionProp = "opacity" | "scale" | "x" | "y";
 export type IconShape = "none" | "circle" | "hex" | "rounded" | "ring";
@@ -71,6 +82,7 @@ export interface SceneSpec {
   safe: number;
   theme?: string;
   style?: string;
+  atmo?: SceneAtmo;
   palette: string[];
   slots: Record<string, string>;
   layers: LayerSpec[];

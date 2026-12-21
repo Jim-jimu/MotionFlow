@@ -1,0 +1,94 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.08,
+  "theme": "brand",
+  "style": "onda",
+  "atmo": "mesh",
+  "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+  "slots": {
+    "t_pill": "CONTINUOUS FLOW · 32 STEPS",
+    "t_hero": "MotionFlow",
+    "t_sub": "PARALLEL SCENE GENERATION",
+    "t_pct": "%",
+    "t_stat_lbl": "FIRST-PASS CONSTRAINT VALIDITY",
+    "t_models": "ELF + Flow|ELF Base|Qwen 9B|AR 105M",
+    "t_bento": "Flow Backbone::105M::Continuous T5 embedding velocity field::2|Compile::100%::Zero-unk MF-DSL*1|Sampling::32f::ODE parallel trajectory::1|Renderer::4K::Deterministic Remotion engine::2",
+    "t_lt_name": "MotionFlow Studio",
+    "t_lt_role": "ZHEJIANG UNIVERSITY · INDUSTRIAL DESIGN"
+  },
+  "layers": [
+    {
+      "id": "live_pill",
+      "kind": "pulse_pill",
+      "slot": "t_pill",
+      "show": [0, 62],
+      "fadeOut": [50, 62],
+      "center": [0.5, 0.25],
+      "fontPx": 20,
+      "color": 1
+    },
+    {
+      "id": "hero_title",
+      "kind": "title_card",
+      "slot": "t_hero",
+      "subSlot": "t_sub",
+      "val": 1,
+      "show": [2, 64],
+      "fadeOut": [52, 64],
+      "center": [0.5, 0.52],
+      "fontPx": 138,
+      "color": 1
+    },
+    {
+      "id": "pass_stat",
+      "kind": "stat_card",
+      "slot": "t_pct",
+      "subSlot": "t_stat_lbl",
+      "val": 98,
+      "show": [56, 124],
+      "fadeOut": [112, 124],
+      "center": [0.29, 0.51],
+      "fontPx": 152,
+      "color": 1
+    },
+    {
+      "id": "bench_bars",
+      "kind": "onda_chart",
+      "slot": "t_models",
+      "data": [98, 89, 71, 52],
+      "show": [58, 124],
+      "fadeOut": [112, 124],
+      "center": [0.7, 0.51],
+      "size": [0.42, 0.28],
+      "fontPx": 22,
+      "color": 1
+    },
+    {
+      "id": "arch_bento",
+      "kind": "bento_grid",
+      "slot": "t_bento",
+      "val": 3,
+      "show": [116, 180],
+      "center": [0.5, 0.46],
+      "size": [0.56, 0.44],
+      "fontPx": 26,
+      "color": 1
+    },
+    {
+      "id": "credit",
+      "kind": "lower_third",
+      "slot": "t_lt_name",
+      "subSlot": "t_lt_role",
+      "show": [122, 180],
+      "center": [0.4, 0.84],
+      "fontPx": 34,
+      "color": 1
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 20,
+    "noOverlap": [["pass_stat", "bench_bars"], ["arch_bento", "credit"]]
+  }
+}

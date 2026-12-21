@@ -23,6 +23,8 @@ SAMPLES_DIR = REPO_ROOT / "data" / "samples"
 CITY_SAMPLE_PATH = SAMPLES_DIR / "city_commute_draft.json"
 BATTERY_SAMPLE_PATH = SAMPLES_DIR / "battery_launch_6s.json"
 DATA_STORY_SAMPLE_PATH = SAMPLES_DIR / "ai_data_story_6s.json"
+ONDA_TRAILER_PATH = SAMPLES_DIR / "onda_motionflow_6s.json"
+ONDA_ENDURANCE_PATH = SAMPLES_DIR / "onda_endurance_6s.json"
 
 
 class TestMotionFlowDSLAndValidator(unittest.TestCase):
@@ -31,7 +33,13 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         return SceneSpec.from_dict(data)
 
     def test_bidirectional_roundtrip_and_t5_safety_all_archetypes(self) -> None:
-        for sample_path in (CITY_SAMPLE_PATH, BATTERY_SAMPLE_PATH, DATA_STORY_SAMPLE_PATH):
+        for sample_path in (
+            CITY_SAMPLE_PATH,
+            BATTERY_SAMPLE_PATH,
+            DATA_STORY_SAMPLE_PATH,
+            ONDA_TRAILER_PATH,
+            ONDA_ENDURANCE_PATH,
+        ):
             with self.subTest(sample=sample_path.name):
                 scene = self._load_scene(sample_path)
                 dsl_text = format_mfdsl(scene)
@@ -198,6 +206,21 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         safe_issues = [i for i in report.issues if i.code == "SAFE_AREA_VIOLATION"]
         self.assertEqual(len(safe_issues), 1)
         self.assertGreater(safe_issues[0].first_frame or 0, 18)
+
+    def test_multibeat_cross_dissolve_passes_but_missing_exit_collides(self) -> None:
+        scene = self._load_scene(ONDA_TRAILER_PATH)
+        ok_report = validate_scene(scene)
+        self.assertTrue(ok_report.valid, msg=f"Onda 3-beat trailer failed: {ok_report.to_dict()}")
+
+        # If Beat 1 hero_title forgets fade_out and lingers until frame 100 while Beat 2 occupies screen -> collision!
+        broken = copy.deepcopy(scene)
+        for layer in broken.layers:
+            if layer.id == "hero_title":
+                layer.show = (2, 105)
+                layer.fade_out = None
+        bad_report = validate_scene(broken)
+        self.assertFalse(bad_report.valid)
+        self.assertTrue(any(i.code == "FORBIDDEN_OVERLAP" for i in bad_report.issues))
 
 
 if __name__ == "__main__":

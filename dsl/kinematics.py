@@ -129,7 +129,7 @@ def estimate_text_box_norm(text: str, font_px: int, canvas_size: tuple[int, int]
 
 def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size: tuple[int, int]) -> tuple[float, float]:
     w_canvas, h_canvas = max(1, canvas_size[0]), max(1, canvas_size[1])
-    if layer.kind == "text":
+    if layer.kind in ("text", "blur_text"):
         text = slots.get(layer.slot or "", layer.slot or "")
         px = layer.font_px or 72
         auto_w, auto_h = estimate_text_box_norm(text, px, canvas_size)
@@ -140,6 +140,42 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
     if layer.size is not None:
         return layer.size
 
+    if layer.kind == "title_card":
+        title = slots.get(layer.slot or "", layer.slot or "Title")
+        sub = slots.get(layer.sub_slot or "", "") if layer.sub_slot else ""
+        t_px = layer.font_px or 116
+        s_px = max(20, round(t_px * 0.24))
+        tw, _ = estimate_text_box_norm(title, t_px, canvas_size)
+        sw, _ = estimate_text_box_norm(sub, s_px, canvas_size) if sub else (0.0, 0.0)
+        h_px = t_px * 1.25 + (s_px * 1.6 + 38 if sub else 0) + 28
+        return (max(tw, sw * 1.12, 0.22), h_px / h_canvas)
+    if layer.kind == "stat_card":
+        affix = slots.get(layer.slot or "", "") if layer.slot else ""
+        num_str = f"{int(layer.val if layer.val is not None else 98)}{affix.replace('|', '')}"
+        sub = slots.get(layer.sub_slot or "", "METRIC") if layer.sub_slot else "METRIC"
+        n_px = layer.font_px or 156
+        l_px = max(20, round(n_px * 0.16))
+        nw, _ = estimate_text_box_norm(num_str, n_px, canvas_size)
+        lw, _ = estimate_text_box_norm(sub, l_px, canvas_size)
+        h_px = n_px * 1.15 + l_px * 1.6 + 64
+        return (max(nw, lw * 1.14, 0.24), h_px / h_canvas)
+    if layer.kind == "pulse_pill":
+        label = slots.get(layer.slot or "", layer.slot or "LIVE")
+        px = layer.font_px or 20
+        tw, _ = estimate_text_box_norm(label, px, canvas_size)
+        return (tw + 52.0 / w_canvas, max(44.0, px * 1.8) / h_canvas)
+    if layer.kind == "onda_chart":
+        rows = len(layer.data) if layer.data else 3
+        h_px = rows * 52 + 24
+        return (0.48, max(0.22, h_px / h_canvas))
+    if layer.kind == "bento_grid":
+        return (0.58, 0.44)
+    if layer.kind == "code_block":
+        return (0.48, 0.36)
+    if layer.kind == "spotlight_card":
+        return (0.34, 0.30)
+    if layer.kind == "lower_third":
+        return (0.36, 0.12)
     if layer.kind == "skyline":
         return (1.0, 0.56)
     if layer.kind == "train":
@@ -178,6 +214,8 @@ def default_layer_center(layer: LayerSpec) -> tuple[float, float]:
         return (0.5, 0.75)
     if layer.kind == "badge":
         return (0.5, 0.14)
+    if layer.kind == "lower_third":
+        return (0.26, 0.84)
     return (0.5, 0.5)
 
 
@@ -202,12 +240,28 @@ def evaluate_layer_at_frame(
         cy = y0 + (y1 - y0) * prog
 
     opacity = layer.alpha if layer.alpha is not None else 1.0
+    onda_kinds = {
+        "title_card",
+        "stat_card",
+        "blur_text",
+        "pulse_pill",
+        "onda_chart",
+        "bento_grid",
+        "code_block",
+        "spotlight_card",
+        "lower_third",
+    }
     if layer.fade is not None:
         fi0, fi1 = layer.fade
         if frame <= fi0:
             opacity *= 0.0
         elif frame < fi1:
             opacity *= (frame - fi0) / max(1, fi1 - fi0)
+    elif layer.kind in onda_kinds:
+        # Mirrors Onda's internal SPRING_SMOOTH entrance opacity ramp (~16 frames)
+        ramp_end = min(end, start + 16)
+        if frame < ramp_end:
+            opacity *= (frame - start + 1) / max(1, ramp_end - start + 1)
     if layer.fade_out is not None:
         fo0, fo1 = layer.fade_out
         if frame >= fo1:
