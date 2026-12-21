@@ -1,0 +1,1714 @@
+{
+  "hardware": {
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "cpu_count": 2,
+    "disk_gb": {
+      "mount": "/content",
+      "total": 235.68,
+      "free": 235.57
+    },
+    "torch": "2.14.1+cu130",
+    "cuda_available": true,
+    "gpu": {
+      "name": "Tesla T4",
+      "vram_gb": 14.56,
+      "compute_capability": "7.5"
+    },
+    "transformers": "5.24.1"
+  },
+  "elf_repository": {
+    "branches": [
+      {
+        "branch": "origin",
+        "ref": "origin",
+        "commit": "5ad6bbb",
+        "date": "2026-11-04",
+        "subject": "update"
+      },
+      {
+        "branch": "distillation",
+        "ref": "origin/distillation",
+        "commit": "346f00b",
+        "date": "2026-06-26",
+        "subject": "add distillation"
+      },
+      {
+        "branch": "main",
+        "ref": "origin/main",
+        "commit": "5ad6bbb",
+        "date": "2026-11-04",
+        "subject": "update"
+      },
+      {
+        "branch": "pytorch_elf",
+        "ref": "origin/pytorch_elf",
+        "commit": "b29d883",
+        "date": "2026-05-18",
+        "subject": "init elf torch version"
+      }
+    ],
+    "discovered_tokenizer_ids": [
+      "T5EncoderConfig",
+      "google-t5/t5-small"
+    ],
+    "branch_details": {
+      "origin": {
+        "commit": "5ad6bbb",
+        "date": "2026-11-04",
+        "subject": "update",
+        "file_count": 32,
+        "files": [
+          "LICENSE",
+          "README.md",
+          "assets/generation.gif",
+          "assets/system_compare.jpg",
+          "assets/teaser.gif",
+          "requirements.txt",
+          "src/configs/config.py",
+          "src/configs/sampling_configs/cond_sampling_configs.yml",
+          "src/configs/sampling_configs/gsm_sampling_configs.yml",
+          "src/configs/sampling_configs/uncond_sampling_configs.yml",
+          "src/configs/training_configs/train_de-en_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-L.yml",
+          "src/configs/training_configs/train_owt_ELF-M.yml",
+          "src/configs/training_configs/train_tinygsm_ELF-B.yml",
+          "src/configs/training_configs/train_xsum_ELF-B.yml",
+          "src/eval.py",
+          "src/generation.py",
+          "src/modules/layers.py",
+          "src/modules/model.py",
+          "src/modules/t5_encoder.py",
+          "src/train.py",
+          "src/train_step.py",
+          "src/utils/checkpoint_utils.py",
+          "src/utils/code_utils.py",
+          "src/utils/data_utils.py",
+          "src/utils/encoder_utils.py",
+          "src/utils/generation_utils.py",
+          "src/utils/logging_utils.py",
+          "src/utils/metrics_utils.py",
+          "src/utils/sampling_utils.py",
+          "src/utils/train_utils.py"
+        ],
+        "readme_excerpt": "# ELF: Embedded Language Flows\n\n[![arXiv](https://img.shields.io/badge/arXiv-2605.10938-b31b1b.svg)](https://arxiv.org/abs/2605.10938)&nbsp;\n[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-ELF-yellow.svg)](https://huggingface.co/embedded-language-flows)&nbsp;\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)&nbsp;\n\nThis is the official JAX implementation for the paper *ELF: Embedded Language Flows*. This code is written and tested on TPUs. A PyTorch version is available on the [`pytorch_elf`](https://github.com/lillian039/ELF/tree/pytorch_elf) branch, and a PyTorch implementation of progressive distillation (PD), which distills a many-step ELF teacher into a few-step student, is available on the [`distillation`](https://github.com/lillian039/ELF/tree/distillation) branch (see the [blog post](https://linlu-qiu.github.io/assets/html/elf_pd.html) for details).\n\n## Updates\n\n- **November 4, 2026**: Added GSM8K math reasoning code.\n- **June 26, 2026**: Added the PyTorch progressive distillation (PD) code on the [`distillation`](https://github.com/lillian039/ELF/tree/distillation) branch.\n- **Initial release**: JAX/TPU code, plus a PyTorch version on the [`pytorch_elf`](https://github.com/lillian039/ELF/tree/pytorch_elf) branch.\n\n## Overview\n\nELF is a class of continuous diffusion language models based on continuous-time Flow Matching. Unlike existing DLMs, ELF predominantly stays within the continuous embedding space until the final time step, where it maps to discrete tokens using a shared-weight network. This formulation makes it straightforward to adapt established techniques from image-domain diffusion models, e.g., classifier-free guidance (CFG).\n\n<p align=\"center\">\n  <img src=\"assets/teaser.gif\" alt=\"Conceptual illustration of ELF\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>Conceptual illustration of ELF.</strong> Orange points denote data represented in continuous embedding space, and purple lines show denoising trajectories from Gaussian noise to clean embeddings. Discretization is applied only at the final time step (t=1) using a shared-weight network.</em>\n</p>\n\n<p align=\"center\">\n  <img src=\"assets/generation.gif\" alt=\"Denoising trajectory of ELF-B\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>Denoising trajectory</strong> of ELF-B. As t increases from 0 to 1, ungrammatical sentences are progressively refined into fluent and grammatical text.</em>\n</p>\n\n<p align=\"center\">\n  <img src=\"assets/system_compare.jpg\" alt=\"System-level comparison\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>System-level comparison.</strong> ELF-B outperforms both discrete and continuous DLMs trained under similar settings (a) and distilled variants of other baselines that require additional rounds of training (b), and uses substantially fewer training tokens (c).</em>\n</p>\n\n## Initialization\n\nInstall the dependencies (JAX+TPUs) and log in to WandB to track your experiments if needed.\n\n```bash\npip install -r requirements.txt\nwandb login YOUR_WANDB_API_KEY\n```\n\n## Inference\n\nYou can quickly verify your setup with our provided checkpoint.\n\n<table><tbody>\n<td valign=\"bottom\">OpenWebText (unconditional)</td>\n<td valign=\"bottom\" align=\"center\">ELF-B (105M)</td>\n<td valign=\"bottom\" align=\"center\">ELF-M (342M)</td>\n<td valign=\"bottom\" align=\"center\">ELF-L (652M)</td>\n<tr><td align=\"left\">pre-trained checkpoint</td>\n<td align=\"center\"><a href=\"https://huggingface.co/embedded-l",
+        "checkpoint_or_hub_urls": [
+          "https://huggingface.co/embedded-language-flows",
+          "https://huggingface.co/embedded-language-flows/ELF-B-de-en",
+          "https://huggingface.co/embedded-language-flows/ELF-B-owt",
+          "https://huggingface.co/embedded-language-flows/ELF-B-xsum",
+          "https://huggingface.co/embedded-language-flows/ELF-L-owt",
+          "https://huggingface.co/embedded-language-flows/ELF-M-owt",
+          "https://storage.googleapis.com/jax-releases/libtpu_releases.html"
+        ],
+        "tokenizer_code_hits": [
+          {
+            "file": "README.md",
+            "line": 170,
+            "code": "We provide pre-tokenized splits (T5 tokenizer) and the JAX T5-small encoder on HuggingFace under [`embedded-language-flows`](https://huggingface.co/embedded-language-flows). They a"
+          },
+          {
+            "file": "README.md",
+            "line": 186,
+            "code": "To train on a custom dataset, pre-tokenize it with the tokenizer and save it as a HuggingFace `Dataset` (Arrow)."
+          },
+          {
+            "file": "README.md",
+            "line": 196,
+            "code": "from transformers import T5Tokenizer"
+          },
+          {
+            "file": "README.md",
+            "line": 198,
+            "code": "tok = T5Tokenizer.from_pretrained(\"google-t5/t5-small\")"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 41,
+            "code": "# Tokenizer"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 42,
+            "code": "tokenizer_name: str = None  # Defaults to encoder_model_name if not set"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 26,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 112,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 113,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 114,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 122,
+            "code": "config.eval_data_path, tokenizer,"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 160,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 227,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 40,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 52,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 77,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 94,
+            "code": "pad_token_id = get_pad_token_id(tokenizer)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 95,
+            "code": "eos_token_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 1"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 170,
+            "code": "text = tokenizer.decode(np.array(predicted_ids[i]), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 263,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 283,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 284,
+            "code": "eos_token_id = tokenizer.eos_token_id"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 402,
+            "code": "text = (decode_sample(tokenizer, ids_i) if config.code_target"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 403,
+            "code": "else tokenizer.decode(ids_i, skip_special_tokens=True))"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 558,
+            "code": "def from_pretrained(cls, model_name: str):"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 682,
+            "code": "config = T5EncoderConfig.from_pretrained(model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 30,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/train.py",
+            "line": 108,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 109,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 110,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 142,
+            "code": "# Use the full tokenizer length for CE heads; tokenizer.vocab_size can exclude"
+          },
+          {
+            "file": "src/train.py",
+            "line": 145,
+            "code": "vocab_size = len(tokenizer)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 147,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/train.py",
+            "line": 148,
+            "code": "log_for_0(f\"Tokenizer vocab: CE head={vocab_size}\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 415,
+            "code": "eval_dataset=eval_dataset, tokenizer=tokenizer, config=config,"
+          }
+        ],
+        "conditional_code_hits": [
+          "src/configs/config.py:35: max_input_length: int = None  # Max length for conditioning input (e.g., prompt or encoder input); None = no limit",
+          "src/eval.py:119: log_for_0(\"Loading dataset for conditional generation...\")",
+          "src/generation.py:84: \"\"\"Test unconditional generation (multi-device pmap).\"\"\"",
+          "src/generation.py:91: state, config, batch_size, \"              UNCONDITIONAL GENERATION EXAMPLES\",",
+          "src/generation.py:271: \"\"\"Test conditional generation (multi-device pmap).\"\"\"",
+          "src/generation.py:278: state, config, batch_size, \"              CONDITIONAL GENERATION EXAMPLES\",",
+          "src/generation.py:390: # Strip cond prefix; prefix tokens may contain EOS so mask only after stripping.",
+          "src/modules/model.py:56: prefix_tokens = []",
+          "src/modules/model.py:59: def _make_prefix(emb, n_tokens, param_name):",
+          "src/modules/model.py:64: raise ValueError(\"num_time_tokens must be positive for prefix time conditioning\")",
+          "src/modules/model.py:66: prefix_tokens.append(_make_prefix(time_emb, self.num_time_tokens, 't_emb_tokens'))",
+          "src/modules/model.py:71: prefix_tokens.append(_make_prefix(sc_emb, self.num_self_cond_cfg_tokens, 'self_cond_cfg_tokens'))",
+          "src/modules/model.py:73: return prefix_tokens",
+          "src/modules/model.py:113: prefix_len = 0",
+          "src/modules/model.py:114: context_prefix_tokens = self.build_context(t, self_cond_cfg_scale)",
+          "src/modules/model.py:115: if context_prefix_tokens:",
+          "src/modules/model.py:116: prefix_tokens = jnp.concatenate(context_prefix_tokens, axis=1)",
+          "src/modules/model.py:117: prefix_len = prefix_tokens.shape[1]",
+          "src/modules/model.py:118: x = jnp.concatenate([prefix_tokens, x], axis=1)",
+          "src/modules/model.py:120: prefix_mask = jnp.ones((B, prefix_len), dtype=attention_mask.dtype)",
+          "src/modules/model.py:121: attention_mask = jnp.concatenate([prefix_mask, attention_mask], axis=1)",
+          "src/modules/model.py:125: num_empty_token=prefix_len + model_mode_offset, name='feat_rope',",
+          "src/modules/model.py:139: x = x[:, prefix_len + model_mode_offset:]",
+          "src/train_step.py:37: t_rng, noise_rng, self_cond_mask_rng, self_cond_cfg_rng,",
+          "src/train_step.py:46: # condition tokens so x0 is truly unconditional for dropped samples."
+        ]
+      },
+      "distillation": {
+        "commit": "346f00b",
+        "date": "2026-06-26",
+        "subject": "add distillation",
+        "file_count": 39,
+        "files": [
+          "LICENSE",
+          "README.md",
+          "assets/distillation.png",
+          "assets/generation.gif",
+          "assets/sys_compare.jpg",
+          "assets/teaser.gif",
+          "requirements.txt",
+          "scripts/eval_ppl.py",
+          "scripts/launch.sh",
+          "scripts/progressive_distillation.sh",
+          "src/configs/config.py",
+          "src/configs/sampling_configs/cond_sampling_configs.yml",
+          "src/configs/sampling_configs/uncond_fewstep_sampling_configs.yml",
+          "src/configs/sampling_configs/uncond_sampling_configs.yml",
+          "src/configs/training_configs/distill_curriculum_ELF-B.yml",
+          "src/configs/training_configs/train_de-en_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-L.yml",
+          "src/configs/training_configs/train_owt_ELF-M.yml",
+          "src/configs/training_configs/train_xsum_ELF-B.yml",
+          "src/distill_train.py",
+          "src/distill_train_step.py",
+          "src/eval.py",
+          "src/generation.py",
+          "src/modules/layers.py",
+          "src/modules/model.py",
+          "src/modules/t5_encoder.py",
+          "src/train.py",
+          "src/train_step.py",
+          "src/utils/checkpoint_utils.py",
+          "src/utils/data_utils.py",
+          "src/utils/distill_utils.py",
+          "src/utils/encoder_utils.py",
+          "src/utils/generation_utils.py",
+          "src/utils/logging_utils.py",
+          "src/utils/metrics_utils.py",
+          "src/utils/muon_utils.py",
+          "src/utils/sampling_utils.py",
+          "src/utils/train_utils.py"
+        ],
+        "readme_excerpt": "# Progressive Distillation of ELF\n\nPyTorch implementation of progressive distillation (PD) for\n[ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938). A many-step\nELF teacher is distilled into a few-step student via multi-round curriculum. ELF + PD achieves strong performance on few-step unconditional generation on OpenWebText. See the [blog post](https://linlu-qiu.github.io/assets/html/elf_pd.html) for details. \n\n<p align=\"center\">\n  <img src=\"assets/distillation.png\" width=\"820\" alt=\"ELF + PD few-step generation quality and training-token efficiency\">\n</p>\n\n\n## Installation\n\nCreate a conda environment named `elf` and install the dependencies:\n\n```bash\nconda create -n elf python=3.10 -y\nconda activate elf\npip install -r requirements.txt\n```\n\nThen log in to WandB to track your experiments if needed:\n\n```bash\nwandb login YOUR_WANDB_API_KEY\n```\n\n## Distilled Model\n\nWe release the final-round distilled student on HuggingFace:\n\n| Model | Task | Params | HuggingFace Repo |\n| --- | --- | --- | --- |\n| ELF-B + PD | OpenWebText (unconditional) | 105M | [embedded-language-flows/ELF-B-PD-owt-torch](https://huggingface.co/embedded-language-flows/ELF-B-PD-owt-torch) |\n\n\n## Reference Results\n\nFew-step unconditional generation on OpenWebText with the released ELF-B + PD\nstudent after five-round progressive distillation. Gen. PPL is computed under a\nfrozen GPT-2 Large; entropy is unigram entropy over the generated tokens.\n\n| Steps | Gen. PPL ↓ | Entropy ↑ |\n| --- | --- | --- |\n| 1 | 136.10 | 5.26 |\n| 2 | 68.25 | 5.24 |\n| 4 | 34.33 | 5.16 |\n| 8 | 23.18 | 5.07 |\n| 16 | 22.12 | 5.06 |\n| 32 | 21.32 | 5.04 |\n\n## Distillation\n\nProgressive distillation turns the teacher into a few-step student. Use our\ntrained teacher,\n[embedded-language-flows/ELF-B-owt-torch](https://huggingface.co/embedded-language-flows/ELF-B-owt-torch)\n(set as `teacher_path` in the config, pulled automatically).\n\nRun a single distillation round:\n\n```bash\nNGPU=8 bash scripts/launch.sh distill src/configs/training_configs/distill_curriculum_ELF-B.yml\n```\n\nOverride `pd_step_size` / `pd_teacher_steps` to change the round (e.g.\n`--config_override pd_step_size=0.125 --config_override pd_teacher_steps=8` for an\n8-step student). To run the full five-round curriculum end to end:\n\n```bash\nbash scripts/progressive_distillation.sh\n```\n\n`TEACHER_PATH`, `BASE_DIR`, `START_ROUND`, and `NGPU` are overridable via env\nvars — see the header of the script.\n\n## Evaluation\n\nEvaluate the distilled student across step counts (the config sweeps\n1/2/4/8/16/32 steps):\n\n```bash\nNGPU=8 bash scripts/launch.sh eval src/configs/training_configs/distill_curriculum_ELF-B.yml \\\n    --checkpoint_path embedded-language-flows/ELF-B-PD-owt-torch\n```\n\nGenerative perplexity (GPT-2 Large) is computed automatically. You can also run\nit standalone on the saved samples:\n\n```bash\npython scripts/eval_ppl.py --input outputs/<run>/<sampling_dir>/all_generated_*.jsonl\n```\n",
+        "checkpoint_or_hub_urls": [
+          "https://huggingface.co/embedded-language-flows/ELF-B-PD-owt-torch",
+          "https://huggingface.co/embedded-language-flows/ELF-B-owt-torch"
+        ],
+        "tokenizer_code_hits": [
+          {
+            "file": "src/configs/config.py",
+            "line": 38,
+            "code": "# Tokenizer"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 39,
+            "code": "tokenizer_name: str = None  # Defaults to encoder_model_name if not set"
+          },
+          {
+            "file": "src/distill_train.py",
+            "line": 18,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/distill_train.py",
+            "line": 34,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/distill_train.py",
+            "line": 36,
+            "code": "return len(tokenizer)"
+          },
+          {
+            "file": "src/distill_train.py",
+            "line": 38,
+            "code": "return tokenizer.vocab_size"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 15,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 101,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 102,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 103,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 111,
+            "code": "config.eval_data_path, tokenizer,"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 127,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 177,
+            "code": "state=state, tokenizer=tokenizer, generator=seed_gen,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 61,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 72,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 92,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 113,
+            "code": "pad_token_id = get_pad_token_id(tokenizer)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 114,
+            "code": "eos_token_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 1"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 189,
+            "code": "text = tokenizer.decode(predicted_ids[i].detach().cpu().numpy(), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 285,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 307,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 308,
+            "code": "eos_token_id = tokenizer.eos_token_id"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 388,
+            "code": "text = tokenizer.decode(predicted_ids[i].detach().cpu().numpy(), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 27,
+            "code": "def from_pretrained(cls, model_name: str, dtype: Any = torch.float32) -> \"T5EncoderConfig\":"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 51,
+            "code": "self.model = T5EncoderModel.from_pretrained(config.model_name)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 53,
+            "code": "hf_config = T5Config.from_pretrained(config.model_name)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 86,
+            "code": "config = T5EncoderConfig.from_pretrained(model_name, dtype=dtype)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 21,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/train.py",
+            "line": 137,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 138,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 139,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 152,
+            "code": "# Use the full tokenizer length for CE heads; tokenizer.vocab_size can exclude"
+          },
+          {
+            "file": "src/train.py",
+            "line": 155,
+            "code": "vocab_size = len(tokenizer)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 157,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/train.py",
+            "line": 158,
+            "code": "log_for_0(f\"Tokenizer vocab: CE head={vocab_size}\")"
+          }
+        ],
+        "conditional_code_hits": [
+          "src/configs/config.py:35: max_input_length: int = None  # Max length for conditioning input (e.g., prompt or encoder input); None = no limit",
+          "src/eval.py:108: log_for_0(\"Loading dataset for conditional generation...\")",
+          "src/generation.py:88: # Unconditional generation",
+          "src/generation.py:99: \"\"\"Test unconditional generation.\"\"\"",
+          "src/generation.py:105: log_for_0(\"              UNCONDITIONAL GENERATION EXAMPLES\")",
+          "src/generation.py:280: # Conditional generation",
+          "src/generation.py:293: \"\"\"Test conditional generation.\"\"\"",
+          "src/generation.py:299: log_for_0(\"              CONDITIONAL GENERATION EXAMPLES\")",
+          "src/modules/model.py:94: # Time / SC-CFG embedders + learned prefix tokens.",
+          "src/modules/model.py:96: raise ValueError(\"num_time_tokens must be positive for prefix time conditioning\")",
+          "src/modules/model.py:111: prefix_total = num_model_mode_tokens + num_time_tokens",
+          "src/modules/model.py:113: prefix_total += num_self_cond_cfg_tokens",
+          "src/modules/model.py:115: dim=head_dim, pt_seq_len=max_length, num_empty_token=prefix_total,",
+          "src/modules/model.py:145: prefix_tokens = []",
+          "src/modules/model.py:148: prefix_tokens.append(",
+          "src/modules/model.py:154: prefix_tokens.append(",
+          "src/modules/model.py:157: return prefix_tokens",
+          "src/modules/model.py:176: context_prefix_tokens = self.build_context(t, self_cond_cfg_scale)",
+          "src/modules/model.py:198: prefix_len = 0",
+          "src/modules/model.py:199: if context_prefix_tokens:",
+          "src/modules/model.py:200: prefix_tokens = torch.cat(context_prefix_tokens, dim=1)",
+          "src/modules/model.py:201: prefix_len = prefix_tokens.shape[1]",
+          "src/modules/model.py:202: x = torch.cat([prefix_tokens, x], dim=1)",
+          "src/modules/model.py:204: prefix_mask = torch.ones((B, prefix_len),",
+          "src/modules/model.py:206: attention_mask = torch.cat([prefix_mask, attention_mask], dim=1)"
+        ]
+      },
+      "main": {
+        "commit": "5ad6bbb",
+        "date": "2026-11-04",
+        "subject": "update",
+        "file_count": 32,
+        "files": [
+          "LICENSE",
+          "README.md",
+          "assets/generation.gif",
+          "assets/system_compare.jpg",
+          "assets/teaser.gif",
+          "requirements.txt",
+          "src/configs/config.py",
+          "src/configs/sampling_configs/cond_sampling_configs.yml",
+          "src/configs/sampling_configs/gsm_sampling_configs.yml",
+          "src/configs/sampling_configs/uncond_sampling_configs.yml",
+          "src/configs/training_configs/train_de-en_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-L.yml",
+          "src/configs/training_configs/train_owt_ELF-M.yml",
+          "src/configs/training_configs/train_tinygsm_ELF-B.yml",
+          "src/configs/training_configs/train_xsum_ELF-B.yml",
+          "src/eval.py",
+          "src/generation.py",
+          "src/modules/layers.py",
+          "src/modules/model.py",
+          "src/modules/t5_encoder.py",
+          "src/train.py",
+          "src/train_step.py",
+          "src/utils/checkpoint_utils.py",
+          "src/utils/code_utils.py",
+          "src/utils/data_utils.py",
+          "src/utils/encoder_utils.py",
+          "src/utils/generation_utils.py",
+          "src/utils/logging_utils.py",
+          "src/utils/metrics_utils.py",
+          "src/utils/sampling_utils.py",
+          "src/utils/train_utils.py"
+        ],
+        "readme_excerpt": "# ELF: Embedded Language Flows\n\n[![arXiv](https://img.shields.io/badge/arXiv-2605.10938-b31b1b.svg)](https://arxiv.org/abs/2605.10938)&nbsp;\n[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-ELF-yellow.svg)](https://huggingface.co/embedded-language-flows)&nbsp;\n[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)&nbsp;\n\nThis is the official JAX implementation for the paper *ELF: Embedded Language Flows*. This code is written and tested on TPUs. A PyTorch version is available on the [`pytorch_elf`](https://github.com/lillian039/ELF/tree/pytorch_elf) branch, and a PyTorch implementation of progressive distillation (PD), which distills a many-step ELF teacher into a few-step student, is available on the [`distillation`](https://github.com/lillian039/ELF/tree/distillation) branch (see the [blog post](https://linlu-qiu.github.io/assets/html/elf_pd.html) for details).\n\n## Updates\n\n- **November 4, 2026**: Added GSM8K math reasoning code.\n- **June 26, 2026**: Added the PyTorch progressive distillation (PD) code on the [`distillation`](https://github.com/lillian039/ELF/tree/distillation) branch.\n- **Initial release**: JAX/TPU code, plus a PyTorch version on the [`pytorch_elf`](https://github.com/lillian039/ELF/tree/pytorch_elf) branch.\n\n## Overview\n\nELF is a class of continuous diffusion language models based on continuous-time Flow Matching. Unlike existing DLMs, ELF predominantly stays within the continuous embedding space until the final time step, where it maps to discrete tokens using a shared-weight network. This formulation makes it straightforward to adapt established techniques from image-domain diffusion models, e.g., classifier-free guidance (CFG).\n\n<p align=\"center\">\n  <img src=\"assets/teaser.gif\" alt=\"Conceptual illustration of ELF\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>Conceptual illustration of ELF.</strong> Orange points denote data represented in continuous embedding space, and purple lines show denoising trajectories from Gaussian noise to clean embeddings. Discretization is applied only at the final time step (t=1) using a shared-weight network.</em>\n</p>\n\n<p align=\"center\">\n  <img src=\"assets/generation.gif\" alt=\"Denoising trajectory of ELF-B\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>Denoising trajectory</strong> of ELF-B. As t increases from 0 to 1, ungrammatical sentences are progressively refined into fluent and grammatical text.</em>\n</p>\n\n<p align=\"center\">\n  <img src=\"assets/system_compare.jpg\" alt=\"System-level comparison\" width=\"100%\"/>\n</p>\n<p align=\"left\">\n  <em><strong>System-level comparison.</strong> ELF-B outperforms both discrete and continuous DLMs trained under similar settings (a) and distilled variants of other baselines that require additional rounds of training (b), and uses substantially fewer training tokens (c).</em>\n</p>\n\n## Initialization\n\nInstall the dependencies (JAX+TPUs) and log in to WandB to track your experiments if needed.\n\n```bash\npip install -r requirements.txt\nwandb login YOUR_WANDB_API_KEY\n```\n\n## Inference\n\nYou can quickly verify your setup with our provided checkpoint.\n\n<table><tbody>\n<td valign=\"bottom\">OpenWebText (unconditional)</td>\n<td valign=\"bottom\" align=\"center\">ELF-B (105M)</td>\n<td valign=\"bottom\" align=\"center\">ELF-M (342M)</td>\n<td valign=\"bottom\" align=\"center\">ELF-L (652M)</td>\n<tr><td align=\"left\">pre-trained checkpoint</td>\n<td align=\"center\"><a href=\"https://huggingface.co/embedded-l",
+        "checkpoint_or_hub_urls": [
+          "https://huggingface.co/embedded-language-flows",
+          "https://huggingface.co/embedded-language-flows/ELF-B-de-en",
+          "https://huggingface.co/embedded-language-flows/ELF-B-owt",
+          "https://huggingface.co/embedded-language-flows/ELF-B-xsum",
+          "https://huggingface.co/embedded-language-flows/ELF-L-owt",
+          "https://huggingface.co/embedded-language-flows/ELF-M-owt",
+          "https://storage.googleapis.com/jax-releases/libtpu_releases.html"
+        ],
+        "tokenizer_code_hits": [
+          {
+            "file": "README.md",
+            "line": 170,
+            "code": "We provide pre-tokenized splits (T5 tokenizer) and the JAX T5-small encoder on HuggingFace under [`embedded-language-flows`](https://huggingface.co/embedded-language-flows). They a"
+          },
+          {
+            "file": "README.md",
+            "line": 186,
+            "code": "To train on a custom dataset, pre-tokenize it with the tokenizer and save it as a HuggingFace `Dataset` (Arrow)."
+          },
+          {
+            "file": "README.md",
+            "line": 196,
+            "code": "from transformers import T5Tokenizer"
+          },
+          {
+            "file": "README.md",
+            "line": 198,
+            "code": "tok = T5Tokenizer.from_pretrained(\"google-t5/t5-small\")"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 41,
+            "code": "# Tokenizer"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 42,
+            "code": "tokenizer_name: str = None  # Defaults to encoder_model_name if not set"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 26,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 112,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 113,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 114,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 122,
+            "code": "config.eval_data_path, tokenizer,"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 160,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 227,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 40,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 52,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 77,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 94,
+            "code": "pad_token_id = get_pad_token_id(tokenizer)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 95,
+            "code": "eos_token_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 1"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 170,
+            "code": "text = tokenizer.decode(np.array(predicted_ids[i]), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 263,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 283,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 284,
+            "code": "eos_token_id = tokenizer.eos_token_id"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 402,
+            "code": "text = (decode_sample(tokenizer, ids_i) if config.code_target"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 403,
+            "code": "else tokenizer.decode(ids_i, skip_special_tokens=True))"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 558,
+            "code": "def from_pretrained(cls, model_name: str):"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 682,
+            "code": "config = T5EncoderConfig.from_pretrained(model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 30,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/train.py",
+            "line": 108,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 109,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 110,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 142,
+            "code": "# Use the full tokenizer length for CE heads; tokenizer.vocab_size can exclude"
+          },
+          {
+            "file": "src/train.py",
+            "line": 145,
+            "code": "vocab_size = len(tokenizer)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 147,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/train.py",
+            "line": 148,
+            "code": "log_for_0(f\"Tokenizer vocab: CE head={vocab_size}\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 415,
+            "code": "eval_dataset=eval_dataset, tokenizer=tokenizer, config=config,"
+          }
+        ],
+        "conditional_code_hits": [
+          "src/configs/config.py:35: max_input_length: int = None  # Max length for conditioning input (e.g., prompt or encoder input); None = no limit",
+          "src/eval.py:119: log_for_0(\"Loading dataset for conditional generation...\")",
+          "src/generation.py:84: \"\"\"Test unconditional generation (multi-device pmap).\"\"\"",
+          "src/generation.py:91: state, config, batch_size, \"              UNCONDITIONAL GENERATION EXAMPLES\",",
+          "src/generation.py:271: \"\"\"Test conditional generation (multi-device pmap).\"\"\"",
+          "src/generation.py:278: state, config, batch_size, \"              CONDITIONAL GENERATION EXAMPLES\",",
+          "src/generation.py:390: # Strip cond prefix; prefix tokens may contain EOS so mask only after stripping.",
+          "src/modules/model.py:56: prefix_tokens = []",
+          "src/modules/model.py:59: def _make_prefix(emb, n_tokens, param_name):",
+          "src/modules/model.py:64: raise ValueError(\"num_time_tokens must be positive for prefix time conditioning\")",
+          "src/modules/model.py:66: prefix_tokens.append(_make_prefix(time_emb, self.num_time_tokens, 't_emb_tokens'))",
+          "src/modules/model.py:71: prefix_tokens.append(_make_prefix(sc_emb, self.num_self_cond_cfg_tokens, 'self_cond_cfg_tokens'))",
+          "src/modules/model.py:73: return prefix_tokens",
+          "src/modules/model.py:113: prefix_len = 0",
+          "src/modules/model.py:114: context_prefix_tokens = self.build_context(t, self_cond_cfg_scale)",
+          "src/modules/model.py:115: if context_prefix_tokens:",
+          "src/modules/model.py:116: prefix_tokens = jnp.concatenate(context_prefix_tokens, axis=1)",
+          "src/modules/model.py:117: prefix_len = prefix_tokens.shape[1]",
+          "src/modules/model.py:118: x = jnp.concatenate([prefix_tokens, x], axis=1)",
+          "src/modules/model.py:120: prefix_mask = jnp.ones((B, prefix_len), dtype=attention_mask.dtype)",
+          "src/modules/model.py:121: attention_mask = jnp.concatenate([prefix_mask, attention_mask], axis=1)",
+          "src/modules/model.py:125: num_empty_token=prefix_len + model_mode_offset, name='feat_rope',",
+          "src/modules/model.py:139: x = x[:, prefix_len + model_mode_offset:]",
+          "src/train_step.py:37: t_rng, noise_rng, self_cond_mask_rng, self_cond_cfg_rng,",
+          "src/train_step.py:46: # condition tokens so x0 is truly unconditional for dropped samples."
+        ]
+      },
+      "pytorch_elf": {
+        "commit": "b29d883",
+        "date": "2026-05-18",
+        "subject": "init elf torch version",
+        "file_count": 29,
+        "files": [
+          "LICENSE",
+          "README.md",
+          "requirements.txt",
+          "scripts/eval_ppl.py",
+          "scripts/launch.sh",
+          "src/configs/config.py",
+          "src/configs/sampling_configs/cond_sampling_configs.yml",
+          "src/configs/sampling_configs/uncond_sampling_configs.yml",
+          "src/configs/training_configs/train_de-en_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-B.yml",
+          "src/configs/training_configs/train_owt_ELF-L.yml",
+          "src/configs/training_configs/train_owt_ELF-M.yml",
+          "src/configs/training_configs/train_xsum_ELF-B.yml",
+          "src/eval.py",
+          "src/generation.py",
+          "src/modules/layers.py",
+          "src/modules/model.py",
+          "src/modules/t5_encoder.py",
+          "src/train.py",
+          "src/train_step.py",
+          "src/utils/checkpoint_utils.py",
+          "src/utils/data_utils.py",
+          "src/utils/encoder_utils.py",
+          "src/utils/generation_utils.py",
+          "src/utils/logging_utils.py",
+          "src/utils/metrics_utils.py",
+          "src/utils/muon_utils.py",
+          "src/utils/sampling_utils.py",
+          "src/utils/train_utils.py"
+        ],
+        "readme_excerpt": "# PyTorch ELF\n\nPyTorch version of [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938).\n\n## Installation\n\nCreate a conda environment named `elf` and install the dependencies:\n\n```bash\nconda create -n elf python=3.10 -y\nconda activate elf\npip install -r requirements.txt\n```\n\nThen log in to WandB to track your experiments if needed:\n\n```bash\nwandb login YOUR_WANDB_API_KEY\n```\n\n## Converted Checkpoints\n\nWe provide PyTorch-converted versions of the official JAX checkpoints on HuggingFace:\n\n| Model | Task | Params | HuggingFace Repo |\n| --- | --- | --- | --- |\n| ELF-B | OpenWebText (unconditional) | 105M | [embedded-language-flows/ELF-B-owt-torch](https://huggingface.co/embedded-language-flows/ELF-B-owt-torch) |\n| ELF-M | OpenWebText (unconditional) | 342M | [embedded-language-flows/ELF-M-owt-torch](https://huggingface.co/embedded-language-flows/ELF-M-owt-torch) |\n| ELF-L | OpenWebText (unconditional) | 652M | [embedded-language-flows/ELF-L-owt-torch](https://huggingface.co/embedded-language-flows/ELF-L-owt-torch) |\n| ELF-B | XSum (summarization) | 105M | [embedded-language-flows/ELF-B-xsum-torch](https://huggingface.co/embedded-language-flows/ELF-B-xsum-torch) |\n| ELF-B | WMT14 De-En (translation) | 105M | [embedded-language-flows/ELF-B-de-en-torch](https://huggingface.co/embedded-language-flows/ELF-B-de-en-torch) |\n\nThese are pulled automatically via `--checkpoint_path <hf-repo-id>` — no manual download needed.\n\n## Reference Results\n\nThe PyTorch port targets parity with the JAX reference numbers from the\npaper. Small differences (≲1 PPL, ≲0.5 BLEU/ROUGE) are expected due to bf16\nvs. JAX TPU numerics and sampling stochasticity.\n\n**Unconditional generation (OpenWebText), expected:**\n\n| Model | Sampling | Gen. PPL ↓ | Entropy ↑ |\n| --- | --- | --- | --- |\n| ELF-B (105M) | 32-step SDE | 24.1 | 5.15 |\n| ELF-M (342M) | 64-step SDE | 21.7 | 5.18 |\n| ELF-L (652M) | 64-step SDE | 23.3 | 5.28 |\n\nGen. PPL is computed under a frozen GPT-2 Large; entropy is unigram entropy\nover the generated tokens. Default sampling configs\n(`src/configs/sampling_configs/uncond_sampling_configs.yml`) use SC-CFG=3 and\nγ=1.5 (32-step) or γ=1.0 (64-step).\n\n**Conditional generation (ELF-B), expected on the validation set:**\n\n| Task | Metric | Reference (paper, test) | Validation |\n| --- | --- | --- | --- |\n| WMT14 De-En | BLEU ↑ | 26.4 | ≈ 26.7 |\n| XSum | ROUGE-1 ↑ | 36.0 | ≈ 36.3 |\n| XSum | ROUGE-2 ↑ | 12.2 | ≈ 12.5 |\n| XSum | ROUGE-L ↑ | 27.8 | ≈ 28.1 |\n\nDefault conditional sampling\n(`src/configs/sampling_configs/cond_sampling_configs.yml`): 64-step ODE,\nCFG=2, SC-CFG=1.\n\nThe paper numbers were computed on TPU v5p-64; numbers from this PyTorch port\non 8× L40S / H200 should land within sampling noise (typically <1 PPL or\n<0.5 metric points).\n\n## Training\n\nLaunch single-GPU training:\n\n```bash\nbash scripts/launch.sh train src/configs/training_configs/train_owt_ELF-B.yml\n```\n\nLaunch multi-GPU (single-host) training:\n\n```bash\nNGPU=8 bash scripts/launch.sh train src/configs/training_configs/train_owt_ELF-B.yml\n```\n\nAvailable training configs:\n\n- `src/configs/training_configs/train_owt_ELF-B.yml` — ELF-B on OpenWebText\n- `src/configs/training_configs/train_owt_ELF-M.yml` — ELF-M on OpenWebText\n- `src/configs/training_configs/train_owt_ELF-L.yml` — ELF-L on OpenWebText\n- `src/configs/training_configs/train_de-en_ELF-B.yml` — WMT14 De-En machine translation\n- `src/configs/training_configs/train_xsum_ELF-B.yml` — XSum abstractive summarization\n\n**Estimated wall-clock:*",
+        "checkpoint_or_hub_urls": [
+          "https://huggingface.co/embedded-language-flows/ELF-B-de-en-torch",
+          "https://huggingface.co/embedded-language-flows/ELF-B-owt-torch",
+          "https://huggingface.co/embedded-language-flows/ELF-B-xsum-torch",
+          "https://huggingface.co/embedded-language-flows/ELF-L-owt-torch",
+          "https://huggingface.co/embedded-language-flows/ELF-M-owt-torch"
+        ],
+        "tokenizer_code_hits": [
+          {
+            "file": "src/configs/config.py",
+            "line": 38,
+            "code": "# Tokenizer"
+          },
+          {
+            "file": "src/configs/config.py",
+            "line": 39,
+            "code": "tokenizer_name: str = None  # Defaults to encoder_model_name if not set"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 15,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 101,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 102,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 103,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 111,
+            "code": "config.eval_data_path, tokenizer,"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 127,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/eval.py",
+            "line": 177,
+            "code": "state=state, tokenizer=tokenizer, generator=seed_gen,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 61,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 72,
+            "code": "tokenizer=tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 92,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 113,
+            "code": "pad_token_id = get_pad_token_id(tokenizer)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 114,
+            "code": "eos_token_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 1"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 189,
+            "code": "text = tokenizer.decode(predicted_ids[i].detach().cpu().numpy(), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 285,
+            "code": "tokenizer,"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 307,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 308,
+            "code": "eos_token_id = tokenizer.eos_token_id"
+          },
+          {
+            "file": "src/generation.py",
+            "line": 388,
+            "code": "text = tokenizer.decode(predicted_ids[i].detach().cpu().numpy(), skip_special_tokens=True)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 27,
+            "code": "def from_pretrained(cls, model_name: str, dtype: Any = torch.float32) -> \"T5EncoderConfig\":"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 51,
+            "code": "self.model = T5EncoderModel.from_pretrained(config.model_name)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 53,
+            "code": "hf_config = T5Config.from_pretrained(config.model_name)"
+          },
+          {
+            "file": "src/modules/t5_encoder.py",
+            "line": 86,
+            "code": "config = T5EncoderConfig.from_pretrained(model_name, dtype=dtype)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 21,
+            "code": "from transformers import AutoTokenizer"
+          },
+          {
+            "file": "src/train.py",
+            "line": 133,
+            "code": "log_for_0(\"Loading tokenizer...\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 134,
+            "code": "tokenizer = AutoTokenizer.from_pretrained(config.tokenizer_name or config.encoder_model_name)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 135,
+            "code": "pad_token_id = get_pad_token_id(tokenizer, config.pad_token)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 148,
+            "code": "# Use the full tokenizer length for CE heads; tokenizer.vocab_size can exclude"
+          },
+          {
+            "file": "src/train.py",
+            "line": 151,
+            "code": "vocab_size = len(tokenizer)"
+          },
+          {
+            "file": "src/train.py",
+            "line": 153,
+            "code": "vocab_size = tokenizer.vocab_size"
+          },
+          {
+            "file": "src/train.py",
+            "line": 154,
+            "code": "log_for_0(f\"Tokenizer vocab: CE head={vocab_size}\")"
+          },
+          {
+            "file": "src/train.py",
+            "line": 435,
+            "code": "tokenizer=tokenizer, config=config, generator=g,"
+          },
+          {
+            "file": "src/utils/data_utils.py",
+            "line": 33,
+            "code": "def get_pad_token_id(tokenizer, pad_token: str = \"pad\") -> int:"
+          },
+          {
+            "file": "src/utils/data_utils.py",
+            "line": 35,
+            "code": "token_id = tokenizer.eos_token_id if pad_token == \"eos\" else tokenizer.pad_token_id"
+          },
+          {
+            "file": "src/utils/data_utils.py",
+            "line": 37,
+            "code": "raise ValueError(\"Tokenizer has no pad_token_id or eos_token_id.\")"
+          }
+        ],
+        "conditional_code_hits": [
+          "src/configs/config.py:35: max_input_length: int = None  # Max length for conditioning input (e.g., prompt or encoder input); None = no limit",
+          "src/eval.py:108: log_for_0(\"Loading dataset for conditional generation...\")",
+          "src/generation.py:88: # Unconditional generation",
+          "src/generation.py:99: \"\"\"Test unconditional generation.\"\"\"",
+          "src/generation.py:105: log_for_0(\"              UNCONDITIONAL GENERATION EXAMPLES\")",
+          "src/generation.py:280: # Conditional generation",
+          "src/generation.py:293: \"\"\"Test conditional generation.\"\"\"",
+          "src/generation.py:299: log_for_0(\"              CONDITIONAL GENERATION EXAMPLES\")",
+          "src/modules/model.py:94: # Time / SC-CFG embedders + learned prefix tokens.",
+          "src/modules/model.py:96: raise ValueError(\"num_time_tokens must be positive for prefix time conditioning\")",
+          "src/modules/model.py:111: prefix_total = num_model_mode_tokens + num_time_tokens",
+          "src/modules/model.py:113: prefix_total += num_self_cond_cfg_tokens",
+          "src/modules/model.py:115: dim=head_dim, pt_seq_len=max_length, num_empty_token=prefix_total,",
+          "src/modules/model.py:145: prefix_tokens = []",
+          "src/modules/model.py:148: prefix_tokens.append(",
+          "src/modules/model.py:154: prefix_tokens.append(",
+          "src/modules/model.py:157: return prefix_tokens",
+          "src/modules/model.py:176: context_prefix_tokens = self.build_context(t, self_cond_cfg_scale)",
+          "src/modules/model.py:198: prefix_len = 0",
+          "src/modules/model.py:199: if context_prefix_tokens:",
+          "src/modules/model.py:200: prefix_tokens = torch.cat(context_prefix_tokens, dim=1)",
+          "src/modules/model.py:201: prefix_len = prefix_tokens.shape[1]",
+          "src/modules/model.py:202: x = torch.cat([prefix_tokens, x], dim=1)",
+          "src/modules/model.py:204: prefix_mask = torch.ones((B, prefix_len),",
+          "src/modules/model.py:206: attention_mask = torch.cat([prefix_mask, attention_mask], dim=1)"
+        ]
+      }
+    }
+  },
+  "tokenizer_benchmarks": [
+    {
+      "tokenizer_name": "google-t5/t5-small",
+      "vocab_size": 32100,
+      "unk_token": "<unk>",
+      "unk_token_id": 2,
+      "model_max_length": 512,
+      "micro_probes": {
+        "curly_braces": {
+          "token_count": 9,
+          "unk_count": 2,
+          "exact_match": false,
+          "ws_normalized_match": false,
+          "decoded": "\"a\": 1",
+          "tokens_preview": [
+            "▁",
+            "<unk>",
+            "\"",
+            "a",
+            "\"",
+            ":",
+            "▁1",
+            "<unk>",
+            "</s>"
+          ]
+        },
+        "square_brackets": {
+          "token_count": 8,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "show=[18, 180]",
+          "tokens_preview": [
+            "▁show",
+            "=",
+            "[",
+            "18",
+            ",",
+            "▁180",
+            "]",
+            "</s>"
+          ]
+        },
+        "parens": {
+          "token_count": 11,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "(layer title text (show 18 180))",
+          "tokens_preview": [
+            "▁(",
+            "layer",
+            "▁title",
+            "▁text",
+            "▁(",
+            "show",
+            "▁18",
+            "▁180",
+            ")",
+            ")",
+            "</s>"
+          ]
+        },
+        "angle_jsx": {
+          "token_count": 20,
+          "unk_count": 3,
+          "exact_match": false,
+          "ws_normalized_match": false,
+          "decoded": "Text id=\"t1\" size=72 />",
+          "tokens_preview": [
+            "▁",
+            "<unk>",
+            "Tex",
+            "t",
+            "▁",
+            "i",
+            "d",
+            "=\"",
+            "t",
+            "1",
+            "\"",
+            "▁size",
+            "=",
+            "<unk>",
+            "72",
+            "<unk>",
+            "▁",
+            "/",
+            ">",
+            "</s>"
+          ]
+        },
+        "newline": {
+          "token_count": 5,
+          "unk_count": 0,
+          "exact_match": false,
+          "ws_normalized_match": true,
+          "decoded": "line1 line2",
+          "tokens_preview": [
+            "▁line",
+            "1",
+            "▁line",
+            "2",
+            "</s>"
+          ]
+        },
+        "semicolon": {
+          "token_count": 23,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "stmt1 a=1; stmt2 b=2;",
+          "tokens_preview": [
+            "▁",
+            "s",
+            "t",
+            "m",
+            "t",
+            "1",
+            "▁",
+            "a",
+            "=",
+            "1",
+            ";",
+            "▁",
+            "s",
+            "t",
+            "m",
+            "t",
+            "2",
+            "▁",
+            "b",
+            "=",
+            "2",
+            ";",
+            "</s>"
+          ]
+        },
+        "backslash_tilde_caret": {
+          "token_count": 10,
+          "unk_count": 4,
+          "exact_match": false,
+          "ws_normalized_match": false,
+          "decoded": "    |",
+          "tokens_preview": [
+            "▁",
+            "<unk>",
+            "▁",
+            "<unk>",
+            "▁",
+            "<unk>",
+            "▁",
+            "<unk>",
+            "▁|",
+            "</s>"
+          ]
+        },
+        "hex_and_neg_float": {
+          "token_count": 20,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "color=#081F47 move=-0.18,0.75:1.18,0.75",
+          "tokens_preview": [
+            "▁color",
+            "=",
+            "#",
+            "08",
+            "1",
+            "F",
+            "47",
+            "▁move",
+            "=",
+            "-",
+            "0.1",
+            "8,",
+            "0.7",
+            "5",
+            ":",
+            "1.1",
+            "8,",
+            "0.7",
+            "5",
+            "</s>"
+          ]
+        },
+        "english_caps": {
+          "token_count": 7,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "MOVE WITH THE CITY",
+          "tokens_preview": [
+            "▁M",
+            "OVE",
+            "▁WITH",
+            "▁THE",
+            "▁C",
+            "ITY",
+            "</s>"
+          ]
+        },
+        "number_unit": {
+          "token_count": 9,
+          "unk_count": 0,
+          "exact_match": true,
+          "ws_normalized_match": true,
+          "decoded": "48h BATTERY LIFE",
+          "tokens_preview": [
+            "▁48",
+            "h",
+            "▁B",
+            "AT",
+            "TER",
+            "Y",
+            "▁LI",
+            "FE",
+            "</s>"
+          ]
+        },
+        "chinese_title": {
+          "token_count": 5,
+          "unk_count": 2,
+          "exact_match": false,
+          "ws_normalized_match": false,
+          "decoded": " ",
+          "tokens_preview": [
+            "▁",
+            "<unk>",
+            "▁",
+            "<unk>",
+            "</s>"
+          ]
+        }
+      },
+      "dsl_benchmarks": {
+        "city_3layer": {
+          "json_minified": {
+            "token_count": 303,
+            "unk_count": 11,
+            "exact_match": false,
+            "ws_normalized_match": false,
+            "tokens_preview": [
+              "▁",
+              "<unk>",
+              "\"",
+              "f",
+              "p",
+              "s",
+              "\"",
+              ":",
+              "30",
+              ",\"",
+              "frame",
+              "s",
+              "\"",
+              ":",
+              "180",
+              ",\"",
+              "size",
+              "\"",
+              ":",
+              "[",
+              "19",
+              "20",
+              ",",
+              "10",
+              "80",
+              "]",
+              ",\"",
+              "safe",
+              "\"",
+              ":",
+              "0.05",
+              ",\"",
+              "pal",
+              "ette",
+              "\"",
+              ":",
+              "[",
+              "\"",
+              "#",
+              "08"
+            ],
+            "char_len": 510,
+            "decoded_preview": "\"fps\":30,\"frames\":180,\"size\":[1920,1080],\"safe\":0.05,\"palette\":[\"#081F47\",\"#408AEF\",\"#B6F7FF\",\"#FFFFFF\"],\"slots\":\"t1\":\"MOVE WITH THE CITY\",\"layers\":[\"id\":\"city\",\"kind\":\"skyline\",\"show\":[0,180],\"fade\":[0,18],\"color\":1,\"id\":\"title\",\"kind\":\"te"
+          },
+          "json_pretty": {
+            "token_count": 334,
+            "unk_count": 12,
+            "exact_match": false,
+            "ws_normalized_match": false,
+            "tokens_preview": [
+              "▁",
+              "<unk>",
+              "▁\"",
+              "f",
+              "p",
+              "s",
+              "\"",
+              ":",
+              "▁30,",
+              "▁\"",
+              "frame",
+              "s",
+              "\"",
+              ":",
+              "▁180",
+              ",",
+              "▁\"",
+              "size",
+              "\"",
+              ":",
+              "▁[",
+              "▁1920",
+              ",",
+              "▁10",
+              "80",
+              "▁",
+              "],",
+              "▁\"",
+              "safe",
+              "\"",
+              ":",
+              "▁",
+              "0.05",
+              ",",
+              "▁\"",
+              "pal",
+              "ette",
+              "\"",
+              ":",
+              "▁["
+            ],
+            "char_len": 1062,
+            "decoded_preview": " \"fps\": 30, \"frames\": 180, \"size\": [ 1920, 1080 ], \"safe\": 0.05, \"palette\": [ \"#081F47\", \"#408AEF\", \"#B6F7FF\", \"#FFFFFF\" ], \"slots\":  \"t1\": \"MOVE WITH THE CITY\", \"layers\": [  \"id\": \"city\", \"kind\": \"skyline\", \"show\": [ 0, 180 ], \"fade\": [ 0,"
+          },
+          "jsx_restricted": {
+            "token_count": 300,
+            "unk_count": 42,
+            "exact_match": false,
+            "ws_normalized_match": false,
+            "tokens_preview": [
+              "▁",
+              "<unk>",
+              "S",
+              "c",
+              "en",
+              "e",
+              "▁",
+              "i",
+              "d",
+              "=\"",
+              "s",
+              "1",
+              "\"",
+              "▁theme",
+              "=\"",
+              "com",
+              "mut",
+              "e",
+              "\"",
+              "▁style",
+              "=\"",
+              "clean",
+              "\"",
+              "▁duration",
+              "=",
+              "<unk>",
+              "6",
+              "<unk>",
+              "▁",
+              "f",
+              "p",
+              "s",
+              "=",
+              "<unk>",
+              "30",
+              "<unk>",
+              ">",
+              "▁",
+              "<unk>",
+              "La"
+            ],
+            "char_len": 534,
+            "decoded_preview": "Scene id=\"s1\" theme=\"commute\" style=\"clean\" duration=6 fps=30> Layout width=1920 height=1080 safe=0.05 /> Palette c0=\"#081F47\" c1=\"#408AEF\" c2=\"#B6F7FF\" c3=\"#FFFFFF\" /> Skyline id=\"city\" show=[0, 180] fade=[0, 18] color=\"c1\" /> Text id=\"tit"
+          },
+          "mfdsl_newline_kv": {
+            "token_count": 141,
+            "unk_count": 0,
+            "exact_match": false,
+            "ws_normalized_match": true,
+            "tokens_preview": [
+              "▁scene",
+              "▁",
+              "f",
+              "p",
+              "s",
+              "=",
+              "30",
+              "▁frames",
+              "=",
+              "180",
+              "▁size",
+              "=",
+              "19",
+              "20",
+              "x",
+              "10",
+              "80",
+              "▁safe",
+              "=",
+              "0.05",
+              "▁palette",
+              "▁#",
+              "08",
+              "1",
+              "F",
+              "47",
+              "▁#4",
+              "08",
+              "A",
+              "EF",
+              "▁#",
+              "B",
+              "6",
+              "F",
+              "7",
+              "FF",
+              "▁#",
+              "FF",
+              "FF",
+              "FF"
+            ],
+            "char_len": 344,
+            "decoded_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.05 palette #081F47 #408AEF #B6F7FF #FFFFFF layer city kind=skyline show=0..180 fade=0..18 color=1 layer title kind=text slot=t1 show=18..180 fade=18..42 pos=0.50,0.25 px=86 color=3 layer train k"
+          },
+          "mfdsl_semicolon_kv": {
+            "token_count": 147,
+            "unk_count": 0,
+            "exact_match": true,
+            "ws_normalized_match": true,
+            "tokens_preview": [
+              "▁scene",
+              "▁",
+              "f",
+              "p",
+              "s",
+              "=",
+              "30",
+              "▁frames",
+              "=",
+              "180",
+              "▁size",
+              "=",
+              "19",
+              "20",
+              "x",
+              "10",
+              "80",
+              "▁safe",
+              "=",
+              "0.05",
+              ";",
+              "▁palette",
+              "▁#",
+              "08",
+              "1",
+              "F",
+              "47",
+              "▁#4",
+              "08",
+              "A",
+              "EF",
+              "▁#",
+              "B",
+              "6",
+              "F",
+              "7",
+              "FF",
+              "▁#",
+              "FF",
+              "FF"
+            ],
+            "char_len": 350,
+            "decoded_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.05; palette #081F47 #408AEF #B6F7FF #FFFFFF; layer city kind=skyline show=0..180 fade=0..18 color=1; layer title kind=text slot=t1 show=18..180 fade=18..42 pos=0.50,0.25 px=86 color=3; layer tra"
+          },
+          "sexpr_paren": {
+            "token_count": 158,
+            "unk_count": 0,
+            "exact_match": true,
+            "ws_normalized_match": true,
+            "tokens_preview": [
+              "▁(",
+              "scene",
+              "▁(",
+              "f",
+              "p",
+              "s",
+              "▁30",
+              ")",
+              "▁(",
+              "frame",
+              "s",
+              "▁180",
+              ")",
+              "▁(",
+              "size",
+              "▁1920",
+              "▁10",
+              "80",
+              ")",
+              "▁(",
+              "safe",
+              "▁",
+              "0.05",
+              ")",
+              "▁(",
+              "pal",
+              "ette",
+              "▁#",
+              "08",
+              "1",
+              "F",
+              "47",
+              "▁#4",
+              "08",
+              "A",
+              "EF",
+              "▁#",
+              "B",
+              "6",
+              "F"
+            ],
+            "char_len": 374,
+            "decoded_preview": "(scene (fps 30) (frames 180) (size 1920 1080) (safe 0.05) (palette #081F47 #408AEF #B6F7FF #FFFFFF) (layer city skyline (show 0 180) (fade 0 18) (color 1)) (layer title text (slot t1) (show 18 180) (fade 18 42) (pos 0.50 0.25) (px 86) (colo"
+          }
+        },
+        "rich_6layer": {
+          "mfdsl_semicolon_kv": {
+            "token_count": 405,
+            "unk_count": 0,
+            "exact_match": true,
+            "ws_normalized_match": true,
+            "tokens_preview": [
+              "▁scene",
+              "▁",
+              "f",
+              "p",
+              "s",
+              "=",
+              "30",
+              "▁frames",
+              "=",
+              "180",
+              "▁size",
+              "=",
+              "19",
+              "20",
+              "x",
+              "10",
+              "80",
+              "▁safe",
+              "=",
+              "0.05",
+              "▁theme",
+              "=",
+              "com",
+              "mut",
+              "e",
+              "▁style",
+              "=",
+              "clean",
+              ";",
+              "▁palette",
+              "▁#",
+              "08",
+              "1",
+              "F",
+              "47",
+              "▁#4",
+              "08",
+              "A",
+              "EF",
+              "▁#"
+            ],
+            "char_len": 1005,
+            "decoded_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.05 theme=commute style=clean; palette #081F47 #408AEF #B6F7FF #FFFFFF #102A5C; layer bg kind=gradient show=0..180 color=0 accent=4; layer city kind=skyline show=0..180 fade=0..18 pos=0.50,0.62 s"
+          },
+          "sexpr_paren": {
+            "token_count": 429,
+            "unk_count": 0,
+            "exact_match": true,
+            "ws_normalized_match": true,
+            "tokens_preview": [
+              "▁(",
+              "scene",
+              "▁(",
+              "f",
+              "p",
+              "s",
+              "▁30",
+              ")",
+              "▁(",
+              "frame",
+              "s",
+              "▁180",
+              ")",
+              "▁(",
+              "size",
+              "▁1920",
+              "▁10",
+              "80",
+              ")",
+              "▁(",
+              "safe",
+              "▁",
+              "0.05",
+              ")",
+              "▁(",
+              "the",
+              "me",
+              "▁commute",
+              ")",
+              "▁(",
+              "style",
+              "▁clean",
+              ")",
+              "▁(",
+              "pal",
+              "ette",
+              "▁#",
+              "08",
+              "1",
+              "F"
+            ],
+            "char_len": 1037,
+            "decoded_preview": "(scene (fps 30) (frames 180) (size 1920 1080) (safe 0.05) (theme commute) (style clean) (palette #081F47 #408AEF #B6F7FF #FFFFFF #102A5C) (layer bg gradient (show 0 180) (color 0) (accent 4)) (layer city skyline (show 0 180) (fade 0 18) (po"
+          }
+        }
+      }
+    }
+  ]
+}

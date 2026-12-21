@@ -1,0 +1,33 @@
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Remotion / Studio
+node_modules/
+dist/
+build/
+.remotion/
+out/*.mp4
+out/*.webm
+
+# Large model weights & temporary scratch (persist weights to HF Hub / Google Drive, keep best local)
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+
+# Secrets
+.env
+.env.*
+!.env.example
