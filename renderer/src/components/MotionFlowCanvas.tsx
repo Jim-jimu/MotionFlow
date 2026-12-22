@@ -54,6 +54,7 @@ import { StyleLayerRenderer } from "./styles/StyleLayerRenderer";
 import { resolveKeynoteTokens } from "./styles/styleTokens";
 
 const CUSTOM_STYLES = new Set(["swiss", "blueprint", "keynote", "riso", "ink"]);
+const LEGACY_PRIMITIVE_KINDS = new Set<LayerKind>(["icon", "rect", "line"]);
 const KEYNOTE_NATIVE_ONDA = new Set<LayerKind>([
   "bento_grid",
   "code_block",
@@ -66,6 +67,9 @@ const KEYNOTE_NATIVE_ONDA = new Set<LayerKind>([
   "progress_steps",
   "pie_card",
   "cursor",
+  "pulse_pill",
+  "callout",
+  "line_chart",
 ]);
 
 const BAUHAUS_KINDS = new Set<LayerKind>([
@@ -489,7 +493,10 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
 
         const useOndaInKeynote =
           customStyle === "keynote" && KEYNOTE_NATIVE_ONDA.has(layer.kind);
-        const useCustomStyleLayer = Boolean(customStyle) && !useOndaInKeynote;
+        const useCustomStyleLayer =
+          Boolean(customStyle) &&
+          !useOndaInKeynote &&
+          !LEGACY_PRIMITIVE_KINDS.has(layer.kind);
         const isOnda = !useCustomStyleLayer && ONDA_KINDS.has(layer.kind);
         const isBauhausLayer = !useCustomStyleLayer && BAUHAUS_KINDS.has(layer.kind);
         let exitBlurPx = 0;

@@ -161,7 +161,8 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     layer.kind === "metric" ||
     layer.kind === "stat_card" ||
     layer.kind === "stopwatch_dial" ||
-    layer.kind === "ring"
+    layer.kind === "ring" ||
+    layer.kind === "viewfinder"
   ) {
     const targetVal =
       layer.data && layer.data.length >= 2
@@ -256,7 +257,13 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     const maxV = Math.max(1, ...vals);
     const maxIdx = vals.indexOf(Math.max(...vals));
     const labels = lines.length >= vals.length ? lines : vals.map((_, i) => `M.0${i + 1}`);
-    const header = sub ?? lines[0] ?? "CONSTRUCTIVIST MASS BARS";
+    const header =
+      sub ??
+      (lines.length > 1
+        ? hasCjk(lines.join(""))
+          ? "样本对比序列"
+          : "COMPARATIVE SERIES"
+        : lines[0] ?? "CONSTRUCTIVIST MASS BARS");
 
     return (
       <svg viewBox="0 0 920 520" style={{ width: "100%", height: "100%", display: "block" }}>
@@ -850,7 +857,7 @@ const BlueprintLayerView: React.FC<StyleLayerRendererProps> = ({
       </defs>
       <rect x={0} y={0} width={900} height={500} fill="rgba(14,32,70,0.55)" stroke={tk.line} strokeWidth={2} />
       <text x={24} y={38} fill={tk.line} fontFamily={BLUEPRINT_LETTER_FONT} fontSize={20} fontWeight={700}>
-        {`FIG. 02 // ${sub ?? lines[0]}`}
+        {`FIG. 02 // ${sub ?? (lines.length > 1 ? "SPECIFICATION SERIES" : lines[0])}`}
       </text>
       <line x1={24} y1={430} x2={876} y2={430} stroke={tk.line} strokeWidth={2} />
       {vals.map((v, i) => {
@@ -996,7 +1003,8 @@ const KeynoteLayerView: React.FC<StyleLayerRendererProps> = ({
     layer.kind === "stat_card" ||
     layer.kind === "metric" ||
     layer.kind === "stopwatch_dial" ||
-    layer.kind === "ring"
+    layer.kind === "ring" ||
+    layer.kind === "viewfinder"
   ) {
     const rawNum =
       layer.data && layer.data.length >= 2
@@ -1119,7 +1127,12 @@ const KeynoteLayerView: React.FC<StyleLayerRendererProps> = ({
             color: tk.text,
           }}
         >
-          {sub ?? lines[0]}
+          {sub ??
+            (lines.length > 1
+              ? hasCjk(lines.join(""))
+                ? "性能实测对比"
+                : "BENCHMARK TELEMETRY"
+              : lines[0])}
         </span>
         <span
           style={{
@@ -1405,6 +1418,134 @@ const RisoLayerView: React.FC<StyleLayerRendererProps> = ({
     );
   }
 
+  if (
+    layer.kind === "metric" ||
+    layer.kind === "stat_card" ||
+    layer.kind === "ring" ||
+    layer.kind === "stopwatch_dial" ||
+    layer.kind === "viewfinder"
+  ) {
+    const targetVal =
+      layer.data && layer.data.length >= 2
+        ? layer.data[1]
+        : layer.val !== undefined
+          ? layer.val
+          : 94;
+    const growP = outCubic(0, 0.85, localSec);
+    const curVal = Math.round(targetVal * growP);
+    const pct = Math.min(100, Math.max(12, targetVal));
+    const circ = 2 * Math.PI * 126;
+    const unitStr =
+      layer.kind === "ring" || layer.kind === "viewfinder" ? "" : lines[0] ?? "%";
+    const captionStr = sub ?? lines[0] ?? "RISO FIELD METRIC";
+
+    return (
+      <svg viewBox="0 0 620 520" style={{ width: "100%", height: "100%", overflow: "visible" }}>
+        <defs>
+          <pattern
+            id={`riso-kpi-ht-${layer.id}`}
+            width={8}
+            height={8}
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(24)"
+          >
+            <circle cx={4} cy={4} r={2.2} fill={tk.plateC} fillOpacity={0.55} />
+          </pattern>
+        </defs>
+        {/* Misregistered Plate B shadow card */}
+        <rect
+          x={26 + dx * 1.4}
+          y={26 + dy * 1.4}
+          width={568}
+          height={468}
+          rx={18}
+          fill="none"
+          stroke={tk.plateB}
+          strokeWidth={3}
+          strokeDasharray="10 6"
+          opacity={0.75}
+        />
+        {/* Main paper-tinted stencil card */}
+        <rect
+          x={26}
+          y={26}
+          width={568}
+          height={468}
+          rx={18}
+          fill={tk.paper}
+          fillOpacity={0.92}
+          stroke={tk.ink}
+          strokeWidth={2.5}
+        />
+        {/* Halftone corner accent */}
+        <circle cx={310} cy={224} r={146} fill={`url(#riso-kpi-ht-${layer.id})`} />
+        {/* Track ring + misregistered Riso overprint arc */}
+        <circle cx={310} cy={224} r={126} fill="none" stroke={tk.ink} strokeOpacity={0.14} strokeWidth={18} />
+        <circle
+          cx={310 + dx}
+          cy={224 + dy}
+          r={126}
+          fill="none"
+          stroke={tk.plateB}
+          strokeWidth={18}
+          strokeDasharray={`${(circ * (pct / 100) * growP).toFixed(1)} ${circ.toFixed(1)}`}
+          strokeLinecap="round"
+          transform={`rotate(-90 ${310 + dx} ${224 + dy})`}
+          opacity={0.75}
+        />
+        <circle
+          cx={310}
+          cy={224}
+          r={126}
+          fill="none"
+          stroke={tk.plateA}
+          strokeWidth={18}
+          strokeDasharray={`${(circ * (pct / 100) * growP).toFixed(1)} ${circ.toFixed(1)}`}
+          strokeLinecap="round"
+          transform="rotate(-90 310 224)"
+          style={{ mixBlendMode: "multiply" }}
+        />
+        {/* Double-hit overprinted numeral */}
+        <text
+          x={310 + dx}
+          y={246 + dy}
+          textAnchor="middle"
+          fontFamily={RISO_DISPLAY_FONT}
+          fontSize={88}
+          fontWeight={900}
+          fill={tk.plateB}
+          opacity={0.72}
+        >
+          {`${curVal}${unitStr.length <= 4 ? unitStr : ""}`}
+        </text>
+        <text
+          x={310}
+          y={246}
+          textAnchor="middle"
+          fontFamily={RISO_DISPLAY_FONT}
+          fontSize={88}
+          fontWeight={900}
+          fill={tk.ink}
+        >
+          {`${curVal}${unitStr.length <= 4 ? unitStr : ""}`}
+        </text>
+        {/* Editorial serif caption */}
+        <line x1={74} y1={408} x2={546} y2={408} stroke={tk.ink} strokeWidth={1.5} />
+        <text
+          x={310}
+          y={452}
+          textAnchor="middle"
+          fontFamily={RISO_SERIF_FONT}
+          fontSize={26}
+          fontWeight={700}
+          fill={tk.ink}
+        >
+          {captionStr}
+        </text>
+      </svg>
+    );
+  }
+
   // L40 Data Storytelling Chart / Metric with Red-Blue Editorial Pencil & Un-closed Hand Ring!
   const vals =
     layer.data && layer.data.length >= 2
@@ -1414,7 +1555,13 @@ const RisoLayerView: React.FC<StyleLayerRendererProps> = ({
         : [24, 42, 68, 94];
   const maxV = Math.max(1, ...vals);
   const peakIdx = vals.indexOf(Math.max(...vals));
-  const title = sub ?? lines[0];
+  const title =
+    sub ??
+    (lines.length > 1
+      ? hasCjk(lines.join(""))
+        ? "实证数据对比"
+        : "EDITORIAL DATA SERIES"
+      : lines[0]);
 
   // Track newest drawn mark with the physical Red-Blue editorial pencil
   const activeFloat = lim(localSec / 1.35) * (vals.length - 1);
@@ -1940,7 +2087,7 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
   return (
     <svg viewBox="0 0 900 500" style={{ width: "100%", height: "100%", overflow: "visible" }}>
       <text x={40} y={44} fill={tk.jiao} fontFamily={INK_CALLIGRAPHY_FONT} fontSize={34} fontWeight={700}>
-        {sub ?? lines[0]}
+        {sub ?? (lines.length > 1 ? (hasCjk(lines.join("")) ? "四阶对比题录" : "INK SERIES") : lines[0])}
       </text>
       <path d="M 40 432 Q 450 426 860 434" fill="none" stroke={tk.nong} strokeWidth={3} strokeLinecap="round" />
       {vals.map((v, i) => {

@@ -366,6 +366,57 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                     pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2")
                     self.assertGreater(float(np.abs(pcm).max()), 3500.0)
 
+    def test_dataset_v2_manifest_diversity_and_zero_leakage(self) -> None:
+        manifest_path = REPO_ROOT / "data" / "datasets" / "manifest.json"
+        self.assertTrue(manifest_path.exists(), "Missing data/datasets/manifest.json")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["version"], "2.0-multistyle-compositional")
+        self.assertEqual(manifest["quarantine_check"]["train_eval_sample_id_overlap"], 0)
+        self.assertFalse(manifest["quarantine_check"]["family_id_leakage_in_condition"])
+        self.assertGreaterEqual(manifest["diversity_metrics_train"]["distinct_layer_kinds_covered"], 33)
+        self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 512)
+
+        for st in ("bauhaus", "swiss", "blueprint", "keynote", "riso", "ink", "onda"):
+            self.assertGreater(
+                manifest["diversity_metrics_train"]["style_distribution"].get(st, 0),
+                150,
+                msg=f"Style {st} under-represented in train split",
+            )
+
+        train_jsonl = REPO_ROOT / "data" / "datasets" / "train.jsonl"
+        ood_jsonl = REPO_ROOT / "data" / "datasets" / "test_ood.jsonl"
+        if train_jsonl.exists() and ood_jsonl.exists():
+            train_domains_seen = set()
+            with train_jsonl.open(encoding="utf-8") as fh:
+                for idx, line in enumerate(fh):
+                    row = json.loads(line)
+                    train_domains_seen.add(row["domain"])
+                    if idx < 40:
+                        self.assertNotIn("fam=", row["condition"])
+                        self.assertNotIn("archetype=", row["condition"])
+                        assert_t5_safe(row["condition"])
+                        assert_t5_safe(row["target_mfdsl"])
+                        sc, rep = validate_mfdsl(
+                            row["target_mfdsl"],
+                            slots=row["slots"],
+                            required_slots=set(row["slots"].keys()),
+                        )
+                        self.assertIsNotNone(sc)
+                        self.assertTrue(rep.valid, msg=f"Train sample {row['id']} invalid: {rep.to_dict()}")
+
+            with ood_jsonl.open(encoding="utf-8") as fh:
+                for idx, line in enumerate(fh):
+                    row = json.loads(line)
+                    self.assertNotIn(row["domain"], train_domains_seen)
+                    if idx < 25:
+                        sc, rep = validate_mfdsl(
+                            row["target_mfdsl"],
+                            slots=row["slots"],
+                            required_slots=set(row["slots"].keys()),
+                        )
+                        self.assertIsNotNone(sc)
+                        self.assertTrue(rep.valid, msg=f"OOD sample {row['id']} invalid: {rep.to_dict()}")
+
 
 if __name__ == "__main__":
     unittest.main()

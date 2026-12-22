@@ -1,43 +1,117 @@
 {
+  "version": "2.0-multistyle-compositional",
   "seed": 20261222,
-  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 pure commercial/typographic/data/UI MG)",
+  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain bilingual generator",
   "quarantine_check": {
     "quarantined_public_eval_tasks": 80,
-    "train_eval_sample_id_overlap": 0
+    "train_eval_sample_id_overlap": 0,
+    "family_id_leakage_in_condition": false
   },
   "splits": {
-    "train": 3200,
-    "val": 300,
-    "test_id": 240,
-    "test_ood": 120,
-    "test_duration_edit": 160,
-    "negatives_diagnostic": 200,
+    "train": 4800,
+    "val": 360,
+    "test_id": 320,
+    "test_ood": 160,
+    "test_duration_edit": 180,
+    "negatives_diagnostic": 240,
     "c2vc_mg_single_test": 80,
     "c2vc_mg_storyboard_test": 40
   },
+  "diversity_metrics_train": {
+    "style_distribution": {
+      "blueprint": 380,
+      "riso": 416,
+      "bauhaus": 1078,
+      "onda": 944,
+      "swiss": 579,
+      "keynote": 1021,
+      "ink": 323,
+      "classic": 59
+    },
+    "task_distribution": {
+      "generate": 3840,
+      "compress": 960
+    },
+    "bilingual_cjk_ratio": 0.3073,
+    "duration_frames_distribution": {
+      "90": 1120,
+      "120": 1120,
+      "150": 640,
+      "180": 640,
+      "210": 640,
+      "240": 640
+    },
+    "distinct_archetypes_id": 16,
+    "distinct_archetypes_ood": 4,
+    "distinct_layer_kinds_covered": 34,
+    "layer_kind_counts": {
+      "poster_title": 2855,
+      "metric": 869,
+      "pulse_pill": 720,
+      "chart": 696,
+      "stat_card": 580,
+      "spotlight_card": 519,
+      "ring": 496,
+      "motif_band": 480,
+      "cursor": 480,
+      "node_graph": 432,
+      "callout": 432,
+      "skyline": 432,
+      "train": 432,
+      "viewfinder": 240,
+      "studio_window": 240,
+      "progress_steps": 240,
+      "timeline_editor": 240,
+      "badge": 240,
+      "icon": 240,
+      "terminal": 240,
+      "line_chart": 240,
+      "track_lanes": 240,
+      "filmstrip_stats": 240,
+      "stopwatch_dial": 240,
+      "bento_grid": 240,
+      "lower_third": 240,
+      "title_card": 204,
+      "shimmer_text": 176,
+      "pie_card": 176,
+      "onda_chart": 168,
+      "code_diff": 123,
+      "code_block": 117,
+      "blur_text": 66,
+      "text": 59
+    },
+    "distinct_domains_train": 15,
+    "distinct_domains_held_out_ood": [
+      "architecture_expo",
+      "music_synth",
+      "sports_biomechanics"
+    ],
+    "unique_target_mfdsl_ratio": 0.9856
+  },
   "token_budget_stats_train": {
-    "min": 233,
-    "p50": 340,
-    "p95": 464,
-    "max": 474,
+    "min": 190,
+    "p50": 330,
+    "p95": 463,
+    "max": 496,
     "t5_max_limit": 512,
     "zero_unk_verified": true
   },
   "duration_compression_baseline_audit": {
-    "180f_to_120f_total": 80,
-    "180f_to_120f_rule_scale_pass": 27,
-    "180f_to_120f_rule_scale_pass_rate": 0.3375,
-    "180f_to_90f_total": 80,
-    "180f_to_90f_rule_scale_pass": 0,
-    "180f_to_90f_rule_scale_pass_rate": 0.0,
+    "180f_to_120f_total": 90,
+    "180f_to_120f_rule_scale_pass": 75,
+    "180f_to_120f_rule_scale_pass_rate": 0.8333,
+    "180f_to_90f_total": 90,
+    "180f_to_90f_rule_scale_pass": 30,
+    "180f_to_90f_rule_scale_pass_rate": 0.3333,
     "oracle_rechoreographed_pass_rate": 1.0
   },
-  "c2vc_mg_single_category_counts": {
-    "Branding & Promotional Motion": 57,
-    "UI & Product Motion": 37,
-    "Data & Infographic Animation": 15,
-    "Kinetic Typography": 19,
-    "Explainer Motion Graphics": 10,
-    "Broadcast & Show Graphics": 1
+  "c2vc_style_distribution": {
+    "onda": 14,
+    "keynote": 18,
+    "swiss": 14,
+    "blueprint": 20,
+    "riso": 5,
+    "bauhaus": 5,
+    "ink": 4
   }
 }
