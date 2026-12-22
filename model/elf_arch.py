@@ -570,7 +570,8 @@ class FrozenT5Encoder(nn.Module):
         attention_mask: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
         self.model.eval()
-        return self.model(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+        mask_arg = (attention_mask > 0.5) if attention_mask is not None else None
+        return self.model(input_ids=input_ids, attention_mask=mask_arg).last_hidden_state
 
 
 # ============================================================================

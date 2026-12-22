@@ -78,7 +78,7 @@ def main() -> int:
         if torch.cuda.is_available()
         else ("mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else "cpu")
     )
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)

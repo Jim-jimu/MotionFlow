@@ -207,6 +207,28 @@ def prepare_inference_conditions(
 # Latent Encoding & Continuous Flow Primitives
 # ============================================================================
 
+def _cuda_amp_ctx(enabled: bool, device: torch.device, allow_fp16: bool = True):
+    if not enabled or device.type != "cuda":
+        return torch.amp.autocast("cuda", enabled=False)
+    major = torch.cuda.get_device_capability(device)[0]
+    if major >= 8:
+        return torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=True)
+    if allow_fp16:
+        return torch.amp.autocast("cuda", dtype=torch.float16, enabled=True)
+    return torch.amp.autocast("cuda", enabled=False)
+
+
+_GRAD_SCALER: Optional[torch.amp.GradScaler] = None
+
+
+def _get_grad_scaler(device: torch.device, enabled: bool) -> torch.amp.GradScaler:
+    global _GRAD_SCALER
+    use_fp16_scaler = enabled and device.type == "cuda" and torch.cuda.get_device_capability(device)[0] < 8
+    if _GRAD_SCALER is None:
+        _GRAD_SCALER = torch.amp.GradScaler("cuda", enabled=use_fp16_scaler)
+    return _GRAD_SCALER
+
+
 @torch.no_grad()
 def encode_text(
     input_ids: torch.Tensor,
@@ -214,8 +236,8 @@ def encode_text(
     encoder: FrozenT5Encoder,
     cfg: ELFConfig,
 ) -> torch.Tensor:
-    use_bf16 = cfg.use_bf16 and input_ids.is_cuda
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+    # T5 v1.0 activations overflow fp16 (>65504); use bf16 on Ampere+ and fp32 on Turing T4
+    with _cuda_amp_ctx(cfg.use_bf16, input_ids.device, allow_fp16=False):
         latents = encoder(input_ids=input_ids, attention_mask=attention_mask)
     return ((latents.float() - cfg.latent_mean) / cfg.latent_std).to(torch.float32)
 
@@ -405,7 +427,7 @@ def elf_train_step(
     # Shared unconditional self-cond pass (no grad)
     z_uncond = restore_cond(torch.zeros_like(denoiser_z), x0, cond_mask_3d)
     z_in_uncond = torch.cat([denoiser_z, z_uncond], dim=-1)
-    with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+    with torch.no_grad(), _cuda_amp_ctx(use_bf16, device):
         shared_uncond_out = model(
             z_in_uncond,
             t,
@@ -418,7 +440,7 @@ def elf_train_step(
 
     if cfg.num_self_cond_cfg_tokens > 0 and cfg.self_cond_prob > 0 and sc_cfg_scale is not None:
         z_in_cond = torch.cat([denoiser_z, x_pred_init], dim=-1)
-        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+        with torch.no_grad(), _cuda_amp_ctx(use_bf16, device):
             net_out_cond = model(
                 z_in_cond,
                 t,
@@ -444,7 +466,7 @@ def elf_train_step(
     else:
         model_input = z_mixed
 
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+    with _cuda_amp_ctx(use_bf16, device):
         net_out, decoder_logits = model(
             model_input,
             t_mixed,
@@ -467,13 +489,16 @@ def elf_train_step(
     loss = ((ce_per_tok * ce_mask).sum() + (l2_per_tok * l2_mask).sum()) / torch.clamp(
         loss_mask_f.sum(), min=1.0
     )
-    (loss / max(1, grad_accum_steps)).backward()
+    scaler = _get_grad_scaler(device, use_bf16)
+    scaler.scale(loss / max(1, grad_accum_steps)).backward()
 
     if (step_idx % max(1, grad_accum_steps)) == 0:
+        scaler.unscale_(optimizer)
         torch.nn.utils.clip_grad_norm_(
             [p for p in model.parameters() if p.requires_grad], max_norm=1.0
         )
-        optimizer.step()
+        scaler.step(optimizer)
+        scaler.update()
         if lr_scheduler is not None:
             lr_scheduler.step()
         eff_decay = min(cfg.ema_decay, (1.0 + step_idx) / (10.0 + step_idx))
@@ -585,7 +610,7 @@ def _rollout_and_decode(
     use_bf16 = cfg.use_bf16 and z.is_cuda
 
     n = t_steps.shape[0]
-    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
+    with _cuda_amp_ctx(use_bf16, z.device):
         for i in range(n - 1):
             t_cur = float(t_steps[i].item())
             t_nxt = float(t_steps[i + 1].item())

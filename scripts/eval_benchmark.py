@@ -168,7 +168,7 @@ def eval_ar_on_split(
     check_exact_frames: bool = False,
 ) -> tuple[Dict[str, Any], List[Dict[str, Any]]]:
     ar_model.eval()
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
     all_preds: List[Dict[str, Any]] = []
 
     for start in range(0, len(rows), batch_size):
@@ -244,7 +244,7 @@ def eval_ar_storyboards(
 ) -> Dict[str, Any]:
     """Sequential shot-by-shot autoregressive generation for 30s 6-shot storyboards."""
     ar_model.eval()
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
     sb_ok = 0
     shot_ok = 0
     shot_tot = 0
