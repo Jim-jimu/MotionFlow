@@ -1,9 +1,12 @@
-"""MF-DSL event-driven 120 BPM procedural FM synthesizer music & sound-effects engine.
+"""MF-DSL event-driven 120 BPM multi-genre procedural synthesizer & foley engine.
 
-Zero external audio samples, zero network calls. Generates sample-accurate 48kHz 16-bit
-stereo WAV locked to the 120 BPM beat grid (15 frames = 0.5s per beat @ 30fps) and
-synchronized to MF-DSL layer entrances, mechanical dials, timeline scrubbing, train
-traversal, and storyboard transitions.
+Supports 6 orthogonal visual/musical genres out of the box (zero samples, zero network):
+- `bauhaus`   (V11): Rhodes FM electric piano, marimba, syncopated bass, 120 BPM drum groove
+- `swiss`     (L33): Motorik / minimal techno pulse, dry glockenspiel, letterpress/knife clacks
+- `blueprint` (L36): Contrapuntal harpsichord & celesta canon, drafting pen scratch, escapement & stamp
+- `keynote`   (L42): Phasing vibraphone, sub-sine pulse, liquid-glass taps, digit-scramble grains
+- `riso`      (L28): Warm nylon guitar plucks, brushed shaker, L40 data-value sonification, stencil roller
+- `ink`       (L19): Chinese pentatonic Guqin (古琴) plucks & slides, breathy Xiao (箫), brush air & seal thump
 """
 
 from __future__ import annotations
@@ -26,7 +29,6 @@ from dsl import SceneSpec, StoryboardSpec, parse_mfdsl  # noqa: E402
 SR = 48000
 TAU = np.pi * 2.0
 
-# 120 BPM 9th/13th jazz-minimalist chord progression (2.0s = 4 beats = 60 frames @ 30fps per bar)
 CHORD_PROGRESSION: list[tuple[int, list[int]]] = [
     (38, [57, 61, 64, 66, 69]),
     (42, [57, 61, 64, 68]),
@@ -46,6 +48,7 @@ CHORD_PROGRESSION: list[tuple[int, list[int]]] = [
 ]
 
 MOTIF_NOTES = [76, 81, 83, 88, 86, 81]
+PENTATONIC_D = [50, 52, 54, 57, 59, 62, 64, 66, 69, 71, 74, 76, 78, 81]
 
 
 def midi_to_hz(note: float) -> float:
@@ -90,7 +93,7 @@ def add_voice(
         )
         m *= (1.0 - e(-1900.0 * t)) * e(-6.0 * t / dur)
     elif typ == "pad":
-        env = np.sin(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 1.4
+        env = s(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 1.4
         m = (s(p) + 0.7 * s(0.996 * p) + 0.35 * s(2.003 * p) + 0.24 * s(3.0 * p)) * env
     elif typ == "bass":
         m = (
@@ -103,6 +106,94 @@ def add_voice(
         m = s(TAU * (46.0 * t + 4.1 * (1.0 - e(-38.0 * t)))) * e(-10.0 * t)
     elif typ == "tick":
         m = (s(p) + 0.55 * s(p * 1.56) + rng.normal(size=len(t)) * 0.5) * e(-95.0 * t)
+    elif typ == "glock":
+        # L33 Swiss crystalline dry glockenspiel bell
+        m = (s(p) + 0.34 * s(2.756 * p) * e(-14.0 * t) + 0.14 * s(5.404 * p) * e(-32.0 * t)) * (
+            1.0 - e(-2400.0 * t)
+        ) * e(-7.5 * t / dur)
+    elif typ == "clack":
+        # L33 Letterpress / guillotine dry mechanical snap
+        v = rng.normal(size=len(t))
+        m = (0.7 * s(TAU * 1450.0 * t) * e(-140.0 * t) + 0.8 * v * e(-180.0 * t))
+    elif typ == "harpsichord":
+        # L36 Blueprint plucked metallic quill string
+        m = (
+            s(p)
+            + 0.62 * s(2.0 * p) * e(-3.5 * t)
+            + 0.44 * s(3.0 * p) * e(-5.5 * t)
+            + 0.28 * s(4.0 * p) * e(-8.5 * t)
+            + 0.18 * s(5.0 * p) * e(-12.0 * t)
+        )
+        quill = rng.normal(size=len(t)) * e(-220.0 * t) * 0.22
+        m = (m * (1.0 - e(-1400.0 * t)) + quill) * e(-4.2 * t / dur)
+    elif typ == "pen_scratch":
+        # L36 2-6 kHz drafting technical pen scratching paper grain
+        v = rng.normal(size=len(t))
+        hp = np.diff(v, prepend=0.0)
+        bp = np.convolve(hp, np.array([0.25, 0.5, 0.25]), "same")
+        flutter = 0.65 + 0.35 * s(TAU * 19.0 * t)
+        m = bp * flutter * (s(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 0.8)
+    elif typ == "stamp_thump":
+        # L36 & L19 Rubber/Wooden seal stamp thump on desk
+        body = s(TAU * (62.0 * t + 2.4 * (1.0 - e(-45.0 * t)))) * e(-16.0 * t)
+        paper_slap = rng.normal(size=len(t)) * e(-75.0 * t) * 0.38
+        m = body + paper_slap
+    elif typ == "vibraphone":
+        # L42 Keynote vibraphone with 5.5 Hz motor vane tremolo
+        trem = 0.78 + 0.22 * s(TAU * 5.5 * t)
+        m = (s(p + 0.32 * e(-12.0 * t) * s(4.0 * p)) + 0.22 * s(2.0 * p) * e(-9.0 * t)) * trem
+        m *= (1.0 - e(-850.0 * t)) * e(-2.6 * t / dur)
+    elif typ == "glass_tap":
+        # L42 Liquid-glass felt tap + high harmonic shimmer
+        m = (0.65 * s(p) * e(-22.0 * t) + 0.45 * s(p * 2.98) * e(-38.0 * t)) * (1.0 - e(-1800.0 * t))
+    elif typ == "nylon_pluck":
+        # L28 Risograph warm handmade nylon guitar pluck
+        m = (
+            s(p + 0.42 * e(-14.0 * t) * s(p))
+            + 0.38 * s(2.0 * p) * e(-7.0 * t)
+            + 0.16 * s(3.0 * p) * e(-13.0 * t)
+        )
+        m *= (1.0 - e(-620.0 * t)) * e(-4.4 * t / dur)
+    elif typ == "plonk":
+        # L40 Data sonification low-pass-gate plonk (FM index scales with pitch)
+        fm_idx = np.clip((midi_note - 55.0) / 22.0, 0.15, 1.45)
+        m = s(p + fm_idx * e(-18.0 * t) * s(2.0 * p)) + 0.25 * s(3.0 * p) * e(-24.0 * t)
+        m *= (1.0 - e(-1500.0 * t)) * e(-6.5 * t / dur)
+    elif typ == "riso_drum":
+        # L28 Stencil duplicator "shhk" feed + "ka-chunk" latch
+        v = rng.normal(size=len(t))
+        shhk = np.convolve(v, np.ones(18) / 4.2, "same") * e(-12.0 * np.abs(t - 0.08))
+        latch = ((t > 0.11) * s(TAU * 290.0 * np.maximum(0.0, t - 0.11)) * e(-65.0 * np.maximum(0.0, t - 0.11)))
+        m = 0.48 * shhk + 0.72 * latch
+    elif typ == "guqin":
+        # L19 Chinese Guqin (古琴): silk-wood resonance + subtle 吟猱 pitch inflection
+        glide = 0.14 * s(TAU * 4.6 * t) * e(-1.8 * t) * (1.0 - e(-6.0 * t))
+        pg = p + glide
+        m = (
+            s(pg)
+            + 0.56 * s(2.0 * pg) * e(-2.2 * t)
+            + 0.34 * s(3.0 * pg) * e(-3.6 * t)
+            + 0.20 * s(4.0 * pg) * e(-5.5 * t)
+            + 0.11 * s(6.0 * pg) * e(-9.0 * t)
+        )
+        pluck_noise = np.convolve(rng.normal(size=len(t)), np.ones(9) / 3.0, "same") * e(-110.0 * t) * 0.18
+        m = (m * (1.0 - e(-480.0 * t)) + pluck_noise) * e(-1.9 * t / dur)
+    elif typ == "xiao":
+        # L19 Breathy bamboo flute (箫)
+        env = s(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 1.6
+        vib = 0.08 * s(TAU * 4.8 * t) * np.clip(t - 0.25, 0.0, 1.0)
+        breath = np.convolve(rng.normal(size=len(t)), np.ones(24) / 6.0, "same") * 0.09
+        m = (0.78 * s(p + vib) + 0.24 * s(3.0 * (p + vib)) + breath) * env
+    elif typ == "brush_air":
+        # L19 Bristle sweep on Xuan rice paper (soft band-passed grain, non-metallic)
+        v = rng.normal(size=len(t))
+        env = s(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 1.5
+        m = np.convolve(v, np.ones(40) / 7.5, "same") * env
+        if isinstance(pan, (int, float)) and pan == 0.0:
+            pan = np.linspace(-0.55, 0.55, len(t))
+    elif typ == "ink_drip":
+        # L19 Single water/ink drop "tink"
+        m = s(TAU * (980.0 * t - 28.0 * t * t)) * e(-36.0 * t)
     elif typ in ("hiss", "clap", "air"):
         v = rng.normal(size=len(t))
         diff_v = np.diff(v, prepend=0.0)
@@ -119,7 +210,7 @@ def add_voice(
                 + 0.34 * s(TAU * 177.0 * t)
             ) * burst
         else:  # air
-            env = np.sin(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 2
+            env = s(np.clip(np.pi * t / dur, 0.0, np.pi)) ** 2
             m = (np.convolve(v, np.ones(32) / 5.7, "same") + 0.15 * v) * env
             if isinstance(pan, (int, float)) and pan == 0.0:
                 pan = np.linspace(-0.8, 0.8, len(t))
@@ -134,6 +225,14 @@ def add_voice(
     y[a:b, 1] += m * np.sqrt((1.0 + pan_arr) * 0.5)
 
 
+def _normalize_style(style_raw: str | None) -> str:
+    if style_raw in ("swiss", "blueprint", "keynote", "riso", "ink", "bauhaus"):
+        return style_raw
+    if style_raw == "onda":
+        return "keynote"
+    return "bauhaus"
+
+
 def _add_scene_sfx(
     y: np.ndarray,
     rng: np.random.Generator,
@@ -142,13 +241,61 @@ def _add_scene_sfx(
     drum_mute_windows: list[tuple[float, float]],
 ) -> None:
     fps = max(1, scene.fps)
+    st = _normalize_style(scene.style or scene.atmo)
+
     for idx, layer in enumerate(scene.layers):
         t0 = offset_sec + layer.show[0] / fps
         t1 = offset_sec + layer.show[1] / fps
         span = max(0.1, t1 - t0)
 
-        # Layer entrance crystalline accent for editorial / UI blocks
-        if layer.show[0] > 0 and layer.kind in {
+        # Style-authentic entrance foley
+        if st == "swiss":
+            if layer.show[0] > 0:
+                add_voice(y, rng, t0, 0.07, 84, 0.09, "clack", 0.3 * ((-1) ** idx))
+                add_voice(y, rng, t0, 0.32, MOTIF_NOTES[idx % 6], 0.085, "glock", -0.3 * ((-1) ** idx))
+        elif st == "blueprint":
+            # Technical pen scratch during draw-on + APPROVED rubber stamp thump
+            add_voice(y, rng, t0 + 0.08, min(0.58, span * 0.4), 72, 0.085, "pen_scratch", 0.22 * ((-1) ** idx))
+            if layer.kind in ("viewfinder", "stopwatch_dial", "ring", "chart", "onda_chart"):
+                stamp_t = t0 + span * 0.56
+                add_voice(y, rng, stamp_t, 0.34, 48, 0.26, "stamp_thump", 0.15)
+        elif st == "keynote":
+            if layer.show[0] > 0:
+                add_voice(y, rng, t0, 0.28, 76 + (idx * 2) % 12, 0.09, "glass_tap", 0.3 * ((-1) ** idx))
+            if layer.kind in ("stat_card", "metric", "stopwatch_dial"):
+                for g in range(6):
+                    add_voice(y, rng, t0 + 0.08 + g * 0.085, 0.05, 81 + g, 0.055, "glass_tap", -0.25 + g * 0.1)
+        elif st == "riso":
+            if idx == 0:
+                add_voice(y, rng, t0 + 0.02, 0.35, 60, 0.13, "riso_drum", -0.18)
+            # L40 Data Sonification: map each data bar/mark value directly to a pentatonic plonk pitch!
+            if layer.data and len(layer.data) >= 2:
+                vmin, vmax = min(layer.data), max(layer.data)
+                vspan = max(1e-3, vmax - vmin)
+                for di, dv in enumerate(layer.data):
+                    norm_v = (dv - vmin) / vspan
+                    p_idx = min(len(PENTATONIC_D) - 1, 5 + round(norm_v * 7))
+                    add_voice(
+                        y,
+                        rng,
+                        t0 + 0.12 + di * 0.18,
+                        0.46,
+                        PENTATONIC_D[p_idx],
+                        0.125,
+                        "plonk",
+                        -0.4 + di * (0.8 / max(1, len(layer.data) - 1)),
+                    )
+        elif st == "ink":
+            drum_mute_windows.append((offset_sec, offset_sec + scene.frames / fps))
+            add_voice(y, rng, t0 + 0.05, min(0.65, span * 0.45), 62, 0.095, "brush_air")
+            if layer.kind in ("poster_title", "title_card", "viewfinder", "ring"):
+                add_voice(y, rng, t0 + min(0.55, span * 0.5), 0.32, 48, 0.19, "stamp_thump", 0.24)
+            if layer.kind == "skyline":
+                add_voice(y, rng, t0 + 0.18, 0.22, 86, 0.08, "ink_drip", -0.3)
+            continue
+
+        # Shared Bauhaus / mechanical interaction cues
+        if st == "bauhaus" and layer.show[0] > 0 and layer.kind in {
             "poster_title",
             "text",
             "title_card",
@@ -156,31 +303,25 @@ def _add_scene_sfx(
             "metric",
             "track_lanes",
             "viewfinder",
-            "bento_grid",
-            "onda_chart",
         }:
-            note = MOTIF_NOTES[idx % len(MOTIF_NOTES)]
-            add_voice(y, rng, t0, 0.11, note, 0.075, "tick", 0.35 * ((-1) ** idx))
+            add_voice(y, rng, t0, 0.11, MOTIF_NOTES[idx % 6], 0.075, "tick", 0.35 * ((-1) ** idx))
 
-        # Typing / multi-line poster title subtle mechanical keystrokes
-        if layer.kind == "poster_title" and layer.shape == "rounded":
+        if layer.kind == "poster_title" and layer.shape == "rounded" and st == "bauhaus":
             for k in range(5):
                 tk = t0 + 0.18 + k * 0.11
                 if tk < t1 - 0.1:
                     add_voice(y, rng, tk, 0.06, 78 + (k * 3) % 9, 0.088, "tick", -0.25)
 
-        # Mechanical 60-tick stopwatch dial: mute kick drum for dramatic tension + 0.5s clock ticks + flip chime
-        if layer.kind == "stopwatch_dial":
+        if layer.kind == "stopwatch_dial" and st in ("bauhaus", "blueprint"):
             drum_mute_windows.append((t0, t1))
             tick_t = t0
             while tick_t < t1 - 0.15:
-                add_voice(y, rng, tick_t, 0.08, 79 + int(tick_t * 4) % 7, 0.112, "tick", 0.22)
+                add_voice(y, rng, tick_t, 0.08, 79 + int(tick_t * 4) % 7, 0.11, "tick", 0.22)
                 tick_t += 0.5
             flip_t = min(t1 - 0.2, t0 + 0.88)
             for j, n in enumerate((81, 88)):
                 add_voice(y, rng, flip_t + j * 0.095, 0.72, n, 0.105, "marimba", 0.35 - j * 0.7)
 
-        # Interactive timeline editor: scrubber ticks + confirmation chimes
         if layer.kind == "timeline_editor":
             drag_s = t0 + min(1.1, span * 0.24)
             drag_e = t0 + min(span - 0.5, max(1.9, span * 0.72))
@@ -192,32 +333,185 @@ def _add_scene_sfx(
                 for j, n in enumerate((81, 88)):
                     add_voice(y, rng, anchor + j * 0.095, 0.78, n, 0.108, "marimba", 0.36 - j * 0.72)
 
-        # Filmstrip constraint verification chimes
         if layer.kind == "filmstrip_stats":
             for k_off in (0.45, 0.95, 1.75):
                 if t0 + k_off < t1 - 0.2:
                     for j, n in enumerate((81, 88)):
-                        add_voice(
-                            y,
-                            rng,
-                            t0 + k_off + j * 0.095,
-                            0.82,
-                            n,
-                            0.11,
-                            "marimba",
-                            0.37 - j * 0.74,
-                        )
+                        add_voice(y, rng, t0 + k_off + j * 0.095, 0.82, n, 0.11, "marimba", 0.37 - j * 0.74)
 
-        # Bullet train traversal: stereo aerodynamic air pass + rhythmic rail-joint double clicks
         if layer.kind == "train":
-            add_voice(y, rng, t0, min(span, 3.4), 0, 0.096, "air")
+            add_voice(y, rng, t0, min(span, 3.4), 0, 0.088, "air")
             rail_t = t0 + 0.12
             while rail_t < t1 - 0.15:
                 prog = (rail_t - t0) / span
                 pan_pos = float(-0.62 + 1.24 * max(0.0, min(1.0, prog)))
                 for d in (0.0, 0.081):
-                    add_voice(y, rng, rail_t + d, 0.11, 59, 0.076, "tick", pan_pos)
+                    add_voice(y, rng, rail_t + d, 0.11, 59, 0.072, "tick", pan_pos)
                 rail_t += 0.25
+
+
+def _compose_bar_for_style(
+    y: np.ndarray,
+    rng: np.random.Generator,
+    style: str,
+    bar: int,
+    t: float,
+    dur_sec: float,
+    is_final_bar: bool,
+    is_drum_muted_fn,
+) -> None:
+    bass_note, notes = CHORD_PROGRESSION[bar % len(CHORD_PROGRESSION)]
+
+    # --- STYLE 6: CHINESE INK WASH (L19 Guqin & Breathy Xiao in D-Pentatonic) ---
+    if style == "ink":
+        qin_phrase = [62, 66, 69, 74, 71, 69, 64, 62]
+        for j, d in enumerate((0.0, 0.625, 1.25)):
+            if t + d >= dur_sec - 0.15:
+                continue
+            qn = qin_phrase[(bar * 3 + j) % len(qin_phrase)]
+            add_voice(y, rng, t + d, 1.85, qn - 12, 0.22, "guqin", -0.28 + j * 0.28)
+            if j == 0:
+                # High glassy guqin octave harmonic (泛音)
+                add_voice(y, rng, t + 0.04, 1.3, qn + 12, 0.075, "glock", 0.35)
+        if not is_final_bar or dur_sec <= 8.0:
+            xiao_note = (69, 71, 74, 66)[bar % 4]
+            add_voice(y, rng, t + 0.25, min(1.75, dur_sec - t - 0.2), xiao_note, 0.135, "xiao", 0.18)
+        return
+
+    # --- STYLE 2: SWISS DYNAMIC TYPOGRAPHY (L33 Motorik Pulse & Dry Glockenspiel) ---
+    if style == "swiss":
+        # Motorik steady 8th-note bass pulse
+        for eig in range(8):
+            te = t + eig * 0.25
+            if te >= dur_sec - 0.08:
+                continue
+            oct_shift = 12 if eig % 2 == 1 else 0
+            add_voice(y, rng, te, 0.21, bass_note + oct_shift, 0.21, "bass", 0.0)
+        # Precise 4/4 dry punch kick & letterpress clack backbeat
+        for beat in range(4):
+            tb = t + beat * 0.5
+            if tb >= dur_sec - 0.1 or is_drum_muted_fn(tb):
+                continue
+            add_voice(y, rng, tb, 0.38, 49, 0.38, "kick", 0.0)
+            if beat % 2 == 1:
+                add_voice(y, rng, tb, 0.08, 80, 0.12, "clack", -0.1)
+            add_voice(y, rng, tb + 0.25, 0.06, 88, 0.038, "hiss", 0.25)
+        # Crisp Glockenspiel grid coordinates
+        for j, d in enumerate((0.0, 0.5, 0.75, 1.25, 1.5)):
+            if t + d >= dur_sec - 0.08:
+                continue
+            gn = notes[j % len(notes)] + 12
+            add_voice(y, rng, t + d, 0.42, gn, 0.115, "glock", 0.42 * ((-1) ** j))
+        return
+
+    # --- STYLE 3: CYANOTYPE ENGINEERING BLUEPRINT (L36 Harpsichord Canon & Escapement) ---
+    if style == "blueprint":
+        # Contrapuntal two-voice harpsichord invention + celesta bell response
+        canon_offsets = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75)
+        for j, d in enumerate(canon_offsets):
+            if t + d >= dur_sec - 0.08:
+                continue
+            lead_n = notes[j % len(notes)] + (12 if j % 3 == 2 else 0)
+            add_voice(y, rng, t + d, 0.42, lead_n, 0.115, "harpsichord", -0.42 + (j % 4) * 0.26)
+            if j % 2 == 1:
+                counter_n = bass_note + 12 + (7 if j % 4 == 3 else 0)
+                add_voice(y, rng, t + d, 0.36, counter_n, 0.10, "harpsichord", 0.38)
+            if j in (0, 3, 6):
+                add_voice(y, rng, t + d, 0.52, lead_n + 12, 0.065, "glock", 0.32 * ((-1) ** j))
+            # Escapement gear tick on every quarter/eighth subdivision
+            add_voice(y, rng, t + d, 0.05, 84 + (j % 3) * 2, 0.052, "tick", 0.15 * ((-1) ** j))
+        add_voice(y, rng, t, 0.95, bass_note, 0.17, "bass", 0.0)
+        add_voice(y, rng, t + 1.0, 0.9, bass_note + 7, 0.15, "bass", 0.0)
+        return
+
+    # --- STYLE 4: DARK TECH KEYNOTE & LIQUID GLASS (L42 Phasing Vibraphone & Sub Pulse) ---
+    if style == "keynote":
+        for j, n in enumerate(notes):
+            add_voice(y, rng, t + 0.012 * j, 2.5, n, 0.042, "pad", -0.55 + j * 0.28)
+        # Phasing vibraphone pattern
+        for j, d in enumerate((0.0, 0.375, 0.75, 1.125, 1.5, 1.75)):
+            if t + d >= dur_sec - 0.08:
+                continue
+            vn = notes[(j + bar) % len(notes)] + 12
+            add_voice(y, rng, t + d, 0.75, vn, 0.125, "vibraphone", 0.44 * ((-1) ** j))
+        # Deep clean sub-sine pulse + restrained felt pulse
+        for beat in range(4):
+            tb = t + beat * 0.5
+            if tb >= dur_sec - 0.1 or is_drum_muted_fn(tb):
+                continue
+            if beat in (0, 2):
+                add_voice(y, rng, tb, 0.65, bass_note, 0.24, "bass", 0.0)
+                add_voice(y, rng, tb, 0.42, 46, 0.30, "kick", 0.0)
+            else:
+                add_voice(y, rng, tb, 0.18, 76, 0.065, "glass_tap", 0.22)
+            add_voice(y, rng, tb + 0.25, 0.09, 0, 0.025, "hiss", -0.28)
+        return
+
+    # --- STYLE 5: RISOGRAPH & DATA STORYTELLING (L28/L40 Nylon Pluck & Brushed Groove) ---
+    if style == "riso":
+        for j, n in enumerate(notes[:4]):
+            add_voice(y, rng, t + 0.018 * j, 1.65, n, 0.092, "nylon_pluck", -0.5 + j * 0.32)
+            if not is_final_bar:
+                add_voice(y, rng, t + 1.0 + 0.015 * j, 1.1, n, 0.068, "nylon_pluck", 0.48 - j * 0.3)
+        for d, dur, octv in ((0.0, 0.62, 0), (0.75, 0.24, 7), (1.25, 0.55, 0)):
+            if t + d < dur_sec - 0.1:
+                add_voice(y, rng, t + d, dur, bass_note + octv, 0.21, "bass", 0.0)
+        for beat in range(4):
+            tb = t + beat * 0.5
+            if tb >= dur_sec - 0.1 or is_drum_muted_fn(tb):
+                continue
+            add_voice(y, rng, tb, 0.42, 48, 0.31, "kick", 0.0)
+            add_voice(y, rng, tb + 0.25, 0.16, 0, 0.048, "hiss", 0.34 * ((-1) ** beat))
+            if beat % 2 == 1:
+                add_voice(y, rng, tb, 0.32, notes[beat % len(notes)] + 12, 0.085, "vibraphone", -0.25)
+        return
+
+    # --- STYLE 1 (DEFAULT): BAUHAUS V11 (Rhodes Electric Keys + Syncopated Marimba) ---
+    for j, n in enumerate(notes):
+        add_voice(y, rng, t + 0.009 * j, 2.7, n, 0.068, "keys", -0.66 + j * 0.30)
+        add_voice(y, rng, t, 2.35, n, 0.024, "pad", 0.66 - j * 0.30)
+        if not is_final_bar and (bar % 5) not in (4,):
+            add_voice(y, rng, t + 1.25 + 0.004 * j, 0.8, n, 0.041, "keys", 0.70 - j * 0.34)
+
+    for d, dur, octave in ((0.0, 0.69, 0), (0.75, 0.18, 12), (1.0, 0.40, 0), (1.625, 0.27, 7)):
+        if d > 0 and is_final_bar and dur_sec >= 10.0:
+            continue
+        add_voice(y, rng, t + d, dur, bass_note + octave, 0.235, "bass", 0.0)
+
+    for j in range(4):
+        a = t + j * 0.5
+        if a >= dur_sec - 0.12 or is_drum_muted_fn(a):
+            continue
+        add_voice(y, rng, a, 0.52, 50, 0.42, "kick", 0.0)
+        if j % 2 == 1:
+            add_voice(y, rng, a, 0.20, 0, 0.082, "clap", -0.13)
+        add_voice(y, rng, a + 0.25, 0.15, 0, 0.041, "hiss", 0.31)
+        if a > 2.0 or dur_sec <= 8.0:
+            add_voice(y, rng, a + 0.14, 0.034, 0, 0.021, "hiss", -0.54)
+            add_voice(y, rng, a + 0.39, 0.09, 0, 0.018, "hiss", -0.49)
+
+    for j, d in enumerate((0.0, 0.375, 0.75, 1.25, 1.5, 1.875)):
+        if t + d >= dur_sec - 0.08:
+            continue
+        if is_final_bar and dur_sec >= 12.0 and j > 1:
+            continue
+        if bar % 3 == 0:
+            n = MOTIF_NOTES[j]
+        else:
+            pick = (1, 3, 4, 2, 3, 0)[j]
+            n = notes[min(pick, len(notes) - 1)] + 12
+        add_voice(
+            y,
+            rng,
+            t + d,
+            0.56,
+            n,
+            0.108 if j < 4 else 0.076,
+            "marimba",
+            0.39 * ((-1) ** j),
+        )
+        if bar % 3 == 1:
+            add_voice(y, rng, t + d, 0.44, n - 12, 0.078, "keys", -0.32 * ((-1) ** j))
 
 
 def synthesize_score_wav(
@@ -226,15 +520,19 @@ def synthesize_score_wav(
     storyboard: StoryboardSpec | None = None,
     seed: int = 173,
 ) -> Path:
-    """Synthesizes a 48kHz 16-bit stereo WAV score matched to `scene` or `storyboard`."""
+    """Synthesizes a 48kHz 16-bit stereo WAV score matched to `scene` or `storyboard` style(s)."""
     if scene is None and storyboard is None:
         raise ValueError("Provide either scene or storyboard")
 
+    style_spans: list[tuple[float, float, str]] = []
     if storyboard is not None:
-        dur_sec = storyboard.total_frames / max(1, storyboard.fps)
+        fps = max(1, storyboard.fps)
+        dur_sec = storyboard.total_frames / fps
     else:
         assert scene is not None
-        dur_sec = scene.frames / max(1, scene.fps)
+        fps = max(1, scene.fps)
+        dur_sec = scene.frames / fps
+        style_spans.append((0.0, dur_sec + 1.0, _normalize_style(scene.style or scene.atmo)))
 
     total_samples = max(SR // 2, round(SR * dur_sec))
     y = np.zeros((total_samples, 2), dtype=np.float64)
@@ -242,23 +540,41 @@ def synthesize_score_wav(
 
     drum_mute_windows: list[tuple[float, float]] = []
 
-    # 1. Layer & transition SFX cues from MF-DSL AST
     if storyboard is not None:
-        fps = max(1, storyboard.fps)
         cursor_frames = 0
         for idx, shot in enumerate(storyboard.shots):
             is_last = idx == len(storyboard.shots) - 1
             shot_offset_sec = cursor_frames / fps
+            t_frames = shot.effective_transition_frames(is_last=is_last)
+            shot_end_sec = (cursor_frames + shot.scene.frames - t_frames) / fps
+            shot_style = _normalize_style(shot.scene.style or shot.scene.atmo or storyboard.style)
+            style_spans.append((shot_offset_sec, shot_end_sec, shot_style))
+
             _add_scene_sfx(y, rng, shot.scene, shot_offset_sec, drum_mute_windows)
 
-            t_frames = shot.effective_transition_frames(is_last=is_last)
             if not is_last and shot.transition != "none":
                 cut_sec = (cursor_frames + shot.scene.frames - t_frames * 0.5) / fps
-                add_voice(y, rng, max(0.0, cut_sec - 0.28), 0.58, 0, 0.072, "air")
+                if shot.transition == "swiss-knife":
+                    add_voice(y, rng, max(0.0, cut_sec - 0.12), 0.14, 86, 0.16, "clack")
+                elif shot.transition == "blueprint-fig":
+                    add_voice(y, rng, max(0.0, cut_sec - 0.22), 0.45, 70, 0.11, "pen_scratch")
+                elif shot.transition == "riso-roller":
+                    add_voice(y, rng, max(0.0, cut_sec - 0.20), 0.42, 60, 0.15, "riso_drum")
+                elif shot.transition == "ink-bloom":
+                    add_voice(y, rng, max(0.0, cut_sec - 0.15), 0.25, 84, 0.11, "ink_drip")
+                    add_voice(y, rng, max(0.0, cut_sec - 0.22), 0.55, 60, 0.10, "brush_air")
+                else:
+                    add_voice(y, rng, max(0.0, cut_sec - 0.28), 0.58, 0, 0.072, "air")
             cursor_frames += shot.scene.frames - t_frames
     else:
         assert scene is not None
         _add_scene_sfx(y, rng, scene, 0.0, drum_mute_windows)
+
+    def style_at_time(t_sec: float) -> str:
+        for s0, s1, s_name in style_spans:
+            if s0 <= t_sec < s1:
+                return s_name
+        return style_spans[-1][2] if style_spans else "bauhaus"
 
     def is_drum_muted(t_sec: float) -> bool:
         if dur_sec >= 12.0 and t_sec >= dur_sec - 1.5:
@@ -268,68 +584,28 @@ def synthesize_score_wav(
                 return True
         return False
 
-    # 2. 120 BPM Harmonic & Rhythmic Score (2.0s = 4 beats per bar)
     num_bars = math.ceil(dur_sec / 2.0)
     for bar in range(num_bars):
-        bass_note, notes = CHORD_PROGRESSION[bar % len(CHORD_PROGRESSION)]
         t = 2.0 * bar
-        is_final_bar = bar == num_bars - 1
+        bar_style = style_at_time(min(dur_sec - 0.05, t + 0.5))
+        _compose_bar_for_style(
+            y=y,
+            rng=rng,
+            style=bar_style,
+            bar=bar,
+            t=t,
+            dur_sec=dur_sec,
+            is_final_bar=(bar == num_bars - 1),
+            is_drum_muted_fn=is_drum_muted,
+        )
 
-        # Electric FM Rhodes keys & warm stereo synth pad
-        for j, n in enumerate(notes):
-            add_voice(y, rng, t + 0.009 * j, 2.7, n, 0.068, "keys", -0.66 + j * 0.30)
-            add_voice(y, rng, t, 2.35, n, 0.024, "pad", 0.66 - j * 0.30)
-            if not is_final_bar and (bar % 5) not in (4,):
-                add_voice(y, rng, t + 1.25 + 0.004 * j, 0.8, n, 0.041, "keys", 0.70 - j * 0.34)
-
-        # Syncopated FM bassline
-        for d, dur, octave in ((0.0, 0.69, 0), (0.75, 0.18, 12), (1.0, 0.40, 0), (1.625, 0.27, 7)):
-            if d > 0 and is_final_bar and dur_sec >= 10.0:
-                continue
-            add_voice(y, rng, t + d, dur, bass_note + octave, 0.235, "bass", 0.0)
-
-        # 120 BPM four-on-the-floor kick, backbeat clap & off-beat hi-hat
-        for j in range(4):
-            a = t + j * 0.5
-            if a >= dur_sec - 0.12 or is_drum_muted(a):
-                continue
-            add_voice(y, rng, a, 0.52, 50, 0.42, "kick", 0.0)
-            if j % 2 == 1:
-                add_voice(y, rng, a, 0.20, 0, 0.082, "clap", -0.13)
-            add_voice(y, rng, a + 0.25, 0.15, 0, 0.041, "hiss", 0.31)
-            if a > 2.0 or dur_sec <= 8.0:
-                add_voice(y, rng, a + 0.14, 0.034, 0, 0.021, "hiss", -0.54)
-                add_voice(y, rng, a + 0.39, 0.09, 0, 0.018, "hiss", -0.49)
-
-        # Syncopated marimba motif
-        for j, d in enumerate((0.0, 0.375, 0.75, 1.25, 1.5, 1.875)):
-            if t + d >= dur_sec - 0.08:
-                continue
-            if is_final_bar and dur_sec >= 12.0 and j > 1:
-                continue
-            if bar % 3 == 0:
-                n = MOTIF_NOTES[j]
-            else:
-                pick = (1, 3, 4, 2, 3, 0)[j]
-                n = notes[min(pick, len(notes) - 1)] + 12
-            add_voice(
-                y,
-                rng,
-                t + d,
-                0.56,
-                n,
-                0.108 if j < 4 else 0.076,
-                "marimba",
-                0.39 * ((-1) ** j),
-            )
-            if bar % 3 == 1:
-                add_voice(y, rng, t + d, 0.44, n - 12, 0.078, "keys", -0.32 * ((-1) ** j))
-
-    # 3. Studio ping-pong eighth-note stereo delay + smooth tail fade + warm tanh soft-clip
+    # Dry print-shop acoustics for pure Swiss (`L33` §7 "no reverb"); subtle ping-pong echo for others
+    dominant_style = style_spans[0][2] if len(style_spans) == 1 else "mixed"
+    delay_gain = 0.025 if dominant_style == "swiss" else 0.088
     for i, delay_sec in enumerate((0.1875, 0.375, 0.5625, 0.75)):
         n_delay = int(SR * delay_sec)
         if n_delay < len(y):
-            y[n_delay:] += y[:-n_delay, ::-1] * (0.088 / (i + 1))
+            y[n_delay:] += y[:-n_delay, ::-1] * (delay_gain / (i + 1))
 
     fade_samples = min(12000, len(y) // 5)
     if fade_samples > 0:

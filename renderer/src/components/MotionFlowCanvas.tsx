@@ -43,6 +43,30 @@ import { SkylineLayer } from "./SkylineLayer";
 import { TextLayer } from "./TextLayer";
 import { TrainLayer } from "./TrainLayer";
 import { BauhausLayerAdapter } from "./bauhaus/BauhausPosterLayers";
+import {
+  BlueprintBackdrop,
+  InkBackdrop,
+  KeynoteBackdrop,
+  RisoBackdrop,
+  SwissBackdrop,
+} from "./styles/StyleBackdrops";
+import { StyleLayerRenderer } from "./styles/StyleLayerRenderer";
+import { resolveKeynoteTokens } from "./styles/styleTokens";
+
+const CUSTOM_STYLES = new Set(["swiss", "blueprint", "keynote", "riso", "ink"]);
+const KEYNOTE_NATIVE_ONDA = new Set<LayerKind>([
+  "bento_grid",
+  "code_block",
+  "spotlight_card",
+  "lower_third",
+  "node_graph",
+  "terminal",
+  "code_diff",
+  "studio_window",
+  "progress_steps",
+  "pie_card",
+  "cursor",
+]);
 
 const BAUHAUS_KINDS = new Set<LayerKind>([
   "motif_band",
@@ -91,30 +115,61 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   const frame = useCurrentFrame();
   const [W, H] = scene.size;
 
+  const customStyle =
+    scene.style && CUSTOM_STYLES.has(scene.style)
+      ? (scene.style as "swiss" | "blueprint" | "keynote" | "riso" | "ink")
+      : scene.atmo && CUSTOM_STYLES.has(scene.atmo)
+        ? (scene.atmo as "swiss" | "blueprint" | "keynote" | "riso" | "ink")
+        : undefined;
+
   const isBauhausScene =
-    scene.style === "bauhaus" ||
-    scene.atmo === "bauhaus" ||
-    scene.layers.some((l) => BAUHAUS_KINDS.has(l.kind));
+    !customStyle &&
+    (scene.style === "bauhaus" ||
+      scene.atmo === "bauhaus" ||
+      scene.layers.some((l) => BAUHAUS_KINDS.has(l.kind)));
   const isOndaScene =
+    !customStyle &&
     !isBauhausScene &&
     (Boolean(scene.atmo) || scene.layers.some((l) => ONDA_KINDS.has(l.kind)));
+
+  const keynoteTokens = customStyle === "keynote" ? resolveKeynoteTokens(scene.palette) : undefined;
 
   const bgColor = resolveColor(
     scene.palette,
     0,
-    isBauhausScene ? "#F7F1DF" : isOndaScene ? "#08080A" : "#081F47"
+    customStyle === "swiss"
+      ? "#EAE9E5"
+      : customStyle === "blueprint"
+        ? "#142E63"
+        : customStyle === "keynote"
+          ? "#07090F"
+          : customStyle === "riso"
+            ? "#F4EEE2"
+            : customStyle === "ink"
+              ? "#F2ECDE"
+              : isBauhausScene
+                ? "#F7F1DF"
+                : isOndaScene
+                  ? "#08080A"
+                  : "#081F47"
   );
-  const primaryColor = resolveColor(
-    scene.palette,
-    1,
-    isBauhausScene ? "#11141A" : isOndaScene ? "#D96B82" : "#408AEF"
-  );
-  const accentColor = resolveColor(
-    scene.palette,
-    2,
-    isBauhausScene ? "#163FD2" : isOndaScene ? "#F2F2F4" : "#B6F7FF"
-  );
-  const dimTextColor = resolveColor(scene.palette, 3, "#8E8E98");
+  const primaryColor = keynoteTokens
+    ? keynoteTokens.accent
+    : resolveColor(
+        scene.palette,
+        1,
+        isBauhausScene ? "#11141A" : isOndaScene ? "#D96B82" : "#408AEF"
+      );
+  const accentColor = keynoteTokens
+    ? keynoteTokens.text
+    : resolveColor(
+        scene.palette,
+        2,
+        isBauhausScene ? "#163FD2" : isOndaScene ? "#F2F2F4" : "#B6F7FF"
+      );
+  const dimTextColor = keynoteTokens
+    ? keynoteTokens.dim
+    : resolveColor(scene.palette, 3, "#8E8E98");
 
   const states: Record<string, FrameLayerState> = {};
   for (const layer of scene.layers) {
@@ -263,7 +318,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         {
           backgroundColor: bgColor,
           backgroundImage:
-            isOndaScene || isBauhausScene
+            isOndaScene || isBauhausScene || Boolean(customStyle)
               ? undefined
               : `radial-gradient(circle at 52% 34%, ${primaryColor}44 0%, ${bgColor} 72%)`,
           overflow: "hidden",
@@ -281,8 +336,15 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         } as React.CSSProperties
       }
     >
+      {/* Orthogonal Multi-Style Material Backdrops */}
+      {customStyle === "swiss" && <SwissBackdrop scene={scene} frame={frame} />}
+      {customStyle === "blueprint" && <BlueprintBackdrop scene={scene} frame={frame} />}
+      {customStyle === "keynote" && <KeynoteBackdrop scene={scene} frame={frame} />}
+      {customStyle === "riso" && <RisoBackdrop scene={scene} frame={frame} />}
+      {customStyle === "ink" && <InkBackdrop scene={scene} frame={frame} />}
+
       {/* Onda atmospheric canvas backdrop */}
-      {scene.atmo === "mesh" && (
+      {!customStyle && scene.atmo === "mesh" && (
         <MeshGradient
           {...meshGradientSchema.parse({
             colors: [primaryColor, "#26262E", "#121217"],
@@ -396,7 +458,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       )}
 
       {/* Legacy decorative beams only when non-Onda classic scene */}
-      {!isOndaScene && !isBauhausScene && (
+      {!isOndaScene && !isBauhausScene && !customStyle && (
         <svg
           viewBox="0 0 1920 1080"
           style={{
@@ -425,8 +487,11 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         const st = states[layer.id];
         if (!st || !st.visible) return null;
 
-        const isOnda = ONDA_KINDS.has(layer.kind);
-        const isBauhausLayer = BAUHAUS_KINDS.has(layer.kind);
+        const useOndaInKeynote =
+          customStyle === "keynote" && KEYNOTE_NATIVE_ONDA.has(layer.kind);
+        const useCustomStyleLayer = Boolean(customStyle) && !useOndaInKeynote;
+        const isOnda = !useCustomStyleLayer && ONDA_KINDS.has(layer.kind);
+        const isBauhausLayer = !useCustomStyleLayer && BAUHAUS_KINDS.has(layer.kind);
         let exitBlurPx = 0;
         let exitDropPx = 0;
         let wrapperOpacity = st.opacity;
@@ -468,12 +533,25 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               pointerEvents: "none",
             }}
           >
-            {isOnda ? (
+            {useCustomStyleLayer && customStyle ? (
+              <StyleLayerRenderer
+                styleName={customStyle}
+                layer={layer}
+                scene={scene}
+                frame={frame}
+                cxNorm={st.cx}
+                cyNorm={st.cy}
+                widthPx={st.baseWidth * W}
+                heightPx={st.baseHeight * H}
+              />
+            ) : isOnda ? (
               <OndaLayerAdapter
                 layer={layer}
                 scene={scene}
                 accentColor={primaryColor}
-                primaryTextColor={isOndaScene ? accentColor : "#F2F2F4"}
+                primaryTextColor={
+                  customStyle === "keynote" || isOndaScene ? accentColor : "#F2F2F4"
+                }
                 dimTextColor={dimTextColor}
                 widthPx={st.baseWidth * W}
                 heightPx={st.baseHeight * H}

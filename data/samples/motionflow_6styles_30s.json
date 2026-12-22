@@ -1,0 +1,351 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "title": "MotionFlow Six Orthogonal Styles Anthology (30s / 120 BPM)",
+  "theme": "style_transferable_mfdsl",
+  "style": "bauhaus",
+  "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+  "shots": [
+    {
+      "id": "ch1_bauhaus",
+      "title": "V11 包豪斯几何动态海报",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 150,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t0": "STYLE 01 · V11 包豪斯几何海报",
+          "t1": "MOVE WITH THE CITY"
+        },
+        "layers": [
+          {
+            "id": "bh_sky",
+            "kind": "skyline",
+            "show": [0, 150],
+            "center": [0.5, 0.72],
+            "size": [1.0, 0.56],
+            "allowEdge": true,
+            "color": 2
+          },
+          {
+            "id": "bh_head",
+            "kind": "poster_title",
+            "slot": "t1",
+            "subSlot": "t0",
+            "icon": "sparkles",
+            "show": [12, 150],
+            "center": [0.5, 0.175],
+            "fontPx": 136,
+            "color": 2,
+            "textColor": 1
+          },
+          {
+            "id": "bh_train",
+            "kind": "train",
+            "show": [30, 150],
+            "path": [[-0.18, 0.70], [1.18, 0.70]],
+            "size": [0.42, 0.14],
+            "allowEdge": true,
+            "color": 0
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["bh_head", "bh_train"]]
+        }
+      }
+    },
+    {
+      "id": "ch2_swiss",
+      "title": "L33 瑞士国际主义动态排版",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 165,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "swiss",
+        "atmo": "swiss",
+        "palette": ["#EAE9E5", "#111111", "#E30613", "#7D7B74"],
+        "slots": {
+          "t_lead": "STYLE 02 · L33 瑞士十二栏网格",
+          "t_title": "绝对理性网格|唯一信号破格",
+          "t_unit": "COLS",
+          "t_sub_num": "ZÜRICH SYSTEM",
+          "t_bars": "模数A|模数B|模数C|破格",
+          "t_bhead": "CONSTRUCTIVIST MASS"
+        },
+        "layers": [
+          {
+            "id": "sw_title",
+            "kind": "poster_title",
+            "slot": "t_title",
+            "subSlot": "t_lead",
+            "shape": "rounded",
+            "show": [0, 165],
+            "center": [0.27, 0.28],
+            "fontPx": 88,
+            "color": 1
+          },
+          {
+            "id": "sw_mod",
+            "kind": "metric",
+            "slot": "t_unit",
+            "subSlot": "t_sub_num",
+            "val": 12,
+            "show": [15, 165],
+            "center": [0.24, 0.72],
+            "size": [0.34, 0.34],
+            "fontPx": 148,
+            "color": 2
+          },
+          {
+            "id": "sw_bars",
+            "kind": "chart",
+            "slot": "t_bars",
+            "subSlot": "t_bhead",
+            "data": [36, 54, 74, 98],
+            "show": [15, 165],
+            "center": [0.71, 0.56],
+            "size": [0.46, 0.68],
+            "color": 2
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["sw_title", "sw_mod"], ["sw_title", "sw_bars"], ["sw_mod", "sw_bars"]]
+        }
+      }
+    },
+    {
+      "id": "ch3_blueprint",
+      "title": "L36 氰版工程蓝图制图",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 165,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "palette": ["#142E63", "#E8F1FA", "#2B5DA8", "#D93829"],
+        "slots": {
+          "t_note": "STYLE 03 · L36 工程蓝晒制图",
+          "t_head": "中心线至轮廓|尺规逐笔生长",
+          "t_gear": "ESCAPEMENT Ø500",
+          "t_sec": "基准|初检|复核|终审",
+          "t_shead": "DRAFTING TOLERANCE"
+        },
+        "layers": [
+          {
+            "id": "bp_head",
+            "kind": "poster_title",
+            "slot": "t_head",
+            "subSlot": "t_note",
+            "show": [0, 165],
+            "center": [0.27, 0.27],
+            "size": [0.42, 0.30],
+            "fontPx": 66,
+            "color": 1
+          },
+          {
+            "id": "bp_chart",
+            "kind": "chart",
+            "slot": "t_sec",
+            "subSlot": "t_shead",
+            "data": [44, 66, 85, 100],
+            "show": [15, 165],
+            "center": [0.27, 0.71],
+            "size": [0.42, 0.40],
+            "color": 1
+          },
+          {
+            "id": "bp_gear",
+            "kind": "viewfinder",
+            "slot": "t_gear",
+            "val": 48,
+            "show": [0, 165],
+            "center": [0.73, 0.50],
+            "size": [0.42, 0.74],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["bp_head", "bp_chart"], ["bp_head", "bp_gear"], ["bp_chart", "bp_gear"]]
+        }
+      }
+    },
+    {
+      "id": "ch4_keynote",
+      "title": "L42 + V10 暗色科技发布与液态毛玻璃",
+      "transition": "riso-roller",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 165,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "keynote",
+        "atmo": "keynote",
+        "palette": ["#07090F", "#B7F34A", "#F4F7FB", "#8A95A9"],
+        "slots": {
+          "t_pill": "STYLE 04 · L42 暗色科技发布会",
+          "t_hero": "光随像素，瞬时归位",
+          "t_pct": "%",
+          "t_lbl": "零碰撞时空约束通过率",
+          "t_cols": "V1|V2|V3|MF",
+          "t_chead": "批量流匹配推理吞吐"
+        },
+        "layers": [
+          {
+            "id": "kn_head",
+            "kind": "poster_title",
+            "slot": "t_hero",
+            "subSlot": "t_pill",
+            "show": [0, 165],
+            "center": [0.50, 0.22],
+            "fontPx": 96,
+            "color": 1
+          },
+          {
+            "id": "kn_num",
+            "kind": "stat_card",
+            "slot": "t_pct",
+            "subSlot": "t_lbl",
+            "val": 99.8,
+            "show": [15, 165],
+            "center": [0.27, 0.67],
+            "size": [0.38, 0.42],
+            "fontPx": 128,
+            "color": 1
+          },
+          {
+            "id": "kn_bars",
+            "kind": "chart",
+            "slot": "t_cols",
+            "subSlot": "t_chead",
+            "data": [26, 48, 69, 98],
+            "show": [15, 165],
+            "center": [0.71, 0.67],
+            "size": [0.44, 0.42],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["kn_head", "kn_num"], ["kn_head", "kn_bars"], ["kn_num", "kn_bars"]]
+        }
+      }
+    },
+    {
+      "id": "ch5_riso",
+      "title": "L28 + L40 Risograph 丝网套印与数据叙事",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 165,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "riso",
+        "atmo": "riso",
+        "palette": ["#F4EEE2", "#007E86", "#FF555B", "#FFB400", "#1E252B"],
+        "slots": {
+          "t_strip": "STYLE 05 · L28 丝网套印与数据叙事",
+          "t_head": "油墨错版|图表即故事",
+          "t_years": "春分|夏至|秋分|峰值",
+          "t_caption": "红蓝铅笔逐点手绘 · 峰值红圈批注"
+        },
+        "layers": [
+          {
+            "id": "rs_head",
+            "kind": "poster_title",
+            "slot": "t_head",
+            "subSlot": "t_strip",
+            "show": [0, 165],
+            "center": [0.26, 0.50],
+            "fontPx": 90,
+            "color": 1
+          },
+          {
+            "id": "rs_chart",
+            "kind": "chart",
+            "slot": "t_years",
+            "subSlot": "t_caption",
+            "data": [28, 46, 67, 96],
+            "show": [0, 165],
+            "center": [0.71, 0.52],
+            "size": [0.46, 0.66],
+            "color": 2
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["rs_head", "rs_chart"]]
+        }
+      }
+    },
+    {
+      "id": "ch6_ink",
+      "title": "L19 东方水墨写意与宣纸留白",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 165,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "ink",
+        "atmo": "ink",
+        "palette": ["#F2ECDE", "#161412", "#B02E22", "#5A554C"],
+        "slots": {
+          "t_colophon": "STYLE 06 · L19 墨分五色与古琴留白",
+          "t_poem": "笔墨留白，气韵生动"
+        },
+        "layers": [
+          {
+            "id": "ink_mtn",
+            "kind": "skyline",
+            "show": [0, 165],
+            "center": [0.50, 0.72],
+            "size": [1.0, 0.56],
+            "allowEdge": true,
+            "color": 1
+          },
+          {
+            "id": "ink_poem",
+            "kind": "poster_title",
+            "slot": "t_poem",
+            "subSlot": "t_colophon",
+            "show": [12, 165],
+            "center": [0.34, 0.22],
+            "fontPx": 88,
+            "color": 1
+          },
+          {
+            "id": "ink_boat",
+            "kind": "train",
+            "show": [24, 165],
+            "path": [[-0.18, 0.79], [1.18, 0.79]],
+            "size": [0.38, 0.12],
+            "allowEdge": true,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["ink_poem", "ink_boat"]]
+        }
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@ from .schema import (
     ALLOWED_LAYER_KINDS,
     ALLOWED_MOTION_PROPS,
     ALLOWED_SHAPES,
+    ALLOWED_STYLES,
     ALLOWED_TRANSITIONS,
     SceneSpec,
     StoryboardSpec,
@@ -146,6 +147,8 @@ def validate_scene(
         issues.append(ValidationIssue("syntax", "INVALID_CANVAS_SIZE", f"Invalid canvas size={scene.size}"))
     if not (0.0 <= scene.safe < 0.4):
         issues.append(ValidationIssue("syntax", "INVALID_SAFE_MARGIN", f"Invalid safe margin={scene.safe}"))
+    if scene.style is not None and scene.style not in ALLOWED_STYLES:
+        issues.append(ValidationIssue("syntax", "UNKNOWN_STYLE", f"Unknown scene style={scene.style!r}"))
     if scene.atmo is not None and scene.atmo not in ALLOWED_ATMOS:
         issues.append(ValidationIssue("syntax", "UNKNOWN_ATMO", f"Unknown scene atmo={scene.atmo!r}"))
     if scene.cam is not None:

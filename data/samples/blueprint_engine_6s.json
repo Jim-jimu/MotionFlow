@@ -1,0 +1,55 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "engineering_blueprint",
+  "style": "blueprint",
+  "atmo": "blueprint",
+  "palette": ["#142E63", "#E8F1FA", "#2B5DA8", "#D93829"],
+  "slots": {
+    "t_note": "NOTE / 01 · 氰版晒图制图顺序",
+    "t_head": "工程制图蓝图|尺规逐笔生长",
+    "t_gear": "ESCAPEMENT GEAR",
+    "t_sec": "基准|初检|复核|终审",
+    "t_shead": "TOLERANCE VERIFICATION"
+  },
+  "layers": [
+    {
+      "id": "bp_header",
+      "kind": "poster_title",
+      "slot": "t_head",
+      "subSlot": "t_note",
+      "show": [0, 180],
+      "center": [0.27, 0.27],
+      "size": [0.42, 0.30],
+      "fontPx": 68,
+      "color": 1
+    },
+    {
+      "id": "bp_bars",
+      "kind": "chart",
+      "slot": "t_sec",
+      "subSlot": "t_shead",
+      "data": [45, 68, 86, 100],
+      "show": [15, 180],
+      "center": [0.27, 0.71],
+      "size": [0.42, 0.40],
+      "color": 1
+    },
+    {
+      "id": "bp_mechanism",
+      "kind": "viewfinder",
+      "slot": "t_gear",
+      "val": 48,
+      "show": [0, 180],
+      "center": [0.73, 0.50],
+      "size": [0.42, 0.74],
+      "color": 1
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["bp_header", "bp_bars"], ["bp_header", "bp_mechanism"], ["bp_bars", "bp_mechanism"]]
+  }
+}

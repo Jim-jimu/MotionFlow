@@ -27,6 +27,19 @@ import {
   irisCircle,
 } from "./bauhaus/bauhausTransitions";
 import { resolveBauhausInks } from "./bauhaus/bauhausUtils";
+import {
+  blueprintFig,
+  inkBloom,
+  keynoteExpand,
+  risoRoller,
+  swissKnife,
+} from "./styles/StyleTransitions";
+import {
+  resolveBlueprintTokens,
+  resolveKeynoteTokens,
+  resolveRisoTokens,
+  resolveSwissTokens,
+} from "./styles/styleTokens";
 
 function resolveOndaPresentation(
   kind: TransitionKind,
@@ -51,6 +64,24 @@ function resolveOndaPresentation(
         cxPercent: 50,
         cyPercent: 50,
       });
+    case "swiss-knife": {
+      const sw = resolveSwissTokens(palette);
+      return swissKnife({ signalColor: sw.signal, inkColor: sw.ink });
+    }
+    case "blueprint-fig": {
+      const bp = resolveBlueprintTokens(palette);
+      return blueprintFig({ blueColor: bp.blueMid, lineColor: bp.line });
+    }
+    case "keynote-expand": {
+      const kn = resolveKeynoteTokens(palette);
+      return keynoteExpand({ accentColor: kn.accent });
+    }
+    case "riso-roller": {
+      const rs = resolveRisoTokens(palette);
+      return risoRoller({ plateA: rs.plateA, plateB: rs.plateB });
+    }
+    case "ink-bloom":
+      return inkBloom();
     case "depth-push":
       return depthPush({ direction: "left", scaleAmount: 0.06 });
     case "glass-wipe":

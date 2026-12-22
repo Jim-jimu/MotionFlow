@@ -1,0 +1,57 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "dark_tech_keynote",
+  "style": "keynote",
+  "atmo": "keynote",
+  "palette": ["#07090F", "#B7F34A", "#F4F7FB", "#8A95A9"],
+  "slots": {
+    "t_pill": "LIQUID GLASS · 48PX SNAP STAGE",
+    "t_hero": "光随像素，瞬时归位",
+    "t_pct": "%",
+    "t_lbl": "零碰撞时空约束通过率",
+    "t_cols": "V1|V2|V3|MF",
+    "t_chead": "流匹配推理吞吐对比"
+  },
+  "layers": [
+    {
+      "id": "kn_title",
+      "kind": "poster_title",
+      "slot": "t_hero",
+      "subSlot": "t_pill",
+      "show": [0, 180],
+      "center": [0.50, 0.22],
+      "fontPx": 98,
+      "color": 1
+    },
+    {
+      "id": "kn_stat",
+      "kind": "stat_card",
+      "slot": "t_pct",
+      "subSlot": "t_lbl",
+      "val": 99.8,
+      "show": [15, 180],
+      "center": [0.27, 0.67],
+      "size": [0.38, 0.42],
+      "fontPx": 132,
+      "color": 1
+    },
+    {
+      "id": "kn_chart",
+      "kind": "chart",
+      "slot": "t_cols",
+      "subSlot": "t_chead",
+      "data": [26, 48, 69, 98],
+      "show": [15, 180],
+      "center": [0.71, 0.67],
+      "size": [0.44, 0.42],
+      "color": 1
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["kn_title", "kn_stat"], ["kn_title", "kn_chart"], ["kn_stat", "kn_chart"]]
+  }
+}

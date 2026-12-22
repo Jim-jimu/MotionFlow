@@ -1,0 +1,43 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "riso_data_story",
+  "style": "riso",
+  "atmo": "riso",
+  "palette": ["#F4EEE2", "#007E86", "#FF555B", "#FFB400", "#1E252B"],
+  "slots": {
+    "t_strip": "RISO 双版叠印 · 数据音高映射",
+    "t_head": "油墨错版|图表即故事",
+    "t_years": "春分|夏至|秋分|峰值",
+    "t_caption": "红蓝铅笔逐点手绘 · 峰值红圈批注"
+  },
+  "layers": [
+    {
+      "id": "rs_title",
+      "kind": "poster_title",
+      "slot": "t_head",
+      "subSlot": "t_strip",
+      "show": [0, 180],
+      "center": [0.26, 0.50],
+      "fontPx": 92,
+      "color": 1
+    },
+    {
+      "id": "rs_story_chart",
+      "kind": "chart",
+      "slot": "t_years",
+      "subSlot": "t_caption",
+      "data": [28, 46, 67, 96],
+      "show": [0, 180],
+      "center": [0.71, 0.52],
+      "size": [0.46, 0.66],
+      "color": 2
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["rs_title", "rs_story_chart"]]
+  }
+}

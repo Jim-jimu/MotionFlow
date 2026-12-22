@@ -43,7 +43,30 @@ ALLOWED_LAYER_KINDS = (
     "timeline_editor",
     "filmstrip_stats",
 )
-ALLOWED_ATMOS = ("none", "mesh", "shift", "grid", "stage3d", "bauhaus")
+ALLOWED_STYLES = (
+    "classic",
+    "vox",
+    "onda",
+    "bauhaus",
+    "swiss",
+    "blueprint",
+    "keynote",
+    "riso",
+    "ink",
+)
+ALLOWED_ATMOS = (
+    "none",
+    "mesh",
+    "shift",
+    "grid",
+    "stage3d",
+    "bauhaus",
+    "swiss",
+    "blueprint",
+    "keynote",
+    "riso",
+    "ink",
+)
 ALLOWED_TRANSITIONS = (
     "none",
     "blur",
@@ -57,6 +80,11 @@ ALLOWED_TRANSITIONS = (
     "bauhaus-curtain",
     "bauhaus-lanes",
     "iris-circle",
+    "swiss-knife",
+    "blueprint-fig",
+    "keynote-expand",
+    "riso-roller",
+    "ink-bloom",
 )
 ALLOWED_MOTION_PROPS = ("opacity", "scale", "x", "y")
 ALLOWED_ICONS = (

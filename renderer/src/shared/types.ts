@@ -40,7 +40,29 @@ export type LayerKind =
   | "timeline_editor"
   | "filmstrip_stats";
 
-export type SceneAtmo = "none" | "mesh" | "shift" | "grid" | "stage3d" | "bauhaus";
+export type SceneStyle =
+  | "classic"
+  | "vox"
+  | "onda"
+  | "bauhaus"
+  | "swiss"
+  | "blueprint"
+  | "keynote"
+  | "riso"
+  | "ink";
+
+export type SceneAtmo =
+  | "none"
+  | "mesh"
+  | "shift"
+  | "grid"
+  | "stage3d"
+  | "bauhaus"
+  | "swiss"
+  | "blueprint"
+  | "keynote"
+  | "riso"
+  | "ink";
 
 export type MotionProp = "opacity" | "scale" | "x" | "y";
 export type IconShape = "none" | "circle" | "hex" | "rounded" | "ring";
@@ -157,7 +179,12 @@ export type TransitionKind =
   | "dip-to-color"
   | "bauhaus-curtain"
   | "bauhaus-lanes"
-  | "iris-circle";
+  | "iris-circle"
+  | "swiss-knife"
+  | "blueprint-fig"
+  | "keynote-expand"
+  | "riso-roller"
+  | "ink-bloom";
 
 export interface ShotSpec {
   id: string;

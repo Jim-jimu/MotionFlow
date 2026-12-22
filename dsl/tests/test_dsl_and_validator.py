@@ -37,6 +37,12 @@ ONDA_KEYNOTE_25D_30S_PATH = SAMPLES_DIR / "onda_keynote_25d_30s.json"
 BAUHAUS_CITY_6S_PATH = SAMPLES_DIR / "bauhaus_city_6s.json"
 BAUHAUS_CITY_4S_PATH = SAMPLES_DIR / "bauhaus_city_4s.json"
 BAUHAUS_FLAGSHIP_30S_PATH = SAMPLES_DIR / "bauhaus_motionflow_30s.json"
+SWISS_SAMPLE_PATH = SAMPLES_DIR / "swiss_poster_6s.json"
+BLUEPRINT_SAMPLE_PATH = SAMPLES_DIR / "blueprint_engine_6s.json"
+KEYNOTE_SAMPLE_PATH = SAMPLES_DIR / "keynote_launch_6s.json"
+RISO_SAMPLE_PATH = SAMPLES_DIR / "riso_data_6s.json"
+INK_SAMPLE_PATH = SAMPLES_DIR / "ink_landscape_6s.json"
+SIX_STYLES_30S_PATH = SAMPLES_DIR / "motionflow_6styles_30s.json"
 
 
 class TestMotionFlowDSLAndValidator(unittest.TestCase):
@@ -53,6 +59,11 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
             ONDA_ENDURANCE_PATH,
             BAUHAUS_CITY_6S_PATH,
             BAUHAUS_CITY_4S_PATH,
+            SWISS_SAMPLE_PATH,
+            BLUEPRINT_SAMPLE_PATH,
+            KEYNOTE_SAMPLE_PATH,
+            RISO_SAMPLE_PATH,
+            INK_SAMPLE_PATH,
         ):
             with self.subTest(sample=sample_path.name):
                 scene = self._load_scene(sample_path)
@@ -315,6 +326,45 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                 # Ensure non-silent stereo signal with true L/R stereo separation
                 self.assertGreater(float(np.abs(pcm).max()), 4000.0)
                 self.assertGreater(float(np.abs(pcm[:, 0] - pcm[:, 1]).mean()), 50.0)
+
+    def test_six_styles_30s_anthology_storyboard_and_multi_genre_audio(self) -> None:
+        from scripts.score_mfdsl import SR, synthesize_score_wav
+
+        raw = json.loads(SIX_STYLES_30S_PATH.read_text(encoding="utf-8"))
+        sb = StoryboardSpec.from_dict(raw)
+        self.assertEqual(len(sb.shots), 6)
+        self.assertEqual(sb.total_frames, 900)
+        self.assertEqual(sb.duration_sec, 30.0)
+
+        report = validate_storyboard(sb)
+        self.assertTrue(report.valid, msg=f"Six-styles 30s anthology failed: {report.to_dict()}")
+
+        styles_seen = {shot.scene.style for shot in sb.shots}
+        self.assertEqual(
+            styles_seen,
+            {"bauhaus", "swiss", "blueprint", "keynote", "riso", "ink"},
+        )
+        transitions_seen = {shot.transition for shot in sb.shots[:-1]}
+        self.assertEqual(
+            transitions_seen,
+            {"swiss-knife", "blueprint-fig", "keynote-expand", "riso-roller", "ink-bloom"},
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            for sample_path in (
+                SWISS_SAMPLE_PATH,
+                BLUEPRINT_SAMPLE_PATH,
+                KEYNOTE_SAMPLE_PATH,
+                RISO_SAMPLE_PATH,
+                INK_SAMPLE_PATH,
+            ):
+                sc = self._load_scene(sample_path)
+                wav_out = Path(tmpdir) / f"{sample_path.stem}.wav"
+                synthesize_score_wav(wav_out, scene=sc)
+                with wave.open(str(wav_out), "rb") as wf:
+                    self.assertEqual(wf.getnframes(), SR * 6)
+                    pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2")
+                    self.assertGreater(float(np.abs(pcm).max()), 3500.0)
 
 
 if __name__ == "__main__":

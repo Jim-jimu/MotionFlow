@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
-import { loadFont as loadSpaceGrotesk } from "@remotion/google-fonts/SpaceGrotesk";
-
-const spaceGroteskInfo = loadSpaceGrotesk("normal", {
-  weights: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-});
 
 const CLASH_WEIGHTS = ["500", "600", "700"] as const;
 
@@ -33,10 +27,13 @@ function ensureClashDisplayLoaded(): Promise<void> {
 
 export const ONDA_DISPLAY_STACK =
   '"Clash Display", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif';
-export const ONDA_BODY_STACK = `${spaceGroteskInfo.fontFamily}, "Space Grotesk", "PingFang SC", "Hiragino Sans GB", sans-serif`;
+export const ONDA_BODY_STACK =
+  '"SF Pro Display", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif';
 
 export function useOndaFonts(): void {
-  const [handle] = useState(() => delayRender("Loading Onda typography (Clash Display + Space Grotesk)"));
+  const [handle] = useState(() =>
+    delayRender("Loading offline typography (Clash Display)")
+  );
 
   useEffect(() => {
     let settled = false;
@@ -46,7 +43,7 @@ export function useOndaFonts(): void {
         continueRender(handle);
       }
     };
-    Promise.all([ensureClashDisplayLoaded(), spaceGroteskInfo.waitUntilDone()])
+    ensureClashDisplayLoaded()
       .then(finish)
       .catch((err) => {
         console.error("Font load warning:", err);

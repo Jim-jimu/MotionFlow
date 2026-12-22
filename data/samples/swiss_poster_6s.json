@@ -1,0 +1,58 @@
+{
+  "fps": 30,
+  "frames": 180,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "swiss_programme",
+  "style": "swiss",
+  "atmo": "swiss",
+  "palette": ["#EAE9E5", "#111111", "#E30613", "#7D7B74"],
+  "slots": {
+    "t_lead": "ZÜRICH 1957 · 12 栏模数网格",
+    "t_title": "瑞士动态排版|唯一破格信号",
+    "t_unit": "COLS",
+    "t_sub_num": "MODULAR GRID",
+    "t_bars": "一栏|二栏|三栏|破格",
+    "t_bhead": "规则与唯一例外 · MASS BARS"
+  },
+  "layers": [
+    {
+      "id": "sw_title",
+      "kind": "poster_title",
+      "slot": "t_title",
+      "subSlot": "t_lead",
+      "shape": "rounded",
+      "show": [0, 180],
+      "center": [0.27, 0.28],
+      "fontPx": 92,
+      "color": 1
+    },
+    {
+      "id": "sw_module",
+      "kind": "metric",
+      "slot": "t_unit",
+      "subSlot": "t_sub_num",
+      "val": 12,
+      "show": [15, 180],
+      "center": [0.24, 0.72],
+      "size": [0.34, 0.34],
+      "fontPx": 152,
+      "color": 2
+    },
+    {
+      "id": "sw_chart",
+      "kind": "chart",
+      "slot": "t_bars",
+      "subSlot": "t_bhead",
+      "data": [38, 56, 72, 98],
+      "show": [15, 180],
+      "center": [0.71, 0.56],
+      "size": [0.46, 0.68],
+      "color": 2
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["sw_title", "sw_module"], ["sw_title", "sw_chart"], ["sw_module", "sw_chart"]]
+  }
+}
