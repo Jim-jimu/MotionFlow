@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import difflib
 import re
+import unicodedata
 from typing import Dict, Iterable, List, Optional, Set
 
 from dsl import format_mfdsl, parse_mfdsl, validate_scene
@@ -162,7 +163,10 @@ def canonicalize_non_ar_mfdsl(
     if not isinstance(dsl_text, str) or not dsl_text.strip():
         return ""
 
-    s = " ".join(dsl_text.strip().split())
+    folded = unicodedata.normalize("NFKD", dsl_text).encode("ascii", "ignore").decode("ascii")
+    folded = "".join(ch if (32 <= ord(ch) < 127 and ch not in "{}<>\\~^`") else " " for ch in folded)
+    s = " ".join(folded.strip().split())
+    s = re.sub(r"^[=0-9\s]*(?=(?:fps|frames)\s*=)", "scene ", s)
     s = re.sub(r"=+", "=", s)
     s = re.sub(r"\.{3,}", "..", s)
     s = re.sub(r";+", ";", s)

@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "init_from": "embedded-language-flows/ELF-B-xsum-torch",
+  "epochs": 48,
+  "total_steps": 7200,
+  "best_val_valid_rate": 0.25,
+  "best_val_syntax_rate": 0.5,
+  "best_inference_ckpt": "outputs/elf_mfdsl_v3/best_elf_mfdsl_ema_fp16.pt",
+  "best_inference_ckpt_mb": 199.52,
+  "drive_backup_dir": null
+}

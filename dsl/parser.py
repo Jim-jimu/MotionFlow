@@ -9,6 +9,7 @@ Design verified against `google-t5/t5-small` (ELF's frozen encoder/tokenizer):
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from .schema import CameraSpec, ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
 
@@ -38,10 +39,12 @@ def _fmt_num(val: float | int) -> str:
 
 
 def _fmt_quoted(val: str) -> str:
-    clean = " ".join(val.replace('"', "'").replace(";", ",").split())
+    folded = unicodedata.normalize("NFKD", val).encode("ascii", "ignore").decode("ascii")
+    clean = " ".join(folded.replace('"', "'").replace(";", ",").split())
     for bad in T5_FORBIDDEN_CHARS:
         clean = clean.replace(bad, "")
-    return f'"{clean}"'
+    clean = "".join(ch for ch in clean if 32 <= ord(ch) < 127)
+    return f'"{clean or "TEXT"}"'
 
 
 def _tokenize_stmt(stmt: str, idx: int) -> list[str]:

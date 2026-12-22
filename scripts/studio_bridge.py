@@ -25,8 +25,8 @@ if str(REPO_ROOT) not in sys.path:
 from dsl import SceneSpec, format_mfdsl, parse_mfdsl, scale_scene_duration, validate_mfdsl, validate_scene  # noqa: E402
 from model.projection import project_mfdsl_constraints  # noqa: E402
 
-CKPT_PATH = REPO_ROOT / "checkpoints" / "best_elf_mfdsl_ema_fp16.pt"
-EVAL_SUMMARY_PATH = REPO_ROOT / "results" / "experiments" / "v2_benchmark" / "eval_summary.json"
+CKPT_PATH = REPO_ROOT / "checkpoints" / "best_elf_mfdsl_v3_ema_fp16.pt"
+EVAL_SUMMARY_PATH = REPO_ROOT / "results" / "experiments" / "v3_benchmark" / "eval_summary.json"
 MANIFEST_PATH = REPO_ROOT / "data" / "datasets" / "manifest.json"
 
 
