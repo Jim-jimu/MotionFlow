@@ -24,6 +24,7 @@ data/datasets/*.jsonl
 
 # Large model weights & temporary scratch (persist weights to HF Hub / Google Drive, keep best local)
 checkpoints/
+outputs/
 *.pt
 *.pth
 *.safetensors

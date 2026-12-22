@@ -417,6 +417,32 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                         self.assertIsNotNone(sc)
                         self.assertTrue(rep.valid, msg=f"OOD sample {row['id']} invalid: {rep.to_dict()}")
 
+    def test_post_decode_constraint_projection_and_notebook_json(self) -> None:
+        from model import project_mfdsl_constraints
+
+        scene = self._load_scene(SWISS_SAMPLE_PATH)
+        # Deliberately corrupt safe-area center and time bounds
+        scene.layers[0].center = (0.01, 0.02)
+        scene.layers[0].show = (0, 240)
+        corrupted = format_mfdsl(scene)
+        _, bad_rep = validate_mfdsl(corrupted, slots=scene.slots, required_slots=set(scene.slots.keys()))
+        self.assertFalse(bad_rep.valid)
+
+        repaired = project_mfdsl_constraints(
+            corrupted,
+            slots=scene.slots,
+            required_slots=set(scene.slots.keys()),
+            target_frames=180,
+        )
+        _, fixed_rep = validate_mfdsl(repaired, slots=scene.slots, required_slots=set(scene.slots.keys()))
+        self.assertTrue(fixed_rep.valid, msg=f"Constraint projection failed: {fixed_rep.to_dict()}")
+
+        nb_path = REPO_ROOT / "notebooks" / "MotionFlow_Colab_Reproduce.ipynb"
+        self.assertTrue(nb_path.exists())
+        nb_json = json.loads(nb_path.read_text(encoding="utf-8"))
+        self.assertEqual(nb_json["nbformat"], 4)
+        self.assertGreaterEqual(len(nb_json["cells"]), 6)
+
 
 if __name__ == "__main__":
     unittest.main()
