@@ -198,7 +198,7 @@ def main() -> int:
     cfg = ELFConfig(
         max_length=args.max_length,
         ema_decay=args.ema_decay,
-        use_bf16=(device.type == "cuda"),
+        use_bf16=(device.type == "cuda" and torch.cuda.is_bf16_supported()),
     )
     print(f"[init] Device={device} | Loading tokenizer & frozen encoder {cfg.encoder_model_name}...", flush=True)
     tokenizer = AutoTokenizer.from_pretrained(cfg.encoder_model_name)

@@ -168,7 +168,7 @@ def eval_ar_on_split(
     check_exact_frames: bool = False,
 ) -> tuple[Dict[str, Any], List[Dict[str, Any]]]:
     ar_model.eval()
-    use_bf16 = device.type == "cuda"
+    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
     all_preds: List[Dict[str, Any]] = []
 
     for start in range(0, len(rows), batch_size):
@@ -244,7 +244,7 @@ def eval_ar_storyboards(
 ) -> Dict[str, Any]:
     """Sequential shot-by-shot autoregressive generation for 30s 6-shot storyboards."""
     ar_model.eval()
-    use_bf16 = device.type == "cuda"
+    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
     sb_ok = 0
     shot_ok = 0
     shot_tot = 0
@@ -337,7 +337,7 @@ def main() -> int:
 
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
-    cfg = ELFConfig(use_bf16=(device.type == "cuda"))
+    cfg = ELFConfig(use_bf16=(device.type == "cuda" and torch.cuda.is_bf16_supported()))
     tokenizer = AutoTokenizer.from_pretrained(cfg.encoder_model_name)
     cfg.vocab_size = len(tokenizer)
     encoder = FrozenT5Encoder(cfg.encoder_model_name).to(device)
@@ -360,7 +360,7 @@ def main() -> int:
     # 0. Optional Zero-Shot Unadapted ELF-B-xsum-torch migration diagnostic
     if args.include_zeroshot:
         print("[eval] Running Zero-Shot Unadapted ELF-B-xsum-torch diagnostic...", flush=True)
-        zs_model, _ = load_elf_weights("embedded-language-flows/ELF-B-xsum-torch", ELFConfig(use_bf16=(device.type == "cuda")), device=device)
+        zs_model, _ = load_elf_weights("embedded-language-flows/ELF-B-xsum-torch", ELFConfig(use_bf16=(device.type == "cuda" and torch.cuda.is_bf16_supported())), device=device)
         zs_m, _ = eval_elf_on_split(zs_model, encoder, tokenizer, cfg, test_id[:64], SamplingSpec(mode="base", num_steps=32), args.batch_size)
         report["track_a1_test_id"]["elf_zeroshot_unadapted"] = zs_m
         del zs_model
