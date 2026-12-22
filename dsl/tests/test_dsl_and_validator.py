@@ -443,6 +443,33 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         self.assertEqual(nb_json["nbformat"], 4)
         self.assertGreaterEqual(len(nb_json["cells"]), 6)
 
+    def test_non_ar_lexical_canonicalization_and_truncated_check(self) -> None:
+        from model import canonicalize_non_ar_mfdsl, project_mfdsl_constraints
+
+        slots = {
+            "t_hero": "流匹配并行生成",
+            "t_sub": "PARALLEL ODE",
+            "t_quote": "零重叠可证",
+        }
+        noisy_non_ar = (
+            "scene fps=30 frames=120 size=1920x1080 safe=0.08 theme=urban_transit "
+            "style=bauhaus atmo==bauhaus; palette #FFCC18 #11141A #163FD2 #F3462B #F7F1; "
+            "layer layer hero kind=posttitle_card slot=t__hero sub_slot=t_sub show=0...58 "
+            "fade=0..10 fade_out==58..46 pos=0.5,0.34 size=0.68,0.22 px=64 color=1 "
+            "layer outro=poster_title slot=t_quote icon=shielt show=52..120 fade=52..64 "
+            "pos=0.5,0.78 size=0.68,0.14 px=44 color=1; check readable"
+        )
+        canon = canonicalize_non_ar_mfdsl(noisy_non_ar, slots=slots)
+        proj = project_mfdsl_constraints(
+            canon,
+            slots=slots,
+            required_slots=set(slots.keys()),
+            target_frames=120,
+        )
+        sc, rep = validate_mfdsl(proj, slots=slots, required_slots=set(slots.keys()))
+        self.assertIsNotNone(sc)
+        self.assertTrue(rep.valid, msg=f"Lexical+Spatiotemporal projection failed: {rep.to_dict()}")
+
 
 if __name__ == "__main__":
     unittest.main()

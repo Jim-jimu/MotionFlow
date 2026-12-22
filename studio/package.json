@@ -1,0 +1,29 @@
+{
+  "name": "@motionflow/studio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "MotionFlow Studio — Spatiotemporal-Constrained MG Workbench & Double-Blind Evaluation Lab",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/player": "file:../renderer/node_modules/@remotion/player",
+    "@remotion/transitions": "file:../renderer/node_modules/@remotion/transitions",
+    "lucide-react": "file:../renderer/node_modules/lucide-react",
+    "react": "file:../renderer/node_modules/react",
+    "react-dom": "file:../renderer/node_modules/react-dom",
+    "remotion": "file:../renderer/node_modules/remotion",
+    "zod": "file:../renderer/node_modules/zod"
+  },
+  "devDependencies": {
+    "@types/react": "file:../renderer/node_modules/@types/react",
+    "@types/react-dom": "file:../renderer/node_modules/@types/react-dom",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "file:../renderer/node_modules/typescript",
+    "vite": "^5.4.11"
+  }
+}

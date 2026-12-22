@@ -1,6 +1,6 @@
 """MotionFlow Continuous Flow Matching (`ELF-B`) & Spatiotemporal Guidance Package."""
 
-from .projection import project_mfdsl_constraints
+from .projection import canonicalize_non_ar_mfdsl, project_mfdsl_constraints
 
 __all__ = [
     "ELF",
@@ -11,6 +11,7 @@ __all__ = [
     "PureMuonAuxAdam",
     "SamplingSpec",
     "build_elf_model",
+    "canonicalize_non_ar_mfdsl",
     "collate_mfdsl_batch",
     "elf_train_step",
     "export_inference_checkpoint",

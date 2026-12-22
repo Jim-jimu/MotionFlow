@@ -1,0 +1,11 @@
+{
+  "status": "completed",
+  "init_from": "embedded-language-flows/ELF-B-xsum-torch",
+  "epochs": 48,
+  "total_steps": 7200,
+  "best_val_valid_rate": 0.3594,
+  "best_val_syntax_rate": 0.5938,
+  "best_inference_ckpt": "/content/MotionFlow/outputs/elf_mfdsl_v2/best_elf_mfdsl_ema_fp16.pt",
+  "best_inference_ckpt_mb": 199.52,
+  "drive_backup_dir": "/content/drive/MyDrive/MotionFlow/checkpoints/elf_mfdsl_v2"
+}

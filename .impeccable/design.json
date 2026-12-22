@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T08:30:10Z",
+  "title": "Design System: MotionFlow Studio",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Warm Porcelain Ground",
+        "canonical": "#F4F2EC",
+        "tonalRamp": [
+          "#12120F",
+          "#2A2924",
+          "#4A4841",
+          "#6B6961",
+          "#8F8C84",
+          "#B3B1AB",
+          "#D5D4D0",
+          "#F4F2EC"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Soft-Stone Well",
+        "canonical": "#EAE6DC",
+        "tonalRamp": [
+          "#13110E",
+          "#2B2923",
+          "#4A4740",
+          "#6C6960",
+          "#8F8C83",
+          "#B4B1AA",
+          "#D6D4CF",
+          "#EAE6DC"
+        ]
+      },
+      "well-deep": {
+        "role": "neutral",
+        "displayName": "Deep Stone Well",
+        "canonical": "#DFDAD0",
+        "tonalRamp": [
+          "#13110E",
+          "#2B2923",
+          "#4B4740",
+          "#6D6860",
+          "#908C83",
+          "#B4B1A9",
+          "#DFDAD0",
+          "#EFEEEC"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Elevated Ivory Card",
+        "canonical": "#FCFBF8",
+        "tonalRamp": [
+          "#12120F",
+          "#2A2924",
+          "#4A4841",
+          "#6B6961",
+          "#8F8C84",
+          "#B3B1AB",
+          "#D5D4D0",
+          "#FCFBF8"
+        ]
+      },
+      "contour": {
+        "role": "neutral",
+        "displayName": "Warm-Stone Contour",
+        "canonical": "#D6D1C4",
+        "tonalRamp": [
+          "#13110D",
+          "#2B2921",
+          "#4B473D",
+          "#6D695D",
+          "#908C80",
+          "#B4B1A7",
+          "#D6D1C4",
+          "#EFEEEB"
+        ]
+      },
+      "contour-strong": {
+        "role": "neutral",
+        "displayName": "Strong Stone Contour",
+        "canonical": "#B7B0A0",
+        "tonalRamp": [
+          "#14110C",
+          "#2C281F",
+          "#4D473A",
+          "#6F685A",
+          "#928C7D",
+          "#B7B0A0",
+          "#D7D4CC",
+          "#F0EEEA"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "#18191C",
+        "tonalRamp": [
+          "#18191C",
+          "#28292B",
+          "#46484B",
+          "#67696C",
+          "#8B8C90",
+          "#B0B1B4",
+          "#D3D4D6",
+          "#EEEEEF"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Stone Ink",
+        "canonical": "#4B4943",
+        "tonalRamp": [
+          "#12120F",
+          "#2A2924",
+          "#4B4943",
+          "#6B6961",
+          "#8F8C84",
+          "#B3B1AB",
+          "#D5D4D0",
+          "#EFEEEC"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Graphite",
+        "canonical": "#65625A",
+        "tonalRamp": [
+          "#13110F",
+          "#2B2924",
+          "#4A4741",
+          "#65625A",
+          "#8F8C84",
+          "#B3B1AA",
+          "#D6D4D0",
+          "#EFEEEC"
+        ]
+      },
+      "vermilion": {
+        "role": "primary",
+        "displayName": "Atelier Vermilion",
+        "canonical": "#C83C1E",
+        "tonalRamp": [
+          "#280200",
+          "#500B00",
+          "#841900",
+          "#C83C1E",
+          "#E15B3F",
+          "#FB8F77",
+          "#FFC4B6",
+          "#FFE9E4"
+        ]
+      },
+      "vermilion-hover": {
+        "role": "primary",
+        "displayName": "Deep Kiln Vermilion",
+        "canonical": "#AD3116",
+        "tonalRamp": [
+          "#280200",
+          "#500B00",
+          "#841900",
+          "#AD3116",
+          "#E15B3F",
+          "#FB8F77",
+          "#FFC4B6",
+          "#FFE9E4"
+        ]
+      },
+      "vermilion-soft": {
+        "role": "primary",
+        "displayName": "Vermilion Blush Wash",
+        "canonical": "#FCECE7",
+        "tonalRamp": [
+          "#280200",
+          "#500B00",
+          "#841900",
+          "#BA2E0C",
+          "#E15B3F",
+          "#FB8F77",
+          "#FFC4B6",
+          "#FCECE7"
+        ]
+      },
+      "vermilion-ink": {
+        "role": "primary",
+        "displayName": "Vermilion Iron Ink",
+        "canonical": "#96260F",
+        "tonalRamp": [
+          "#280200",
+          "#500B00",
+          "#96260F",
+          "#BA2E0C",
+          "#E15B3F",
+          "#FB8F77",
+          "#FFC4B6",
+          "#FFE9E4"
+        ]
+      },
+      "cobalt": {
+        "role": "secondary",
+        "displayName": "Qiushi Cobalt",
+        "canonical": "#12469C",
+        "tonalRamp": [
+          "#010F2F",
+          "#03245D",
+          "#12469C",
+          "#3165BE",
+          "#578BE2",
+          "#87B2F9",
+          "#BCD6FF",
+          "#E5EFFF"
+        ]
+      },
+      "cobalt-hover": {
+        "role": "secondary",
+        "displayName": "Deep Cobalt",
+        "canonical": "#0D377D",
+        "tonalRamp": [
+          "#010F2F",
+          "#03245D",
+          "#0D377D",
+          "#3165BE",
+          "#578BE2",
+          "#87B2F9",
+          "#BCD6FF",
+          "#E5EFFF"
+        ]
+      },
+      "cobalt-soft": {
+        "role": "secondary",
+        "displayName": "Cobalt Mist Wash",
+        "canonical": "#E8EFFB",
+        "tonalRamp": [
+          "#010F2F",
+          "#03245D",
+          "#144391",
+          "#3165BE",
+          "#578BE2",
+          "#87B2F9",
+          "#BCD6FF",
+          "#E8EFFB"
+        ]
+      },
+      "cobalt-ink": {
+        "role": "secondary",
+        "displayName": "Cobalt Indigo Ink",
+        "canonical": "#0E377C",
+        "tonalRamp": [
+          "#010F2F",
+          "#03245D",
+          "#0E377C",
+          "#3165BE",
+          "#578BE2",
+          "#87B2F9",
+          "#BCD6FF",
+          "#E5EFFF"
+        ]
+      },
+      "celadon": {
+        "role": "tertiary",
+        "displayName": "Celadon Clearance",
+        "canonical": "#0E6B4B",
+        "tonalRamp": [
+          "#00170D",
+          "#003220",
+          "#00563A",
+          "#0E6B4B",
+          "#529E7C",
+          "#86C0A4",
+          "#BADECC",
+          "#E1F4EA"
+        ]
+      },
+      "celadon-soft": {
+        "role": "tertiary",
+        "displayName": "Celadon Glaze Wash",
+        "canonical": "#E5F3EC",
+        "tonalRamp": [
+          "#00170D",
+          "#003220",
+          "#00563A",
+          "#257A59",
+          "#529E7C",
+          "#86C0A4",
+          "#BADECC",
+          "#E5F3EC"
+        ]
+      },
+      "celadon-ink": {
+        "role": "tertiary",
+        "displayName": "Celadon Pine Ink",
+        "canonical": "#0A533A",
+        "tonalRamp": [
+          "#00170D",
+          "#003220",
+          "#0A533A",
+          "#257A59",
+          "#529E7C",
+          "#86C0A4",
+          "#BADECC",
+          "#E1F4EA"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Workspace Brand & Lab Headline",
+        "purpose": "Top-bar brand title (1.08rem) and full-width Double-Blind A/B Lab or Benchmark headers without hero-banner bloat."
+      },
+      "metric": {
+        "displayName": "Tabular Metric Readout",
+        "purpose": "Geometric clearance gauge values (5.0%, 0f, 62f / 58f, 6 / 6) and dataset audit counters locked with tabular-nums."
+      },
+      "title": {
+        "displayName": "Module Section Title",
+        "purpose": "Primary sculpted workbench card headings (1.02rem) and nested subsection headers without uppercase kickers."
+      },
+      "body": {
+        "displayName": "Workbench Body & Brief Copy",
+        "purpose": "14px root application copy, natural-language motion brief textareas, and benchmark data rows."
+      },
+      "body-secondary": {
+        "displayName": "Secondary Supporting Prose",
+        "purpose": "Slot decoupling notes, academic attribution, evaluation instructions capped at a 68ch measure, and the 0.77rem workspace colophon footer."
+      },
+      "label": {
+        "displayName": "Tactile Control & Pill Label",
+        "purpose": "Action pill buttons, segmented workspace tabs, duration switchers, unclipped 0.77rem style swatch titles, and blind rating controls."
+      },
+      "badge": {
+        "displayName": "Verdict & Capsule Telemetry Badge",
+        "purpose": "Compact PASS / CONFLICT verdict pills and 26px timeline capsule bar telemetry callouts."
+      },
+      "mono": {
+        "displayName": "Monospace Code & Frame Timecode",
+        "purpose": "Bidirectional MF-DSL trajectories, F038 / 90 transport timecodes, 0.68rem 0f..90f beat-scale ruler ticks, locked slot identifiers, and archival style codes (L33, V11)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "stage",
+        "value": "0 16px 36px -14px rgba(24, 25, 28, 0.18)",
+        "purpose": "Grounds the dark #101114 16:9 @remotion/player stage plinth inside its recessed #EAE6DC stone well."
+      },
+      {
+        "name": "cta",
+        "value": "0 10px 22px -8px rgba(200, 60, 30, 0.38)",
+        "purpose": "Warm pigment-matched ambient glow reserved strictly for the primary vermilion synthesis CTA and active vermilion conflict toggle pill."
+      },
+      {
+        "name": "menu",
+        "value": "0 18px 38px -12px rgba(24, 25, 28, 0.22)",
+        "purpose": "Separates the floating export popover menu cleanly above top-bar controls."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-atelier",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Spring-damped industrial deceleration curve used across buttons, segmented pills, focused inputs, and re-choreographed timeline capsules."
+      },
+      {
+        "name": "duration-fast",
+        "value": "160ms",
+        "purpose": "Tactile button press compression (scale 0.985-0.988), contour hover darkening, and input focus surface elevation."
+      },
+      {
+        "name": "duration-nav",
+        "value": "180ms",
+        "purpose": "Segmented workspace and duration pill background and ink transitions."
+      },
+      {
+        "name": "duration-timeline",
+        "value": "260ms",
+        "purpose": "Smooth horizontal left and width re-choreography on .capsule-bar tracks during 6.0s -> 4.0s / 3.0s duration compression."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Collapses all transition and animation durations under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet-workbench",
+        "value": "1260px"
+      },
+      {
+        "name": "mobile-stack",
+        "value": "860px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Vermilion Pill CTA",
+      "kind": "button",
+      "refersTo": "button-primary-vermilion",
+      "description": "Full-width primary synthesis and 1ms duration re-choreography action pill carrying the sole warm vermilion glow in the authoring rail.",
+      "html": "<button type=\"button\" class=\"ds-primary-cta\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/></svg><span>重排当前时长公差</span></button>",
+      "css": ".ds-primary-cta { box-sizing: border-box; width: 100%; border: none; background: var(--color-vermilion, #C83C1E); color: var(--color-card, #FCFBF8); border-radius: var(--radius-pill, 999px); padding: 11px 18px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); font-size: 0.9rem; font-weight: 700; line-height: 1.2; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow-cta, 0 10px 22px -8px rgba(200, 60, 30, 0.38)); transition: background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-primary-cta:hover { background: var(--color-vermilion-hover, #AD3116); } .ds-primary-cta:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-primary-cta:active { transform: scale(0.988); }"
+    },
+    {
+      "name": "Tactile Action Pill Buttons",
+      "kind": "button",
+      "refersTo": "button-pill",
+      "description": "Contoured ivory utility pills and solid Qiushi cobalt action pills for language switching, preset resets, 1ms auto-repair, and artifact export.",
+      "html": "<div class=\"ds-pill-row\"><button type=\"button\" class=\"ds-pill-btn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg><span>还原母本</span></button><button type=\"button\" class=\"ds-pill-btn ds-pill-btn--cobalt\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg><span>导出产物</span></button></div>",
+      "css": ".ds-pill-row { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .ds-pill-btn { box-sizing: border-box; border: 1px solid var(--color-contour, #D6D1C4); background: var(--color-card, #FCFBF8); color: var(--color-ink, #18191C); padding: 7px 14px; border-radius: var(--radius-pill, 999px); font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), border-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-pill-btn:hover { background: var(--color-well, #EAE6DC); border-color: var(--color-contour-strong, #B7B0A0); } .ds-pill-btn:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-pill-btn:active { transform: scale(0.985); } .ds-pill-btn--cobalt { border-color: transparent; background: var(--color-cobalt, #12469C); color: var(--color-card, #FCFBF8); } .ds-pill-btn--cobalt:hover { background: var(--color-cobalt-hover, #0D377D); border-color: transparent; }"
+    },
+    {
+      "name": "Sculpted Atelier Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar-atelier",
+      "description": "Floating 999px ivory header uniting the tri-color geometric brand emblem, segmented workspace switcher, and celadon bridge telemetry pill.",
+      "html": "<header class=\"ds-topbar\"><div class=\"ds-brand\"><span class=\"ds-emblem\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\"><rect x=\"2.5\" y=\"4\" width=\"8.5\" height=\"8.5\" rx=\"4.25\" fill=\"#C83C1E\"/><rect x=\"13\" y=\"4\" width=\"8.5\" height=\"16\" rx=\"4.25\" fill=\"#12469C\"/><rect x=\"2.5\" y=\"14.5\" width=\"8.5\" height=\"5.5\" rx=\"2.75\" fill=\"#18191C\"/></svg></span><div class=\"ds-brand-titles\"><span class=\"ds-brand-name\">MotionFlow Studio</span><span class=\"ds-brand-meta\">时空受控动态图形系统</span></div></div><nav class=\"ds-nav-seg\" aria-label=\"Workspace Switch\"><button type=\"button\" class=\"ds-nav-pill ds-nav-pill--active\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\"/><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\"/><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\"/></svg><span>创作与约束工作台</span></button><button type=\"button\" class=\"ds-nav-pill\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/></svg><span>基准评测与双盲实验</span></button></nav><span class=\"ds-status-live\"><span class=\"ds-status-dot\"></span>Python 校验桥已连接</span></header>",
+      "css": ".ds-topbar { box-sizing: border-box; min-height: 58px; background: var(--color-card, #FCFBF8); border: 1px solid var(--color-contour, #D6D1C4); border-radius: var(--radius-pill, 999px); padding: 8px 14px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); color: var(--color-ink, #18191C); } .ds-brand { display: flex; align-items: center; gap: 12px; } .ds-emblem { width: 36px; height: 36px; border-radius: 12px; background: var(--color-well, #EAE6DC); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .ds-brand-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; } .ds-brand-name { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; } .ds-brand-meta { font-size: 0.82rem; color: var(--color-ink-secondary, #4B4943); } .ds-nav-seg { background: var(--color-well, #EAE6DC); padding: 4px; border-radius: var(--radius-pill, 999px); display: inline-flex; align-items: center; gap: 4px; } .ds-nav-pill { border: none; background: transparent; color: var(--color-ink-secondary, #4B4943); padding: 7px 16px; border-radius: var(--radius-pill, 999px); font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background-color 180ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), color 180ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-nav-pill:hover { color: var(--color-ink, #18191C); } .ds-nav-pill:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-nav-pill:active { transform: scale(0.985); } .ds-nav-pill--active, .ds-nav-pill--active:hover { background: var(--color-ink, #18191C); color: var(--color-card, #FCFBF8); } .ds-status-live { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill, 999px); font-size: 0.79rem; font-weight: 600; background: var(--color-celadon-soft, #E5F3EC); color: var(--color-celadon-ink, #0A533A); } .ds-status-dot { width: 7px; height: 7px; border-radius: var(--radius-pill, 999px); background: currentColor; }"
+    },
+    {
+      "name": "Artistic Pigment Swatch Pill",
+      "kind": "chip",
+      "refersTo": "style-swatch-pill",
+      "description": "14px-radius style selector tiles inside the 350px authoring rail pairing three overlapping pigment droplets with the full unclipped bilingual style title and archival catalog code.",
+      "html": "<div class=\"ds-swatch-grid\"><button type=\"button\" class=\"ds-style-pill ds-style-pill--active\"><span class=\"ds-pigment-trio\" aria-hidden=\"true\"><span class=\"ds-pigment-drop\" style=\"background:#EAE9E5\"></span><span class=\"ds-pigment-drop\" style=\"background:#111111\"></span><span class=\"ds-pigment-drop\" style=\"background:#E30613\"></span></span><span class=\"ds-style-text\"><span class=\"ds-style-name\">瑞士国际主义网格</span><span class=\"ds-style-code\">L33</span></span></button><button type=\"button\" class=\"ds-style-pill\"><span class=\"ds-pigment-trio\" aria-hidden=\"true\"><span class=\"ds-pigment-drop\" style=\"background:#F3EFE6\"></span><span class=\"ds-pigment-drop\" style=\"background:#D9381E\"></span><span class=\"ds-pigment-drop\" style=\"background:#1B4793\"></span></span><span class=\"ds-style-text\"><span class=\"ds-style-name\">包豪斯几何海报</span><span class=\"ds-style-code\">V11</span></span></button></div>",
+      "css": ".ds-swatch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; max-width: 350px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); } .ds-style-pill { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid var(--color-contour, #D6D1C4); background: var(--color-ground, #F4F2EC); color: var(--color-ink, #18191C); border-radius: var(--radius-control, 14px); padding: 7px 9px; cursor: pointer; display: flex; align-items: center; gap: 7px; text-align: left; font-family: inherit; transition: background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), border-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-style-pill:hover { background: var(--color-card, #FCFBF8); border-color: var(--color-contour-strong, #B7B0A0); } .ds-style-pill:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-style-pill:active { transform: scale(0.985); } .ds-style-pill--active, .ds-style-pill--active:hover { background: var(--color-cobalt-soft, #E8EFFB); border-color: var(--color-cobalt, #12469C); color: var(--color-cobalt-ink, #0E377C); } .ds-pigment-trio { display: inline-flex; align-items: center; flex-shrink: 0; } .ds-pigment-drop { box-sizing: border-box; width: 13px; height: 13px; border-radius: var(--radius-pill, 999px); border: 1.5px solid var(--color-card, #FCFBF8); } .ds-pigment-drop + .ds-pigment-drop { margin-left: -4px; } .ds-style-text { min-width: 0; display: flex; flex-direction: column; } .ds-style-name { font-size: 0.77rem; font-weight: 600; line-height: 1.28; white-space: normal; word-break: keep-all; } .ds-style-code { font-family: var(--font-mono, \"Fira Mono\", monospace); font-variant-numeric: tabular-nums; font-size: 0.71rem; color: var(--color-ink-muted, #65625A); } .ds-style-pill--active .ds-style-code { color: var(--color-cobalt-ink, #0E377C); }"
+    },
+    {
+      "name": "Locked Slot Capsule",
+      "kind": "input",
+      "refersTo": "slot-capsule",
+      "description": "Recessed porcelain copy-slot field decoupling immutable bilingual text and numeric KPIs from generative motion trajectories.",
+      "html": "<label class=\"ds-slot-capsule\"><span class=\"ds-slot-meta\"><span class=\"ds-slot-key\">t_title</span><span class=\"ds-slot-tag\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>已锁定</span></span><input class=\"ds-slot-input\" type=\"text\" value=\"瑞士动态排版|唯一破格信号\" aria-label=\"t_title\"/></label>",
+      "css": ".ds-slot-capsule { box-sizing: border-box; max-width: 318px; background: var(--color-ground, #F4F2EC); border: 1px solid var(--color-contour, #D6D1C4); border-radius: var(--radius-control, 14px); padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); transition: background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), border-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-slot-capsule:hover { border-color: var(--color-contour-strong, #B7B0A0); } .ds-slot-capsule:focus-within { background: var(--color-card, #FCFBF8); border-color: var(--color-cobalt, #12469C); } .ds-slot-capsule:active { background: var(--color-card, #FCFBF8); } .ds-slot-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.73rem; color: var(--color-ink-secondary, #4B4943); } .ds-slot-key { font-family: var(--font-mono, \"Fira Mono\", monospace); font-variant-numeric: tabular-nums; } .ds-slot-tag { display: inline-flex; align-items: center; gap: 4px; } .ds-slot-input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--color-ink, #18191C); caret-color: var(--color-vermilion, #C83C1E); padding: 2px 0; } .ds-slot-input:focus, .ds-slot-input:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Brief Composer Textarea",
+      "kind": "input",
+      "refersTo": "brief-textarea",
+      "description": "14px-radius recessed porcelain brief editor that elevates to ivory card white with a Qiushi cobalt contour when focused.",
+      "html": "<textarea class=\"ds-brief-textarea\" rows=\"3\" aria-label=\"创作简报与风格母本\">瑞士国际主义 12 栏模数网格海报，锁定中英双语主标题、12 COLS 核心模数指标与四级对比柱图，严守 5% 安全边距与 ≥60 帧可读驻留。</textarea>",
+      "css": ".ds-brief-textarea { box-sizing: border-box; width: 100%; max-width: 350px; min-height: 76px; resize: vertical; border: 1px solid var(--color-contour, #D6D1C4); background: var(--color-ground, #F4F2EC); border-radius: var(--radius-control, 14px); padding: 10px 12px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); font-size: 0.86rem; line-height: 1.48; color: var(--color-ink, #18191C); caret-color: var(--color-vermilion, #C83C1E); transition: border-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-brief-textarea:hover { border-color: var(--color-contour-strong, #B7B0A0); } .ds-brief-textarea:focus, .ds-brief-textarea:focus-visible { background: var(--color-card, #FCFBF8); border-color: var(--color-cobalt, #12469C); outline: none; } .ds-brief-textarea:active { background: var(--color-card, #FCFBF8); }"
+    },
+    {
+      "name": "Capsule Tolerance Diff Timeline",
+      "kind": "custom",
+      "refersTo": "timeline-capsule-track",
+      "description": "Signature 120 BPM dual-lane capsule comparison rail headed by a 0.68rem Fira Mono 0f..90f beat-scale ruler contrasting MotionFlow's verified celadon track against hatched vermilion naive-scaling collisions.",
+      "html": "<div class=\"ds-tolerance-rail\"><div class=\"ds-beat-ruler\"><span class=\"ds-ruler-unit\">帧刻度 / 拍</span><div class=\"ds-ruler-track\"><span class=\"ds-ruler-mark ds-ruler-mark--start\" style=\"left:0%\">0f</span><span class=\"ds-ruler-mark\" style=\"left:33.3%\">30f</span><span class=\"ds-ruler-mark\" style=\"left:66.6%\">60f</span><span class=\"ds-ruler-mark ds-ruler-mark--end\" style=\"left:100%\">90f</span></div><span class=\"ds-ruler-bpm\">120BPM</span></div><div class=\"ds-compare-lane\"><span class=\"ds-lane-label\">受控重排轨道</span><button type=\"button\" class=\"ds-capsule-track\" aria-label=\"Scrub MotionFlow Track\"><span class=\"ds-beat-tick\" style=\"left:16.6%\"></span><span class=\"ds-beat-tick\" style=\"left:33.3%\"></span><span class=\"ds-beat-tick\" style=\"left:50%\"></span><span class=\"ds-beat-tick\" style=\"left:66.6%\"></span><span class=\"ds-beat-tick\" style=\"left:83.3%\"></span><span class=\"ds-capsule-bar ds-capsule-bar--celadon\" style=\"left:1%;width:98%\">0 碰撞重叠帧 · ≥58f PASS</span><span class=\"ds-playhead\" style=\"left:42%\"></span></button><span class=\"ds-verdict ds-verdict--pass\">PASS</span></div><div class=\"ds-compare-lane\"><span class=\"ds-lane-label\">线性缩放基线</span><button type=\"button\" class=\"ds-capsule-track\" aria-label=\"Inspect Naive Baseline Conflict\"><span class=\"ds-beat-tick\" style=\"left:16.6%\"></span><span class=\"ds-beat-tick\" style=\"left:33.3%\"></span><span class=\"ds-beat-tick\" style=\"left:50%\"></span><span class=\"ds-beat-tick\" style=\"left:66.6%\"></span><span class=\"ds-beat-tick\" style=\"left:83.3%\"></span><span class=\"ds-capsule-bar ds-capsule-bar--conflict\" style=\"left:10%;width:64%\">HOLD 58F &lt; 60F</span><span class=\"ds-playhead\" style=\"left:42%\"></span></button><button type=\"button\" class=\"ds-verdict ds-verdict--fail\">2 FAIL</button></div></div>",
+      "css": ".ds-tolerance-rail { box-sizing: border-box; background: var(--color-ground, #F4F2EC); border: 1px solid var(--color-contour, #D6D1C4); border-radius: var(--radius-card, 16px); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); } .ds-beat-ruler { display: grid; grid-template-columns: 112px minmax(0, 1fr) 54px; align-items: center; gap: 10px; padding-bottom: 2px; } .ds-ruler-unit { font-size: 0.72rem; font-weight: 600; color: var(--color-ink-secondary, #4B4943); } .ds-ruler-track { position: relative; height: 16px; display: flex; align-items: center; } .ds-ruler-mark { position: absolute; transform: translateX(-50%); font-family: var(--font-mono, \"Fira Mono\", monospace); font-variant-numeric: tabular-nums; font-size: 0.68rem; color: var(--color-ink-muted, #65625A); line-height: 1; } .ds-ruler-mark--start { transform: none; } .ds-ruler-mark--end { transform: translateX(-100%); } .ds-ruler-bpm { font-family: var(--font-mono, \"Fira Mono\", monospace); font-variant-numeric: tabular-nums; font-size: 0.68rem; color: var(--color-ink-muted, #65625A); text-align: right; } .ds-compare-lane { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 10px; } .ds-lane-label { font-size: 0.78rem; font-weight: 600; color: var(--color-ink-secondary, #4B4943); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-capsule-track { box-sizing: border-box; position: relative; width: 100%; height: 26px; border: none; padding: 0; background: var(--color-well, #EAE6DC); border-radius: var(--radius-pill, 999px); overflow: hidden; cursor: pointer; transition: background-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-capsule-track:hover { background: var(--color-well-deep, #DFDAD0); } .ds-capsule-track:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-capsule-track:active { transform: scale(0.994); } .ds-beat-tick { position: absolute; top: 5px; bottom: 5px; width: 1px; background: rgba(24, 25, 28, 0.12); pointer-events: none; } .ds-playhead { position: absolute; top: 2px; bottom: 2px; width: 2px; border-radius: var(--radius-pill, 999px); background: rgba(24, 25, 28, 0.55); pointer-events: none; z-index: 4; } .ds-capsule-bar { box-sizing: border-box; position: absolute; top: 4px; bottom: 4px; border-radius: var(--radius-pill, 999px); display: flex; align-items: center; padding: 0 11px; font-size: 0.71rem; font-weight: 600; color: var(--color-card, #FCFBF8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: left 260ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), width 260ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-capsule-bar--celadon { background: var(--color-celadon, #0E6B4B); } .ds-capsule-bar--conflict { font-family: var(--font-mono, \"Fira Mono\", monospace); font-variant-numeric: tabular-nums; background-color: var(--color-vermilion, #C83C1E); background-image: repeating-linear-gradient(-45deg, rgba(252, 251, 248, 0.22) 0px, rgba(252, 251, 248, 0.22) 5px, transparent 5px, transparent 10px); } .ds-verdict { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border: none; border-radius: var(--radius-pill, 999px); font-family: inherit; font-size: 0.76rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-verdict--pass { background: var(--color-celadon-soft, #E5F3EC); color: var(--color-celadon-ink, #0A533A); } .ds-verdict--fail { background: var(--color-vermilion-soft, #FCECE7); color: var(--color-vermilion-ink, #96260F); cursor: pointer; transition: transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), filter 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-verdict--fail:hover { filter: brightness(0.96); } .ds-verdict--fail:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-verdict--fail:active { transform: scale(0.97); }"
+    },
+    {
+      "name": "Geometric Clearance Gauge Tiles",
+      "kind": "card",
+      "refersTo": "clearance-gauge-tile",
+      "description": "22px-radius ivory diagnostic card housing borderless verdict pills and 14px-radius tabular clearance gauge tiles in resting and vermilion-alert states.",
+      "html": "<section class=\"ds-shell-card\" aria-label=\"逐帧几何净空诊断\"><div class=\"ds-shell-head\"><h3 class=\"ds-shell-title\">逐帧几何净空诊断</h3><span class=\"ds-badge-pass\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg>PASS</span></div><div class=\"ds-gauge-grid\"><div class=\"ds-gauge-tile\" tabindex=\"0\"><span class=\"ds-gauge-label\">安全区边界</span><span class=\"ds-gauge-val\">5.0%</span></div><div class=\"ds-gauge-tile ds-gauge-tile--alert\" tabindex=\"0\"><span class=\"ds-gauge-label\">碰撞重叠帧</span><span class=\"ds-gauge-val\">14 帧</span></div></div></section>",
+      "css": ".ds-shell-card { box-sizing: border-box; max-width: 332px; background: var(--color-card, #FCFBF8); border: 1px solid var(--color-contour, #D6D1C4); border-radius: var(--radius-shell, 22px); padding: 16px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font-sans, \"Schibsted Grotesk\", \"PingFang SC\", sans-serif); color: var(--color-ink, #18191C); } .ds-shell-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-shell-title { margin: 0; font-size: 1.02rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; } .ds-badge-pass { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: var(--radius-pill, 999px); font-size: 0.76rem; font-weight: 700; background: var(--color-celadon-soft, #E5F3EC); color: var(--color-celadon-ink, #0A533A); } .ds-gauge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ds-gauge-tile { box-sizing: border-box; background: var(--color-ground, #F4F2EC); border: 1px solid var(--color-contour, #D6D1C4); border-radius: var(--radius-control, 14px); padding: 10px 11px; display: flex; flex-direction: column; gap: 3px; transition: border-color 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)), transform 160ms var(--ease-atelier, cubic-bezier(0.16, 1, 0.3, 1)); } .ds-gauge-tile:hover { border-color: var(--color-contour-strong, #B7B0A0); } .ds-gauge-tile:focus-visible { outline: 2px solid var(--color-cobalt, #12469C); outline-offset: 2px; } .ds-gauge-tile:active { transform: scale(0.988); } .ds-gauge-label { font-size: 0.75rem; color: var(--color-ink-secondary, #4B4943); } .ds-gauge-val { font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .ds-gauge-tile--alert, .ds-gauge-tile--alert:hover { background: var(--color-vermilion-soft, #FCECE7); border-color: #E8B4A7; } .ds-gauge-tile--alert .ds-gauge-label, .ds-gauge-tile--alert .ds-gauge-val { color: var(--color-vermilion-ink, #96260F); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Soft-Sculpted Atelier Motion Instrument",
+    "overview": "MotionFlow Studio treats spatiotemporal motion authoring and human evaluation as a tactile, sunlit industrial instrument rather than a dark-room video timeline. Drawing from Ulm School specification binders and soft-radiused Atelier Rams enclosures, the workspace rests on warm porcelain and matte stone planes where every geometric tolerance—safe margins, bounding-box clearance, readable frame holds, and locked copy slots—is exposed directly beside the live 16:9 vector stage. Generous concentric curves (`22px` outer module shells stepping down to `16px` stage frames, `14px` control tiles, and `999px` capsule tracks) give technical diagnostics an approachable, gallery-object warmth suited for both long design sessions and exhibition floors.\n\nColor and motion act strictly as precision telemetry. The neutral mineral surface recedes so three mineral pigments—Atelier Vermilion, Qiushi Cobalt, and Celadon Clearance—can signal synthesis, active flow trajectories, and verified frame pass/fail states at a glance while six multi-hue motion styles play uncorrupted inside the stage plinth. The visual world explicitly refuses cold dark-neon AI video wrappers, rigid sharp-cornered technical spreadsheets, uppercase eyebrow kickers above headings, one-sided card accent borders, and emoji chrome.",
+    "keyCharacteristics": [
+      "Warm three-plane mineral surfaces (`#F4F2EC` ground, `#EAE6DC` recessed wells, `#FCFBF8` contoured shells) that keep multi-palette vector stages color-accurate in bright rooms.",
+      "Concentric soft-sculpted geometry (`22px` -> `16px` -> `14px` -> `999px`) replacing boxy NLE panes with tactile capsules and rounded control tiles.",
+      "Tri-pigment semantic telemetry pairing Atelier Vermilion (`#C83C1E`) for synthesis and collision alerts, Qiushi Cobalt (`#12469C`) for active flow selection, and Celadon (`#0E6B4B`) for verified zero-overlap clearance.",
+      "Frame-locked bilingual grotesque and monospace typography (`Schibsted Grotesk` with CJK grotesque fallbacks plus tabular `Fira Mono`) anchored to a compact `14px` workbench root.",
+      "Quiet, border-led module hierarchy where ambient drop shadows are reserved strictly for the 16:9 stage plinth, the primary vermilion CTA, and floating popovers."
+    ],
+    "rules": [
+      {
+        "name": "The Dual-Duty Vermilion Rule",
+        "body": "Atelier Vermilion (`#C83C1E`) appears exclusively on the primary synthesis CTA and on active spatiotemporal violation states (hatched conflict timeline bars, `FAIL` badges, and alert gauge tiles on `#FCECE7`); never spend warm red-orange on neutral navigation, decorative badges, or passing tracks. Audit test: outside the primary synthesis button, any vermilion pixel on screen must correspond to an active constraint failure or naive-baseline collision preview.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three-Plane Porcelain Nesting Rule",
+        "body": "Recess interactive wells and input fields into Warm Porcelain (`#F4F2EC`) or Soft-Stone Well (`#EAE6DC`), elevate module shells into Ivory Card (`#FCFBF8`), and separate planes with `1px` Warm-Stone Contours (`#D6D1C4`) rather than dark drop shadows. Audit test: no two sibling containers may stack pure `#FFFFFF` on `#FFFFFF`, and recessed controls inside an `#FCFBF8` shell must drop to `#F4F2EC` or `#EAE6DC` until focused.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Flood Pill Rule",
+        "body": "Status, provenance, and active selection states flood borderless soft semantic washes (`#E5F3EC` with `#0A533A` for verified pass, `#E8EFFB` with `#0E377C` for projected cobalt focus, `#FCECE7` with `#96260F` for violations) instead of wrapping white chips in thick colored outlines. Audit test: every `.status-pill`, `.provenance-badge`, and `.verdict-pill` renders with `border: none` and derives legibility from its paired soft-wash and deep-ink tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Frame-Lock Rule",
+        "body": "Every live frame counter, percentage margin, duration pill, clearance ratio, and `MF-DSL` coordinate applies `font-variant-numeric: tabular-nums` (via `Fira Mono` or `.tabular` on `Schibsted Grotesk`) so scrubbing at `30 fps` never causes horizontal layout jitter. Audit test: scrubbing the playhead from `F000` to `F180` shifts zero adjacent control pixels in the transport bar, timeline rail, or clearance grid.",
+        "section": "typography"
+      },
+      {
+        "name": "The Kicker-Free Heading Rule",
+        "body": "Module headers open directly with a bold `Schibsted Grotesk` title (`1.02rem`, weight `700`, `-0.015em` tracking) paired inline with a live status pill or compact reset action—never preceded by a tiny tracked-out uppercase eyebrow or numbered kicker label. Audit test: no heading element in the DOM is preceded by an all-caps micro-label sibling.",
+        "section": "typography"
+      },
+      {
+        "name": "The Silent Card, Lifted Plinth Rule",
+        "body": "Structural `.atelier-shell` modules, swatch pills, slot capsules, and clearance gauge tiles never carry `box-shadow`; depth on the workbench comes from `1px` Warm-Stone Contours (`#D6D1C4`), recessed `#EAE6DC` wells, and reserving single-declaration ambient shadows strictly for the 16:9 motion plinth, the primary vermilion CTA, and floating popovers. Audit test: inspecting any static `.atelier-shell` or `.gauge-tile` must report `box-shadow: none`.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do nest surfaces across the three warm mineral planes—`#F4F2EC` ground and input wells, `#EAE6DC` recessed stage and segmented troughs, and `#FCFBF8` `1px`-contoured (`#D6D1C4`) module shells.",
+      "Do step corner radii concentrically from `22px` outer `.atelier-shell` containers to `16px` nested plinths/rails, `14px` control tiles, and `999px` pills and timeline capsules.",
+      "Do reserve Atelier Vermilion (`#C83C1E`) and Vermilion Blush (`#FCECE7`) strictly for the single primary synthesis CTA and active spatiotemporal collision or hold-duration failures.",
+      "Do pair diagonal `-45deg` ivory hatching (`repeating-linear-gradient`) with `#C83C1E` on colliding timeline bars so conflict spans remain distinguishable by pattern as well as hue.",
+      "Do enforce `font-variant-numeric: tabular-nums` (via `.tabular` or `Fira Mono`) on every frame counter, duration option, slider value, and clearance metric so `30 fps` playback never jitters layout width.",
+      "Do keep keyboard `:focus-visible` rings at `2px solid #12469C` with `2px` offset, and elevate focused textareas and slot capsules from `#F4F2EC` to `#FCFBF8` with a `#12469C` border."
+    ],
+    "donts": [
+      "Don't apply dark-mode slate or neon-glow chrome around the workspace; keep dark `#101114` backing strictly inside the clipped `16:9` `.stage-plinth` and `.ab-stage-frame` viewports.",
+      "Don't place `box-shadow` on `.atelier-shell` cards, `.gauge-tile` blocks, or `.slot-capsule` inputs; restrict shadows to `--shadow-stage`, `--shadow-cta`, and `--shadow-menu`.",
+      "Don't add tracked-out uppercase kickers, numbered eyebrows, or decorative accent pills above `.section-title` headings.",
+      "Don't use one-sided `border-left` or `border-top` accent stripes on cards, alerts, or timeline rows; use full-perimeter `1px` `#D6D1C4` contours or borderless semantic soft-wash floods (`#E5F3EC`, `#E8EFFB`, `#FCECE7`).",
+      "Don't substitute emoji glyphs for interface iconography; use `1.8px–2px` geometric stroke SVGs sized `12px–16px` inline with text labels.",
+      "Don't triple-nest bordered containers (such as wrapping `.gauge-tile` grids or `.atelier-table` inside another `1px`-bordered sub-card inside `.atelier-shell`); use borderless `.bench-flat-pane` columns instead.",
+      "Don't collapse corners below the `14px` control / `16px` card / `22px` shell family into sharp `0px–4px` spreadsheet boxes."
+    ]
+  }
+}

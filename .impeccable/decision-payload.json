@@ -1,0 +1,193 @@
+{
+  "title": "Pick a look for MotionFlow Studio",
+  "question": "Choose the visual direction for MotionFlow Studio, or re-roll for another hand.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Railway Timetable",
+      "kicker": "THE ROLL",
+      "lineage": "Swiss SBB graphic train timetables (Bildfahrplan)",
+      "thesis": "Like a Swiss railway schedule chart where crossing tracks immediately spotlight a frame collision.",
+      "palette": [
+        "#F3F2EE",
+        "#111C2D",
+        "#D9291C",
+        "#0F7B4E"
+      ],
+      "materials": [
+        "stone timetable stock",
+        "midnight header rail",
+        "signal track bars"
+      ],
+      "viewport": "Midnight top rail over a three-zone Studio shell: locked bilingual slots on the left, live 16:9 vector stage top-center, Marey spatiotemporal track & 6s-to-3s compression diff chart below, and frame-exact constraint inspector on the right.",
+      "risk": "Dense tabular framing can feel austere if active stage contrast is not crisp.",
+      "raised": [
+        {
+          "from": "ikeda-datamatics",
+          "raise": "Every timeline tick, collision marker (F052), and readable window aligns to exact integer frame columns."
+        },
+        {
+          "from": "pop-culture-shelf-doujin-event-catalog",
+          "raise": "Six orthogonal styles and 30s presets pack into coded whole-cell index chips (V11, L33, L36, L42, L28, L19)."
+        },
+        {
+          "from": "notation-diagram-systems-star-atlas",
+          "raise": "Only the active or colliding layer wears a precision coordinate ring on the 16:9 stage."
+        },
+        {
+          "from": "digital-design-canon-metro-typographic-tiles",
+          "raise": "Pass and collision states flood clean borderless status blocks instead of stacked badge chrome."
+        }
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "comp": ".impeccable/mocks/decision/assigned.png"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Industrial Manual",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Ulm School & Braun technical specification binders",
+      "thesis": "Like a matte light-grey industrial design manual with sharp orange tolerance markers.",
+      "palette": [
+        "#F2F3F0",
+        "#15181C",
+        "#E04826",
+        "#003F88"
+      ],
+      "materials": [
+        "anodised aluminum panels",
+        "matte specification paper",
+        "vermilion tolerance rules"
+      ],
+      "viewport": "Cool alabaster workbench with modular specification cards, centered 16:9 stage with safe-zone reticle, dual before/after compression timeline bars, and structured MF-DSL parameter inspector.",
+      "risk": "Familiar industrial-minimalist territory that many design-tool interfaces gravitate toward.",
+      "html": ".impeccable/mocks/decision/model-pick.html",
+      "comp": ".impeccable/mocks/decision/model-pick.png"
+    },
+    {
+      "id": "challenger-datamatics",
+      "kind": "challenger",
+      "catalogId": "ikeda-datamatics",
+      "label": "Barcode Lattice",
+      "verdict": "declined",
+      "lineage": "Ryoji Ikeda pure black-and-white data-sublime fields",
+      "thesis": "Pure black-and-white barcode columns and monospace frame numbers.",
+      "palette": [
+        "#000000",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "1-bit hairline bars",
+        "monospace numeric columns"
+      ],
+      "viewport": "High-contrast monochrome frame matrix alongside the canvas.",
+      "case": "Pure 1-bit black-and-white cannot truthfully represent 6 multi-hue palettes or semantic pass/warn/fail states in long editing sessions.",
+      "risk": "Visual fatigue and loss of semantic color coding.",
+      "kept": "Exact integer frame-column tabular alignment across timeline and verifier.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "challenger-doujin",
+      "kind": "challenger",
+      "catalogId": "pop-culture-shelf-doujin-event-catalog",
+      "label": "Hall Catalog",
+      "verdict": "declined",
+      "lineage": "Newsprint convention circle catalogs",
+      "thesis": "Hundreds of tiny numbered stamp squares on newsprint circled in pen.",
+      "palette": [
+        "#ECE8DF",
+        "#1A1A1A",
+        "#D63A2F"
+      ],
+      "materials": [
+        "newsprint",
+        "biro pen circles"
+      ],
+      "viewport": "Postage-stamp grid of scenes keyed to a map.",
+      "case": "Stamp-catalog browsing obscures the primary 16:9 motion stage and frame-accurate timeline editing job.",
+      "risk": "Reads as an archive browser rather than an active motion editor.",
+      "kept": "Coded whole-cell index chips for switching across the 6 styles and benchmark tasks.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-doujin-event-catalog-hero.webp"
+    },
+    {
+      "id": "challenger-star-atlas",
+      "kind": "challenger",
+      "catalogId": "notation-diagram-systems-star-atlas",
+      "label": "Star Atlas",
+      "verdict": "declined",
+      "lineage": "Night-vision celestial star charts",
+      "thesis": "Deep navy sky chart with chalk dots ringed in red flashlight amber.",
+      "palette": [
+        "#0B1528",
+        "#F4F6FA",
+        "#D94B38"
+      ],
+      "materials": [
+        "navy chart plate",
+        "night-vision red rings"
+      ],
+      "viewport": "Coordinate-gridded dark field with ringed object callouts.",
+      "case": "Astronomical sky panning does not map to linear 30fps multi-track video editing in a sunlit exhibition hall.",
+      "risk": "Metaphor fights standard NLE timeline scrubbing.",
+      "kept": "Selective coordinate ring highlighting only the active or colliding layer on the stage.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+    },
+    {
+      "id": "challenger-metro",
+      "kind": "challenger",
+      "catalogId": "digital-design-canon-metro-typographic-tiles",
+      "label": "Metro Tiles",
+      "verdict": "declined",
+      "lineage": "Panoramic flat live tiles and giant cropped lowercase",
+      "thesis": "Flat cyan and black square tiles with oversized cropped words.",
+      "palette": [
+        "#000000",
+        "#00ABA9",
+        "#FFFFFF"
+      ],
+      "materials": [
+        "flat color fields",
+        "cropped display type"
+      ],
+      "viewport": "Horizontally sliding tile panorama.",
+      "case": "Panoramic tile scrolling hides simultaneous visibility of brief, 16:9 stage, timeline, and constraint inspector.",
+      "risk": "Forces constant horizontal paging during precision editing.",
+      "kept": "Borderless solid semantic color floods for live constraint status indicators.",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-metro-typographic-tiles-hero.webp"
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "code",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The usual",
+    "thesis": "A sleek dark-slate video timeline editor like standard modern web motion tools.",
+    "palette": [
+      "#0F1218",
+      "#181D27",
+      "#2563EB",
+      "#F3F5F8"
+    ],
+    "materials": [
+      "dark slate panels",
+      "hairline borders",
+      "cobalt timeline bars"
+    ],
+    "viewport": "Classic three-column dark NLE workspace with prompt and layers on the left, 16:9 player top-center, multi-track timeline bottom, and property controls on the right.",
+    "risk": "Blends in with mainstream web video editors.",
+    "html": ".impeccable/mocks/decision/canon.html",
+    "comp": ".impeccable/mocks/decision/canon.png"
+  },
+  "steer": true
+}
