@@ -307,6 +307,12 @@ def main() -> int:
             sum_l2 += m["l2_loss"]
             sum_ce += m["ce_loss"]
             n_batches += 1
+            if not args.smoke_test and (b_idx % 50 == 0):
+                print(
+                    f"  [epoch {epoch:02d} | batch {b_idx:03d}/{len(train_loader):03d} | step {global_step:04d}] "
+                    f"running_loss={sum_loss/n_batches:.4f} (L2={sum_l2/n_batches:.4f}, CE={sum_ce/n_batches:.4f})",
+                    flush=True,
+                )
 
         ep_sec = time.perf_counter() - ep_t0
         cur_lr = float(optimizer.param_groups[0]["lr"])

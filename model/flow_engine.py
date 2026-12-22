@@ -833,19 +833,24 @@ def guided_sample_batch(
             dtype=dtype,
             t_start=t_b,
         )
-        branch_texts, _ = _rollout_and_decode(
-            model=model,
-            z_init=z_tb,
-            t_steps=branch_steps,
-            cond_seq=sub_cond,
-            cond_seq_mask=sub_mask,
-            cond_lens=sub_lens,
-            tokenizer=tokenizer,
-            cfg=cfg,
-            spec=spec,
-            use_sde=True,
-            sde_gamma=spec.branch_sde_gamma,
-        )
+        branch_texts: List[str] = []
+        max_branch_bsz = 32
+        for b_start in range(0, z_tb.shape[0], max_branch_bsz):
+            b_end = min(z_tb.shape[0], b_start + max_branch_bsz)
+            chunk_texts, _ = _rollout_and_decode(
+                model=model,
+                z_init=z_tb[b_start:b_end],
+                t_steps=branch_steps,
+                cond_seq=sub_cond[b_start:b_end],
+                cond_seq_mask=sub_mask[b_start:b_end],
+                cond_lens=sub_lens[b_start:b_end],
+                tokenizer=tokenizer,
+                cfg=cfg,
+                spec=spec,
+                use_sde=True,
+                sde_gamma=spec.branch_sde_gamma,
+            )
+            branch_texts.extend(chunk_texts)
         rs_sec_each = (time.perf_counter() - t_rs0) / max(1, len(failed_indices))
         extra_nfe = rem_steps * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1)
 
