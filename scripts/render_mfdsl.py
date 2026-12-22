@@ -24,7 +24,14 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from dsl import SceneSpec, format_mfdsl, parse_mfdsl, validate_scene  # noqa: E402
+from dsl import (  # noqa: E402
+    SceneSpec,
+    StoryboardSpec,
+    format_mfdsl,
+    parse_mfdsl,
+    validate_scene,
+    validate_storyboard,
+)
 
 
 def main() -> int:
@@ -43,17 +50,45 @@ def main() -> int:
 
     in_path = Path(args.input).resolve()
     raw = in_path.read_text(encoding="utf-8").strip()
+    is_storyboard = False
+    storyboard: StoryboardSpec | None = None
+    scene: SceneSpec | None = None
+
     if in_path.suffix.lower() == ".json" or raw.startswith("{"):
-        scene = SceneSpec.from_dict(json.loads(raw))
+        parsed_json = json.loads(raw)
+        if "shots" in parsed_json:
+            is_storyboard = True
+            storyboard = StoryboardSpec.from_dict(parsed_json)
+        else:
+            scene = SceneSpec.from_dict(parsed_json)
     else:
         slots = json.loads(args.slots) if args.slots else {}
         scene = parse_mfdsl(raw, slots=slots)
 
-    report = validate_scene(scene)
-    print("=== Validation Report ===")
-    print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
-    print("=== Canonical MF-DSL ===")
-    print(format_mfdsl(scene))
+    if is_storyboard and storyboard is not None:
+        report = validate_storyboard(storyboard)
+        print("=== Storyboard Validation Report ===")
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+        print("=== Per-Shot Canonical MF-DSL (Batch-Parallel Atomic Units) ===")
+        for shot in storyboard.shots:
+            print(f"[{shot.id} | {shot.scene.frames}f | trans={shot.transition}({shot.transition_frames}f)] {format_mfdsl(shot.scene)}")
+        comp_id = "MotionFlowStoryboardDebug" if args.debug else "MotionFlowStoryboard"
+        props_payload: dict[str, object] = {
+            "storyboard": storyboard.to_dict(),
+            "showDebugOverlay": bool(args.debug),
+        }
+    else:
+        assert scene is not None
+        report = validate_scene(scene)
+        print("=== Validation Report ===")
+        print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
+        print("=== Canonical MF-DSL ===")
+        print(format_mfdsl(scene))
+        comp_id = "MotionFlowDebug" if args.debug else "MotionFlowScene"
+        props_payload = {
+            "scene": scene.to_dict(),
+            "showDebugOverlay": bool(args.debug),
+        }
 
     if not report.valid and not args.allow_invalid:
         print("Validation failed; aborting render (pass --allow-invalid to render failure frame).", file=sys.stderr)
@@ -62,12 +97,6 @@ def main() -> int:
     out_path = Path(args.out).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     renderer_dir = REPO_ROOT / "renderer"
-    comp_id = "MotionFlowDebug" if args.debug else "MotionFlowScene"
-
-    props_payload = {
-        "scene": scene.to_dict(),
-        "showDebugOverlay": bool(args.debug),
-    }
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tmp:
         json.dump(props_payload, tmp, ensure_ascii=False)

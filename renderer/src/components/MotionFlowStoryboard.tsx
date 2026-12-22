@@ -1,0 +1,113 @@
+import React from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import {
+  linearTiming,
+  TransitionPresentation,
+  TransitionSeries,
+} from "@remotion/transitions";
+import { HOUSE_EASE } from "../onda/lib/easing";
+import { useOndaFonts } from "../onda/fonts";
+import { blur } from "../onda/registry/transitions/blur/blur";
+import { crossFade } from "../onda/registry/transitions/cross-fade/crossFade";
+import { depthPush } from "../onda/registry/transitions/depth-push/depthPush";
+import { dipToColor } from "../onda/registry/transitions/dip-to-color/dipToColor";
+import { glassWipe } from "../onda/registry/transitions/glass-wipe/glassWipe";
+import { slide } from "../onda/registry/transitions/slide/slide";
+import { wipe } from "../onda/registry/transitions/wipe/wipe";
+import { zoom } from "../onda/registry/transitions/zoom/zoom";
+import {
+  computeStoryboardTotalFrames,
+  MotionFlowStoryboardProps,
+  TransitionKind,
+} from "../shared/types";
+import { MotionFlowCanvas } from "./MotionFlowCanvas";
+
+function resolveOndaPresentation(
+  kind: TransitionKind,
+  dipBg: string
+): TransitionPresentation<any> {
+  switch (kind) {
+    case "depth-push":
+      return depthPush({ direction: "left", scaleAmount: 0.06 });
+    case "glass-wipe":
+      return glassWipe({ direction: "left", frost: 12 });
+    case "zoom":
+      return zoom({ direction: "in", scaleAmount: 0.14 });
+    case "cross-fade":
+      return crossFade({ shouldFadeOutExitingScene: true });
+    case "wipe":
+      return wipe({ direction: "left" });
+    case "slide":
+      return slide({ direction: "left" });
+    case "dip-to-color":
+      return dipToColor({ color: dipBg });
+    case "blur":
+    default:
+      return blur({ blurAmount: 10 });
+  }
+}
+
+export const MotionFlowStoryboard: React.FC<MotionFlowStoryboardProps> = ({
+  storyboard,
+  showDebugOverlay = false,
+}) => {
+  useOndaFonts();
+  const globalFrame = useCurrentFrame();
+  const totalFrames = computeStoryboardTotalFrames(storyboard);
+  const bgColor = storyboard.palette?.[0] ?? "#08080A";
+
+  const seriesItems: React.ReactNode[] = [];
+  storyboard.shots.forEach((shot, idx) => {
+    const isLast = idx === storyboard.shots.length - 1;
+    const kind: TransitionKind = shot.transition ?? "blur";
+    const tFrames = !isLast && kind !== "none" ? Math.max(0, shot.transitionFrames ?? 18) : 0;
+
+    seriesItems.push(
+      <TransitionSeries.Sequence
+        key={`seq-${shot.id}`}
+        durationInFrames={Math.max(1, shot.scene.frames)}
+      >
+        <MotionFlowCanvas scene={shot.scene} showDebugOverlay={showDebugOverlay} />
+      </TransitionSeries.Sequence>
+    );
+
+    if (tFrames > 0) {
+      seriesItems.push(
+        <TransitionSeries.Transition
+          key={`trans-${shot.id}-${idx}`}
+          presentation={resolveOndaPresentation(kind, shot.scene.palette?.[0] ?? bgColor)}
+          timing={linearTiming({
+            durationInFrames: tFrames,
+            easing: HOUSE_EASE,
+          })}
+        />
+      );
+    }
+  });
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: bgColor }}>
+      <TransitionSeries>{seriesItems}</TransitionSeries>
+      {showDebugOverlay && (
+        <div
+          style={{
+            position: "absolute",
+            right: "24px",
+            top: "20px",
+            backgroundColor: "rgba(8, 8, 10, 0.88)",
+            border: "1px solid rgba(255, 255, 255, 0.22)",
+            color: "#F2F2F4",
+            padding: "8px 14px",
+            borderRadius: "8px",
+            fontFamily: "monospace",
+            fontSize: "15px",
+            pointerEvents: "none",
+          }}
+        >
+          Storyboard {storyboard.shots.length} Shots | Global Frame {globalFrame}/
+          {totalFrames} ({(globalFrame / storyboard.fps).toFixed(2)}s)
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};

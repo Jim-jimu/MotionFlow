@@ -1,0 +1,589 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "title": "MotionFlow 2.5D Spatial 8-Act Keynote (30s)",
+  "theme": "spatial_keynote",
+  "style": "onda",
+  "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+  "shots": [
+    {
+      "id": "act1_spatial_open",
+      "title": "Act 1 · 2.5D Spatial Brand & Pipeline Reveal",
+      "transition": "zoom",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 124,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "brand",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.94, 1.04],
+          "rx": [11, 2],
+          "ry": [-10, 2],
+          "pan": [[-0.01, 0.01], [0.01, -0.005]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a1_pill": "CONTINUOUS FLOW · 2.5D SPATIAL ENGINE",
+          "a1_hero": "MotionFlow",
+          "a1_sub": "PARALLEL FLOW MATCHING FOR MOTION DESIGN",
+          "a1_steps": "Brief|T5 Embed|ELF Batch|2.5D Verify|1080p MP4"
+        },
+        "layers": [
+          {
+            "id": "open_pill",
+            "kind": "pulse_pill",
+            "slot": "a1_pill",
+            "z": 0.8,
+            "show": [0, 124],
+            "center": [0.5, 0.21],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "open_hero",
+            "kind": "title_card",
+            "slot": "a1_hero",
+            "subSlot": "a1_sub",
+            "val": 1,
+            "z": 0,
+            "show": [2, 124],
+            "center": [0.5, 0.49],
+            "fontPx": 126,
+            "color": 1
+          },
+          {
+            "id": "open_steps",
+            "kind": "progress_steps",
+            "slot": "a1_steps",
+            "val": 5,
+            "z": 0.5,
+            "show": [28, 124],
+            "center": [0.5, 0.8],
+            "size": [0.58, 0.12],
+            "fontPx": 19,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["open_pill", "open_hero"], ["open_hero", "open_steps"]]
+        }
+      }
+    },
+    {
+      "id": "act2_grammar_diff",
+      "title": "Act 2 · Zero-Unk MF-DSL Diff & Interactive Inspection",
+      "transition": "depth-push",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 128,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "compiler",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.94, 1.03],
+          "rx": [9, 2],
+          "ry": [10, -2],
+          "pan": [[0.01, 0.005], [-0.01, -0.005]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a2_diff": "- <Card style={{x: 920}}>{title}</Card>\n+ cam zoom=0.94..1.04 rx=11..2 ry=-10..2;\n+ layer card kind=bento_grid z=0;\n+ check readable=24 no_overlap=all;",
+          "a2_file": "grammar_upgrade.mfdsl",
+          "a2_pie_t": "Zero <unk> Loss",
+          "a2_pie_s": "T5-SMALL EXACT ROUNDTRIP",
+          "a2_tag": "51% Token Compression · 0 <unk>"
+        },
+        "layers": [
+          {
+            "id": "diff_win",
+            "kind": "code_diff",
+            "slot": "a2_diff",
+            "subSlot": "a2_file",
+            "z": 0,
+            "tilt": [2, 4],
+            "show": [0, 128],
+            "center": [0.35, 0.54],
+            "size": [0.44, 0.38],
+            "fontPx": 19,
+            "color": 1
+          },
+          {
+            "id": "unk_pie",
+            "kind": "pie_card",
+            "slot": "a2_pie_t",
+            "subSlot": "a2_pie_s",
+            "val": 100,
+            "z": 0.3,
+            "tilt": [2, -4],
+            "show": [6, 128],
+            "center": [0.74, 0.54],
+            "size": [0.24, 0.36],
+            "fontPx": 21,
+            "color": 1
+          },
+          {
+            "id": "diff_tag",
+            "kind": "callout",
+            "slot": "a2_tag",
+            "z": 0.8,
+            "show": [34, 128],
+            "center": [0.36, 0.21],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "diff_cursor",
+            "kind": "cursor",
+            "z": 1.1,
+            "show": [32, 128],
+            "path": [[0.82, 0.82], [0.46, 0.53]],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["diff_win", "unk_pie"], ["diff_win", "diff_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act3_constellation",
+      "title": "Act 3 · ELF 105M Continuous Orbiting Flow Topology",
+      "transition": "glass-wipe",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 128,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "topology",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.93, 1.04],
+          "rx": [12, 3],
+          "ry": [-11, -2],
+          "pan": [[-0.01, 0.0], [0.01, 0.0]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a3_hub": "ELF",
+          "a3_sats": "T5 Embed|Flow ODE|2.5D AABB|Onda UI|Batch 8x|1080p",
+          "a3_sp_t": "Parallel Velocity Field",
+          "a3_sp_b": "CONTINUOUS EMBEDDING FLOW|Simultaneously denoises spatial coordinates, multi-beat windows, and 2.5D camera arcs.",
+          "a3_tag": "105M Params · Non-Autoregressive"
+        },
+        "layers": [
+          {
+            "id": "elf_graph",
+            "kind": "node_graph",
+            "slot": "a3_hub",
+            "subSlot": "a3_sats",
+            "z": 0,
+            "tilt": [3, 5],
+            "show": [0, 128],
+            "center": [0.34, 0.53],
+            "size": [0.42, 0.46],
+            "fontPx": 28,
+            "color": 1
+          },
+          {
+            "id": "flow_spot",
+            "kind": "spotlight_card",
+            "slot": "a3_sp_t",
+            "subSlot": "a3_sp_b",
+            "z": 0.2,
+            "tilt": [2, -5],
+            "show": [8, 128],
+            "center": [0.7, 0.56],
+            "size": [0.28, 0.35],
+            "color": 1
+          },
+          {
+            "id": "graph_tag",
+            "kind": "callout",
+            "slot": "a3_tag",
+            "z": 0.8,
+            "show": [34, 128],
+            "center": [0.71, 0.22],
+            "fontPx": 18,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["elf_graph", "flow_spot"], ["flow_spot", "graph_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act4_ode_telemetry",
+      "title": "Act 4 · 32-Step ODE Convergence Telemetry Curve",
+      "transition": "depth-push",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 128,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "telemetry",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.94, 1.04],
+          "rx": [9, 2],
+          "ry": [10, -2],
+          "pan": [[0.01, 0.01], [-0.005, -0.005]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a4_pct": "%",
+          "a4_lbl": "FIRST-PASS CONSTRAINT VALIDITY",
+          "a4_line_t": "ODE Step Convergence|+26.4% vs AR",
+          "a4_line_x": "2 Steps|8 Steps|16 Steps|32 Steps",
+          "a4_tag": "Sweet Spot · 32 Parallel Steps"
+        },
+        "layers": [
+          {
+            "id": "pass_kpi",
+            "kind": "stat_card",
+            "slot": "a4_pct",
+            "subSlot": "a4_lbl",
+            "val": 98,
+            "z": 0.3,
+            "tilt": [2, 4],
+            "show": [0, 128],
+            "center": [0.27, 0.54],
+            "fontPx": 134,
+            "color": 1
+          },
+          {
+            "id": "ode_curve",
+            "kind": "line_chart",
+            "slot": "a4_line_t",
+            "subSlot": "a4_line_x",
+            "data": [42, 58, 71, 80, 87, 93, 96, 98],
+            "z": 0,
+            "tilt": [3, -4],
+            "show": [4, 128],
+            "center": [0.66, 0.56],
+            "size": [0.38, 0.4],
+            "fontPx": 22,
+            "color": 1
+          },
+          {
+            "id": "peak_tag",
+            "kind": "callout",
+            "slot": "a4_tag",
+            "z": 0.8,
+            "show": [36, 128],
+            "center": [0.68, 0.21],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "chart_cursor",
+            "kind": "cursor",
+            "z": 1.1,
+            "show": [30, 128],
+            "path": [[0.52, 0.82], [0.83, 0.44]],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["pass_kpi", "ode_curve"], ["ode_curve", "peak_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act5_duration_squeeze",
+      "title": "Act 5 · Duration Compression 6s -> 3s Showdown",
+      "transition": "slide",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 124,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "compression",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.95, 1.03],
+          "rx": [10, 2],
+          "ry": [-9, 2],
+          "pan": [[0, 0.01], [0, -0.005]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a5_head": "Duration Squeeze · 6s to 3s",
+          "a5_models": "ELF Guided|ELF Base|Qwen 9B|Rule Scale",
+          "a5_sp_t": "Joint Re-Choreography",
+          "a5_sp_b": "ZERO READABILITY COLLAPSE|Merges 3 sequential beats into non-overlapping 2.5D zones when duration shrinks.",
+          "a5_tag": "Linear Rule Scale Drops to 0% @ 3s"
+        },
+        "layers": [
+          {
+            "id": "squeeze_head",
+            "kind": "shimmer_text",
+            "slot": "a5_head",
+            "z": 0.6,
+            "show": [0, 124],
+            "center": [0.5, 0.19],
+            "fontPx": 50,
+            "color": 1
+          },
+          {
+            "id": "squeeze_bars",
+            "kind": "onda_chart",
+            "slot": "a5_models",
+            "data": [98, 88, 69, 34],
+            "z": 0,
+            "tilt": [2, 4],
+            "show": [6, 124],
+            "center": [0.34, 0.54],
+            "size": [0.38, 0.28],
+            "fontPx": 20,
+            "color": 1
+          },
+          {
+            "id": "squeeze_spot",
+            "kind": "spotlight_card",
+            "slot": "a5_sp_t",
+            "subSlot": "a5_sp_b",
+            "z": 0.3,
+            "tilt": [2, -4],
+            "show": [10, 124],
+            "center": [0.72, 0.55],
+            "size": [0.3, 0.35],
+            "color": 1
+          },
+          {
+            "id": "squeeze_tag",
+            "kind": "callout",
+            "slot": "a5_tag",
+            "z": 0.8,
+            "show": [34, 124],
+            "center": [0.34, 0.82],
+            "fontPx": 18,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["squeeze_bars", "squeeze_spot"], ["squeeze_bars", "squeeze_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act6_colab_terminal",
+      "title": "Act 6 · Batch=8 Parallel GPU Execution & Bento Matrix",
+      "transition": "glass-wipe",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 124,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "compute",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.94, 1.04],
+          "rx": [10, 2],
+          "ry": [10, -2],
+          "pan": [[0.01, 0], [-0.01, 0]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a6_cmd": "colab run --gpu L4 batch_flow.py --shots 8",
+          "a6_out": "zsh · colab-l4-gpu|✓ T5 zero-unk verified (3,200/3,200)|✓ Batch=8 shots sampled in 0.82s|✓ 2.5D screen AABB 100% passed",
+          "a6_bento": "Batch ODE::8x::Simultaneous multi-shot flow*1|Latency::0.82s::Parallel L4 trajectory::1|Verifier::1ms::2.5D homography AABB::1|Output::1080p::Deterministic Remotion::1",
+          "a6_tag": "Stateless Cloud GPU · Local Mac Studio"
+        },
+        "layers": [
+          {
+            "id": "gpu_term",
+            "kind": "terminal",
+            "slot": "a6_cmd",
+            "subSlot": "a6_out",
+            "z": 0.2,
+            "tilt": [2, 5],
+            "show": [0, 124],
+            "center": [0.33, 0.55],
+            "size": [0.39, 0.36],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "gpu_bento",
+            "kind": "bento_grid",
+            "slot": "a6_bento",
+            "val": 2,
+            "z": 0,
+            "tilt": [2, -5],
+            "show": [8, 124],
+            "center": [0.71, 0.54],
+            "size": [0.31, 0.42],
+            "fontPx": 21,
+            "color": 1
+          },
+          {
+            "id": "gpu_tag",
+            "kind": "callout",
+            "slot": "a6_tag",
+            "z": 0.8,
+            "show": [32, 124],
+            "center": [0.34, 0.22],
+            "fontPx": 18,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["gpu_term", "gpu_bento"], ["gpu_term", "gpu_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act7_studio_25d",
+      "title": "Act 7 · MotionFlow Studio 2.5D Interactive NLE Timeline",
+      "transition": "zoom",
+      "transitionFrames": 16,
+      "scene": {
+        "fps": 30,
+        "frames": 132,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "studio",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.92, 1.05],
+          "rx": [14, 3],
+          "ry": [-13, -2],
+          "pan": [[-0.01, 0.01], [0.005, -0.005]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a7_win": "MotionFlow Studio · 30s Multi-Shot Storyboard",
+          "a7_url": "studio.motionflow.ai · Live 2.5D Constraint Engine",
+          "a7_tag": "Drag 30s -> 20s · Localized Shot Repair"
+        },
+        "layers": [
+          {
+            "id": "studio_app",
+            "kind": "studio_window",
+            "slot": "a7_win",
+            "subSlot": "a7_url",
+            "z": 0,
+            "tilt": [3, 4],
+            "show": [0, 132],
+            "center": [0.5, 0.56],
+            "size": [0.58, 0.5],
+            "color": 1
+          },
+          {
+            "id": "studio_tag",
+            "kind": "callout",
+            "slot": "a7_tag",
+            "z": 0.8,
+            "show": [28, 132],
+            "center": [0.64, 0.19],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "studio_cursor",
+            "kind": "cursor",
+            "z": 1.2,
+            "show": [32, 132],
+            "path": [[0.82, 0.82], [0.53, 0.63]],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 28,
+          "noOverlap": [["studio_app", "studio_tag"]]
+        }
+      }
+    },
+    {
+      "id": "act8_finale_lockup",
+      "title": "Act 8 · Grand 2.5D Exhibition Finale Lockup",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 124,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "outro",
+        "style": "onda",
+        "atmo": "stage3d",
+        "cam": {
+          "zoom": [0.94, 1.03],
+          "rx": [10, 1],
+          "ry": [8, 0],
+          "pan": [[0, 0.01], [0, 0]]
+        },
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "a8_pill": "ZJU INDUSTRIAL DESIGN · EXHIBITION",
+          "a8_title": "Design in Motion.",
+          "a8_sub": "CONTINUOUS FLOW · 2.5D VERIFIED · EDITABLE",
+          "a8_author": "Yike Jin · MotionFlow",
+          "a8_school": "ADVISOR ZEJIAN LI · ZHEJIANG UNIVERSITY"
+        },
+        "layers": [
+          {
+            "id": "end_pill",
+            "kind": "pulse_pill",
+            "slot": "a8_pill",
+            "z": 0.8,
+            "show": [0, 124],
+            "center": [0.5, 0.21],
+            "fontPx": 18,
+            "color": 1
+          },
+          {
+            "id": "end_hero",
+            "kind": "title_card",
+            "slot": "a8_title",
+            "subSlot": "a8_sub",
+            "val": 1,
+            "z": 0,
+            "show": [2, 124],
+            "center": [0.5, 0.49],
+            "fontPx": 114,
+            "color": 1
+          },
+          {
+            "id": "end_credit",
+            "kind": "lower_third",
+            "slot": "a8_author",
+            "subSlot": "a8_school",
+            "z": 0.5,
+            "show": [14, 124],
+            "center": [0.33, 0.81],
+            "fontPx": 30,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["end_pill", "end_hero"], ["end_hero", "end_credit"]]
+        }
+      }
+    }
+  ]
+}

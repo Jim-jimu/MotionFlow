@@ -1,0 +1,284 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "title": "MotionFlow 30s Multi-Shot Keynote Showcase",
+  "theme": "brand_keynote",
+  "style": "onda",
+  "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+  "shots": [
+    {
+      "id": "shot_1_reveal",
+      "title": "Act I · Brand & Paradigm Reveal",
+      "transition": "depth-push",
+      "transitionFrames": 18,
+      "scene": {
+        "fps": 30,
+        "frames": 180,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "brand",
+        "style": "onda",
+        "atmo": "mesh",
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "s1_pill": "CONTINUOUS FLOW · PARALLEL GENERATION",
+          "s1_hero": "MotionFlow",
+          "s1_sub": "SPATIOTEMPORAL CONSTRAINT ENGINE",
+          "s1_quote": "Every Frame Verified.",
+          "s1_qsub": "32-STEP ODE TRAJECTORY IN T5 EMBEDDING SPACE"
+        },
+        "layers": [
+          {
+            "id": "live_pill",
+            "kind": "pulse_pill",
+            "slot": "s1_pill",
+            "show": [0, 180],
+            "center": [0.5, 0.23],
+            "fontPx": 19,
+            "color": 1
+          },
+          {
+            "id": "hero_title",
+            "kind": "title_card",
+            "slot": "s1_hero",
+            "subSlot": "s1_sub",
+            "val": 1,
+            "show": [4, 102],
+            "fadeOut": [88, 102],
+            "center": [0.5, 0.54],
+            "fontPx": 144,
+            "color": 1
+          },
+          {
+            "id": "thesis_quote",
+            "kind": "title_card",
+            "slot": "s1_quote",
+            "subSlot": "s1_qsub",
+            "val": 1,
+            "show": [94, 180],
+            "center": [0.5, 0.54],
+            "fontPx": 98,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 24,
+          "noOverlap": [["live_pill", "hero_title"], ["live_pill", "thesis_quote"]]
+        }
+      }
+    },
+    {
+      "id": "shot_2_compiler",
+      "title": "Act II · Zero-Unk MF-DSL & 1ms Compiler",
+      "transition": "glass-wipe",
+      "transitionFrames": 18,
+      "scene": {
+        "fps": 30,
+        "frames": 198,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "tech",
+        "style": "onda",
+        "atmo": "grid",
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "s2_code": "scene fps=30 frames=180 safe=0.08;\npalette #08080A #D96B82 #F2F2F4;\nlayer hero kind=title_card show=0..96;\nlayer kpi kind=stat_card val=98;\ncheck readable=24 no_overlap=hero/kpi;",
+          "s2_file": "keynote_scene.mfdsl",
+          "s2_spot_t": "Zero <unk> Loss",
+          "s2_spot_b": "T5-SAFE INTERMEDIATE DSL|Compresses layout tokens by 51% with deterministic 1ms per-frame AABB validation."
+        },
+        "layers": [
+          {
+            "id": "dsl_code",
+            "kind": "code_block",
+            "slot": "s2_code",
+            "subSlot": "s2_file",
+            "show": [0, 198],
+            "center": [0.33, 0.52],
+            "size": [0.46, 0.42],
+            "fontPx": 21,
+            "color": 1
+          },
+          {
+            "id": "dsl_spot",
+            "kind": "spotlight_card",
+            "slot": "s2_spot_t",
+            "subSlot": "s2_spot_b",
+            "show": [10, 198],
+            "center": [0.74, 0.52],
+            "size": [0.32, 0.36],
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 30,
+          "noOverlap": [["dsl_code", "dsl_spot"]]
+        }
+      }
+    },
+    {
+      "id": "shot_3_benchmark",
+      "title": "Act III · Spatiotemporal Validity Benchmark",
+      "transition": "blur",
+      "transitionFrames": 18,
+      "scene": {
+        "fps": 30,
+        "frames": 198,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "data",
+        "style": "onda",
+        "atmo": "mesh",
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "s3_pill": "CONTROLLED EVALUATION · 32 ODE STEPS",
+          "s3_pct": "%",
+          "s3_lbl": "FIRST-PASS CONSTRAINT VALIDITY",
+          "s3_models": "ELF + Guided|ELF Base|Qwen 9B|Rule Scale"
+        },
+        "layers": [
+          {
+            "id": "bench_pill",
+            "kind": "pulse_pill",
+            "slot": "s3_pill",
+            "show": [0, 198],
+            "center": [0.5, 0.2],
+            "fontPx": 19,
+            "color": 1
+          },
+          {
+            "id": "valid_stat",
+            "kind": "stat_card",
+            "slot": "s3_pct",
+            "subSlot": "s3_lbl",
+            "val": 98,
+            "show": [4, 198],
+            "center": [0.29, 0.55],
+            "fontPx": 154,
+            "color": 1
+          },
+          {
+            "id": "model_bars",
+            "kind": "onda_chart",
+            "slot": "s3_models",
+            "data": [98, 89, 72, 54],
+            "show": [10, 198],
+            "center": [0.7, 0.55],
+            "size": [0.42, 0.3],
+            "fontPx": 22,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 30,
+          "noOverlap": [["valid_stat", "model_bars"]]
+        }
+      }
+    },
+    {
+      "id": "shot_4_architecture",
+      "title": "Act IV · Batch-Parallel Multi-Shot Engine",
+      "transition": "zoom",
+      "transitionFrames": 18,
+      "scene": {
+        "fps": 30,
+        "frames": 216,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "architecture",
+        "style": "onda",
+        "atmo": "shift",
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "s4_head": "Batch-Parallel Storyboard Engine",
+          "s4_bento": "Flow Backbone::105M::Continuous T5 embedding velocity field::2|Batch Shots::5x::Simultaneous 30s multi-scene sampling*1|Verifier::1ms::Exact per-frame AABB & readable hold::1|Transitions::18f::Deterministic Onda cinema cuts at 1080p::2"
+        },
+        "layers": [
+          {
+            "id": "arch_head",
+            "kind": "blur_text",
+            "slot": "s4_head",
+            "show": [0, 216],
+            "center": [0.5, 0.19],
+            "fontPx": 56,
+            "color": 2
+          },
+          {
+            "id": "sys_bento",
+            "kind": "bento_grid",
+            "slot": "s4_bento",
+            "val": 3,
+            "show": [8, 216],
+            "center": [0.5, 0.57],
+            "size": [0.64, 0.48],
+            "fontPx": 25,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 36,
+          "noOverlap": [["arch_head", "sys_bento"]]
+        }
+      }
+    },
+    {
+      "id": "shot_5_outro",
+      "title": "Act V · Closing Identity & Studio Lockup",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 180,
+        "size": [1920, 1080],
+        "safe": 0.08,
+        "theme": "outro",
+        "style": "onda",
+        "atmo": "mesh",
+        "palette": ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
+        "slots": {
+          "s5_pill": "MOTIONFLOW STUDIO · GRADUATION EXHIBITION",
+          "s5_title": "Design in Motion.",
+          "s5_sub": "EDITABLE TIMELINE · DETERMINISTIC DELIVERY",
+          "s5_author": "Yike Jin · MotionFlow",
+          "s5_school": "ZHEJIANG UNIVERSITY · INDUSTRIAL DESIGN"
+        },
+        "layers": [
+          {
+            "id": "outro_pill",
+            "kind": "pulse_pill",
+            "slot": "s5_pill",
+            "show": [0, 180],
+            "center": [0.5, 0.23],
+            "fontPx": 19,
+            "color": 1
+          },
+          {
+            "id": "outro_title",
+            "kind": "title_card",
+            "slot": "s5_title",
+            "subSlot": "s5_sub",
+            "val": 1,
+            "show": [4, 180],
+            "center": [0.5, 0.5],
+            "fontPx": 124,
+            "color": 1
+          },
+          {
+            "id": "outro_credit",
+            "kind": "lower_third",
+            "slot": "s5_author",
+            "subSlot": "s5_school",
+            "show": [16, 180],
+            "center": [0.28, 0.83],
+            "fontPx": 32,
+            "color": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 30,
+          "noOverlap": [["outro_title", "outro_credit"]]
+        }
+      }
+    }
+  ]
+}

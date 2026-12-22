@@ -39,17 +39,21 @@ export function useOndaFonts(): void {
   const [handle] = useState(() => delayRender("Loading Onda typography (Clash Display + Space Grotesk)"));
 
   useEffect(() => {
-    let cancelled = false;
+    let settled = false;
+    const finish = () => {
+      if (!settled) {
+        settled = true;
+        continueRender(handle);
+      }
+    };
     Promise.all([ensureClashDisplayLoaded(), spaceGroteskInfo.waitUntilDone()])
-      .then(() => {
-        if (!cancelled) continueRender(handle);
-      })
+      .then(finish)
       .catch((err) => {
         console.error("Font load warning:", err);
-        if (!cancelled) continueRender(handle);
+        finish();
       });
     return () => {
-      cancelled = true;
+      finish();
     };
   }, [handle]);
 }

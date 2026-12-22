@@ -21,9 +21,19 @@ export type LayerKind =
   | "bento_grid"
   | "code_block"
   | "spotlight_card"
-  | "lower_third";
+  | "lower_third"
+  | "node_graph"
+  | "line_chart"
+  | "terminal"
+  | "code_diff"
+  | "studio_window"
+  | "progress_steps"
+  | "pie_card"
+  | "cursor"
+  | "callout"
+  | "shimmer_text";
 
-export type SceneAtmo = "none" | "mesh" | "shift" | "grid";
+export type SceneAtmo = "none" | "mesh" | "shift" | "grid" | "stage3d";
 
 export type MotionProp = "opacity" | "scale" | "x" | "y";
 export type IconShape = "none" | "circle" | "hex" | "rounded" | "ring";
@@ -38,6 +48,8 @@ export interface LayerSpec {
   shape?: IconShape;
   data?: number[];
   val?: number;
+  z?: number;
+  tilt?: [number, number];
   fade?: [number, number];
   fadeOut?: [number, number];
   center?: [number, number];
@@ -75,6 +87,13 @@ export interface ChecksSpec {
   noOverlap?: [string, string][];
 }
 
+export interface CameraSpec {
+  zoom?: [number, number];
+  rx?: [number, number];
+  ry?: [number, number];
+  pan?: [[number, number], [number, number]];
+}
+
 export interface SceneSpec {
   fps: number;
   frames: number;
@@ -83,6 +102,7 @@ export interface SceneSpec {
   theme?: string;
   style?: string;
   atmo?: SceneAtmo;
+  cam?: CameraSpec;
   palette: string[];
   slots: Record<string, string>;
   layers: LayerSpec[];
@@ -117,3 +137,54 @@ export type MotionFlowCompositionProps = {
   scene: SceneSpec;
   showDebugOverlay?: boolean;
 };
+
+export type TransitionKind =
+  | "none"
+  | "blur"
+  | "depth-push"
+  | "glass-wipe"
+  | "zoom"
+  | "cross-fade"
+  | "wipe"
+  | "slide"
+  | "dip-to-color";
+
+export interface ShotSpec {
+  id: string;
+  title?: string;
+  transition?: TransitionKind;
+  transitionFrames?: number;
+  scene: SceneSpec;
+}
+
+export interface StoryboardSpec {
+  fps: number;
+  size: [number, number];
+  title?: string;
+  theme?: string;
+  style?: string;
+  palette: string[];
+  shots: ShotSpec[];
+}
+
+export type MotionFlowStoryboardProps = {
+  storyboard: StoryboardSpec;
+  showDebugOverlay?: boolean;
+};
+
+export function computeStoryboardTotalFrames(storyboard: StoryboardSpec): number {
+  if (!storyboard.shots || storyboard.shots.length === 0) {
+    return 30;
+  }
+  let rawSum = 0;
+  let overlapSum = 0;
+  storyboard.shots.forEach((shot, idx) => {
+    rawSum += shot.scene.frames;
+    const isLast = idx === storyboard.shots.length - 1;
+    const kind = shot.transition ?? "blur";
+    if (!isLast && kind !== "none") {
+      overlapSum += Math.max(0, shot.transitionFrames ?? 18);
+    }
+  });
+  return Math.max(1, rawSum - overlapSum);
+}

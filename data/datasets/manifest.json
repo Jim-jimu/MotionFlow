@@ -1,0 +1,43 @@
+{
+  "seed": 20261222,
+  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 pure commercial/typographic/data/UI MG)",
+  "quarantine_check": {
+    "quarantined_public_eval_tasks": 80,
+    "train_eval_sample_id_overlap": 0
+  },
+  "splits": {
+    "train": 3200,
+    "val": 300,
+    "test_id": 240,
+    "test_ood": 120,
+    "test_duration_edit": 160,
+    "negatives_diagnostic": 200,
+    "c2vc_mg_single_test": 80,
+    "c2vc_mg_storyboard_test": 40
+  },
+  "token_budget_stats_train": {
+    "min": 233,
+    "p50": 340,
+    "p95": 464,
+    "max": 474,
+    "t5_max_limit": 512,
+    "zero_unk_verified": true
+  },
+  "duration_compression_baseline_audit": {
+    "180f_to_120f_total": 80,
+    "180f_to_120f_rule_scale_pass": 27,
+    "180f_to_120f_rule_scale_pass_rate": 0.3375,
+    "180f_to_90f_total": 80,
+    "180f_to_90f_rule_scale_pass": 0,
+    "180f_to_90f_rule_scale_pass_rate": 0.0,
+    "oracle_rechoreographed_pass_rate": 1.0
+  },
+  "c2vc_mg_single_category_counts": {
+    "Branding & Promotional Motion": 57,
+    "UI & Product Motion": 37,
+    "Data & Infographic Animation": 15,
+    "Kinetic Typography": 19,
+    "Explainer Motion Graphics": 10,
+    "Broadcast & Show Graphics": 1
+  }
+}

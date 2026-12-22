@@ -3,6 +3,7 @@
  */
 
 import {
+  CameraSpec,
   ChecksSpec,
   IconShape,
   KeyframeSpec,
@@ -39,6 +40,28 @@ export function formatMfDsl(scene: SceneSpec): string {
     stmts.push(`palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`);
   }
 
+  if (scene.cam) {
+    const z = scene.cam.zoom ?? [1, 1];
+    const cp = ["cam", `zoom=${fmtNum(z[0])}..${fmtNum(z[1])}`];
+    if (scene.cam.rx && (scene.cam.rx[0] !== 0 || scene.cam.rx[1] !== 0)) {
+      cp.push(`rx=${fmtNum(scene.cam.rx[0])}..${fmtNum(scene.cam.rx[1])}`);
+    }
+    if (scene.cam.ry && (scene.cam.ry[0] !== 0 || scene.cam.ry[1] !== 0)) {
+      cp.push(`ry=${fmtNum(scene.cam.ry[0])}..${fmtNum(scene.cam.ry[1])}`);
+    }
+    if (
+      scene.cam.pan &&
+      (scene.cam.pan[0][0] !== 0 ||
+        scene.cam.pan[0][1] !== 0 ||
+        scene.cam.pan[1][0] !== 0 ||
+        scene.cam.pan[1][1] !== 0)
+    ) {
+      const [p0, p1] = scene.cam.pan;
+      cp.push(`pan=${fmtNum(p0[0])},${fmtNum(p0[1])}:${fmtNum(p1[0])},${fmtNum(p1[1])}`);
+    }
+    stmts.push(cp.join(" "));
+  }
+
   for (const layer of scene.layers) {
     const lp = ["layer", layer.id, `kind=${layer.kind}`];
     if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
@@ -47,6 +70,8 @@ export function formatMfDsl(scene: SceneSpec): string {
     if (layer.shape !== undefined) lp.push(`shape=${layer.shape}`);
     if (layer.data !== undefined) lp.push(`data=${layer.data.map(fmtNum).join(",")}`);
     if (layer.val !== undefined) lp.push(`val=${fmtNum(layer.val)}`);
+    if (layer.z !== undefined) lp.push(`z=${fmtNum(layer.z)}`);
+    if (layer.tilt) lp.push(`tilt=${fmtNum(layer.tilt[0])},${fmtNum(layer.tilt[1])}`);
     lp.push(`show=${layer.show[0]}..${layer.show[1]}`);
     if (layer.fade) lp.push(`fade=${layer.fade[0]}..${layer.fade[1]}`);
     if (layer.fadeOut) lp.push(`fade_out=${layer.fadeOut[0]}..${layer.fadeOut[1]}`);
@@ -110,6 +135,14 @@ function parseRange(raw: string): [number, number] {
   return [a, b];
 }
 
+function parseFloatRange(raw: string): [number, number] {
+  const [a, b] = raw.split("..").map((v) => parseFloat(v));
+  if (Number.isNaN(a) || Number.isNaN(b)) {
+    throw new Error(`Invalid float range: ${raw}`);
+  }
+  return [a, b];
+}
+
 function parsePair(raw: string): [number, number] {
   const [a, b] = raw.split(",").map((v) => parseFloat(v));
   if (Number.isNaN(a) || Number.isNaN(b)) {
@@ -135,6 +168,7 @@ export function parseMfDsl(
   let theme: string | undefined;
   let style: string | undefined;
   let atmo: SceneAtmo | undefined;
+  let cam: CameraSpec | undefined;
   const palette: string[] = [];
   const layers: LayerSpec[] = [];
   const springs: SpringSpec[] = [];
@@ -159,6 +193,26 @@ export function parseMfDsl(
       }
     } else if (head === "palette") {
       for (const c of tokens.slice(1)) palette.push(c.toUpperCase());
+    } else if (head === "cam") {
+      const kv: Record<string, string> = {};
+      for (const tok of tokens.slice(1)) {
+        const [k, v] = tok.split("=");
+        kv[k] = v;
+      }
+      cam = {
+        zoom: kv.zoom ? parseFloatRange(kv.zoom) : [1, 1],
+        rx: kv.rx ? parseFloatRange(kv.rx) : [0, 0],
+        ry: kv.ry ? parseFloatRange(kv.ry) : [0, 0],
+        pan: kv.pan
+          ? (() => {
+              const [p0, p1] = kv.pan.split(":");
+              return [parsePair(p0), parsePair(p1)] as [[number, number], [number, number]];
+            })()
+          : [
+              [0, 0],
+              [0, 0],
+            ],
+      };
     } else if (head === "layer") {
       const id = tokens[1];
       const kv: Record<string, string> = {};
@@ -178,6 +232,8 @@ export function parseMfDsl(
       if (kv.shape) layer.shape = kv.shape as IconShape;
       if (kv.data) layer.data = kv.data.split(",").map((n) => parseFloat(n));
       if (kv.val !== undefined) layer.val = parseFloat(kv.val);
+      if (kv.z !== undefined) layer.z = parseFloat(kv.z);
+      if (kv.tilt) layer.tilt = parsePair(kv.tilt);
       if (kv.fade) layer.fade = parseRange(kv.fade);
       if (kv.fade_out) layer.fadeOut = parseRange(kv.fade_out);
       if (kv.pos) layer.center = parsePair(kv.pos);
@@ -247,6 +303,7 @@ export function parseMfDsl(
     theme,
     style,
     atmo,
+    cam,
     palette: palette.length ? palette : ["#081F47", "#408AEF", "#B6F7FF", "#FFFFFF"],
     slots: { ...slots },
     layers,

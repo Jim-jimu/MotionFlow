@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from .schema import ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
+from .schema import CameraSpec, ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
 
 T5_FORBIDDEN_CHARS = frozenset("{}<>\\~^`")
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -69,6 +69,21 @@ def format_mfdsl(scene: SceneSpec) -> str:
     if scene.palette:
         stmts.append("palette " + " ".join(c.upper() for c in scene.palette))
 
+    # 2b. optional 2.5D virtual camera rig
+    if scene.cam is not None:
+        cp = [
+            "cam",
+            f"zoom={_fmt_num(scene.cam.zoom[0])}..{_fmt_num(scene.cam.zoom[1])}",
+        ]
+        if scene.cam.rx != (0.0, 0.0):
+            cp.append(f"rx={_fmt_num(scene.cam.rx[0])}..{_fmt_num(scene.cam.rx[1])}")
+        if scene.cam.ry != (0.0, 0.0):
+            cp.append(f"ry={_fmt_num(scene.cam.ry[0])}..{_fmt_num(scene.cam.ry[1])}")
+        if scene.cam.pan != ((0.0, 0.0), (0.0, 0.0)):
+            (px0, py0), (px1, py1) = scene.cam.pan
+            cp.append(f"pan={_fmt_num(px0)},{_fmt_num(py0)}:{_fmt_num(px1)},{_fmt_num(py1)}")
+        stmts.append(" ".join(cp))
+
     # 3. layers
     for layer in scene.layers:
         lp = [
@@ -88,6 +103,10 @@ def format_mfdsl(scene: SceneSpec) -> str:
             lp.append("data=" + ",".join(_fmt_num(x) for x in layer.data))
         if layer.val is not None:
             lp.append(f"val={_fmt_num(layer.val)}")
+        if layer.z is not None:
+            lp.append(f"z={_fmt_num(layer.z)}")
+        if layer.tilt is not None:
+            lp.append(f"tilt={_fmt_num(layer.tilt[0])},{_fmt_num(layer.tilt[1])}")
         lp.append(f"show={layer.show[0]}..{layer.show[1]}")
         if layer.fade is not None:
             lp.append(f"fade={layer.fade[0]}..{layer.fade[1]}")
@@ -176,6 +195,15 @@ def _parse_range(raw: str, field_name: str, idx: int, stmt: str) -> tuple[int, i
     return (_parse_int(parts[0], field_name, idx, stmt), _parse_int(parts[1], field_name, idx, stmt))
 
 
+def _parse_float_range(raw: str, field_name: str, idx: int, stmt: str) -> tuple[float, float]:
+    if ".." not in raw:
+        raise DSLSyntaxError(f"Expected 'v0..v1' range for '{field_name}', got {raw!r}", idx, stmt)
+    parts = raw.split("..")
+    if len(parts) != 2:
+        raise DSLSyntaxError(f"Malformed float range for '{field_name}': {raw!r}", idx, stmt)
+    return (_parse_float(parts[0], field_name, idx, stmt), _parse_float(parts[1], field_name, idx, stmt))
+
+
 def _parse_pair_float(raw: str, field_name: str, idx: int, stmt: str) -> tuple[float, float]:
     parts = raw.split(",")
     if len(parts) != 2:
@@ -217,6 +245,7 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
     theme: str | None = None
     style: str | None = None
     atmo: str | None = None
+    cam: CameraSpec | None = None
     palette: list[str] = []
     layers: list[LayerSpec] = []
     springs: list[SpringSpec] = []
@@ -256,6 +285,19 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                     raise DSLSyntaxError(f"Invalid hex color {c!r} (expected #RRGGBB)", idx, stmt)
                 palette.append(c.upper())
 
+        elif head == "cam":
+            kv = _parse_kv_tokens(tokens[1:], {"zoom", "rx", "ry", "pan"}, idx, stmt)
+            zoom_v = _parse_float_range(kv["zoom"], "cam.zoom", idx, stmt) if "zoom" in kv else (1.0, 1.0)
+            rx_v = _parse_float_range(kv["rx"], "cam.rx", idx, stmt) if "rx" in kv else (0.0, 0.0)
+            ry_v = _parse_float_range(kv["ry"], "cam.ry", idx, stmt) if "ry" in kv else (0.0, 0.0)
+            pan_v = ((0.0, 0.0), (0.0, 0.0))
+            if "pan" in kv:
+                if ":" not in kv["pan"]:
+                    raise DSLSyntaxError(f"Expected 'x0,y0:x1,y1' for 'pan', got {kv['pan']!r}", idx, stmt)
+                p0_s, p1_s = kv["pan"].split(":", 1)
+                pan_v = (_parse_pair_float(p0_s, "pan.from", idx, stmt), _parse_pair_float(p1_s, "pan.to", idx, stmt))
+            cam = CameraSpec(zoom=zoom_v, rx=rx_v, ry=ry_v, pan=pan_v)
+
         elif head == "layer":
             if len(tokens) < 3:
                 raise DSLSyntaxError("Layer statement requires layer <id> and attributes", idx, stmt)
@@ -270,6 +312,8 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                 "shape",
                 "data",
                 "val",
+                "z",
+                "tilt",
                 "show",
                 "fade",
                 "fade_out",
@@ -322,6 +366,8 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                     shape=kv.get("shape"),
                     data=data_list,
                     val=_parse_float(kv["val"], "val", idx, stmt) if "val" in kv else None,
+                    z=_parse_float(kv["z"], "z", idx, stmt) if "z" in kv else None,
+                    tilt=_parse_pair_float(kv["tilt"], "tilt", idx, stmt) if "tilt" in kv else None,
                     fade=_parse_range(kv["fade"], "fade", idx, stmt) if "fade" in kv else None,
                     fade_out=_parse_range(kv["fade_out"], "fade_out", idx, stmt) if "fade_out" in kv else None,
                     center=_parse_pair_float(kv["pos"], "pos", idx, stmt) if "pos" in kv else None,
@@ -408,4 +454,5 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
         theme=theme,
         style=style,
         atmo=atmo,
+        cam=cam,
     )

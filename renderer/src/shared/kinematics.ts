@@ -13,8 +13,10 @@ import {
   SpringSpec,
 } from "./types";
 
-const DEFAULT_EDGE_ALLOWED = new Set<LayerKind>(["skyline", "train", "line"]);
+const DEFAULT_EDGE_ALLOWED = new Set<LayerKind>(["skyline", "train", "line", "cursor"]);
 const NARROW_CHARS = new Set(["i", "I", "l", "1", "|", ".", ",", ":", ";", "!", "'", "`"]);
+export const PERSPECTIVE_PX = 1300;
+export const Z_PLANE_PX = 90;
 
 export function effectiveAllowEdge(layer: LayerSpec): boolean {
   if (typeof layer.allowEdge === "boolean") {
@@ -106,7 +108,11 @@ export function defaultLayerBaseSize(
 ): [number, number] {
   const wCanvas = Math.max(1, canvasSize[0]);
   const hCanvas = Math.max(1, canvasSize[1]);
-  if (layer.kind === "text" || layer.kind === "blur_text") {
+  if (
+    layer.kind === "text" ||
+    layer.kind === "blur_text" ||
+    layer.kind === "shimmer_text"
+  ) {
     if (layer.size) return layer.size;
     const text = slots[layer.slot ?? ""] ?? layer.slot ?? "";
     return estimateTextBoxNorm(text, layer.fontPx ?? 72, canvasSize);
@@ -138,7 +144,7 @@ export function defaultLayerBaseSize(
       const label = slots[layer.slot ?? ""] ?? layer.slot ?? "LIVE";
       const px = layer.fontPx ?? 20;
       const [tw] = estimateTextBoxNorm(label, px, canvasSize);
-      return [tw + 52 / wCanvas, Math.max(44, px * 1.8) / hCanvas];
+      return [tw * 1.16 + 56 / wCanvas, Math.max(44, px * 1.8) / hCanvas];
     }
     case "onda_chart": {
       const rows = layer.data ? layer.data.length : 3;
@@ -153,6 +159,28 @@ export function defaultLayerBaseSize(
       return [0.34, 0.3];
     case "lower_third":
       return [0.36, 0.12];
+    case "node_graph":
+      return [0.46, 0.48];
+    case "line_chart":
+      return [0.46, 0.42];
+    case "terminal":
+      return [0.48, 0.38];
+    case "code_diff":
+      return [0.48, 0.38];
+    case "studio_window":
+      return [0.58, 0.54];
+    case "progress_steps":
+      return [0.62, 0.14];
+    case "pie_card":
+      return [0.28, 0.34];
+    case "cursor":
+      return [0.04, 0.06];
+    case "callout": {
+      const label = slots[layer.slot ?? ""] ?? layer.slot ?? "NOTE";
+      const px = layer.fontPx ?? 20;
+      const [tw] = estimateTextBoxNorm(label, px, canvasSize);
+      return [Math.max(0.14, tw + 40 / wCanvas), Math.max(46, px * 2.1) / hCanvas];
+    }
     case "skyline":
       return [1.0, 0.56];
     case "train":
@@ -202,6 +230,107 @@ export function aabbIntersects(a: AABB, b: AABB, eps = 1e-6): boolean {
   );
 }
 
+export interface EvaluatedCameraState {
+  zoom: number;
+  rx: number;
+  ry: number;
+  panX: number;
+  panY: number;
+}
+
+export function evaluateCameraAtFrame(
+  frame: number,
+  scene: SceneSpec
+): EvaluatedCameraState {
+  if (!scene.cam) {
+    return { zoom: 1, rx: 0, ry: 0, panX: 0, panY: 0 };
+  }
+  const zoomRange = scene.cam.zoom ?? [1, 1];
+  const rxRange = scene.cam.rx ?? [0, 0];
+  const ryRange = scene.cam.ry ?? [0, 0];
+  const panRange = scene.cam.pan ?? [
+    [0, 0],
+    [0, 0],
+  ];
+  const prog = Math.max(0, Math.min(1, frame / Math.max(1, scene.frames - 1)));
+  const rotProg = 1 - Math.pow(1 - prog, 2.2);
+  const dollyProg = 0.35 * prog + 0.65 * rotProg;
+  return {
+    zoom: zoomRange[0] + (zoomRange[1] - zoomRange[0]) * dollyProg,
+    rx: rxRange[0] + (rxRange[1] - rxRange[0]) * rotProg,
+    ry: ryRange[0] + (ryRange[1] - ryRange[0]) * rotProg,
+    panX: panRange[0][0] + (panRange[1][0] - panRange[0][0]) * dollyProg,
+    panY: panRange[0][1] + (panRange[1][1] - panRange[0][1]) * dollyProg,
+  };
+}
+
+export function project25dAabb(
+  cx: number,
+  cy: number,
+  effW: number,
+  effH: number,
+  layer: LayerSpec,
+  scene: SceneSpec,
+  frame: number
+): AABB {
+  if (!scene.cam && layer.z === undefined && !layer.tilt) {
+    return {
+      xMin: cx - effW / 2,
+      yMin: cy - effH / 2,
+      xMax: cx + effW / 2,
+      yMax: cy + effH / 2,
+    };
+  }
+  const wPx = Math.max(1, scene.size[0]);
+  const hPx = Math.max(1, scene.size[1]);
+  const cam = evaluateCameraAtFrame(frame, scene);
+  const totRx = ((cam.rx + (layer.tilt?.[0] ?? 0)) * Math.PI) / 180;
+  const totRy = ((cam.ry + (layer.tilt?.[1] ?? 0)) * Math.PI) / 180;
+  const zPx = (layer.z ?? 0) * Z_PLANE_PX;
+  const panXPx = cam.panX * wPx;
+  const panYPx = cam.panY * hPx;
+
+  const cosX = Math.cos(totRx);
+  const sinX = Math.sin(totRx);
+  const cosY = Math.cos(totRy);
+  const sinY = Math.sin(totRy);
+
+  const x0Px = (cx - effW / 2) * wPx - wPx / 2;
+  const x1Px = (cx + effW / 2) * wPx - wPx / 2;
+  const y0Px = (cy - effH / 2) * hPx - hPx / 2;
+  const y1Px = (cy + effH / 2) * hPx - hPx / 2;
+
+  const corners: [number, number][] = [
+    [x0Px, y0Px],
+    [x1Px, y0Px],
+    [x1Px, y1Px],
+    [x0Px, y1Px],
+  ];
+  let xMin = Infinity;
+  let yMin = Infinity;
+  let xMax = -Infinity;
+  let yMax = -Infinity;
+  for (const [u, v] of corners) {
+    const rx1 = u * cosY;
+    const ry1 = v;
+    const rz1 = -u * sinY;
+    const rx2 = rx1;
+    const ry2 = ry1 * cosX - rz1 * sinX;
+    const rz2 = ry1 * sinX + rz1 * cosX;
+    const tx = rx2 * cam.zoom + panXPx;
+    const ty = ry2 * cam.zoom + panYPx;
+    const tz = rz2 + zPx;
+    const wDiv = Math.max(0.2, 1 - tz / PERSPECTIVE_PX);
+    const sx = (wPx / 2 + tx / wDiv) / wPx;
+    const sy = (hPx / 2 + ty / wDiv) / hPx;
+    if (sx < xMin) xMin = sx;
+    if (sx > xMax) xMax = sx;
+    if (sy < yMin) yMin = sy;
+    if (sy > yMax) yMax = sy;
+  }
+  return { xMin, yMin, xMax, yMax };
+}
+
 export function evaluateLayerAtFrame(
   frame: number,
   layer: LayerSpec,
@@ -228,8 +357,14 @@ export function evaluateLayerAtFrame(
   let [cx, cy] = defaultLayerCenter(layer);
   if (layer.path) {
     const [[x0, y0], [x1, y1]] = layer.path;
-    const span = Math.max(1, end - start);
-    const prog = (frame - start) / span;
+    let prog: number;
+    if (layer.kind === "cursor") {
+      const rawP = Math.min(1, Math.max(0, (frame - start) / 22));
+      prog = 1 - Math.pow(1 - rawP, 3);
+    } else {
+      const span = Math.max(1, end - start);
+      prog = (frame - start) / span;
+    }
     cx = x0 + (x1 - x0) * prog;
     cy = y0 + (y1 - y0) * prog;
   }
@@ -245,6 +380,16 @@ export function evaluateLayerAtFrame(
     "code_block",
     "spotlight_card",
     "lower_third",
+    "node_graph",
+    "line_chart",
+    "terminal",
+    "code_diff",
+    "studio_window",
+    "progress_steps",
+    "pie_card",
+    "cursor",
+    "callout",
+    "shimmer_text",
   ]);
   if (layer.fade) {
     const [fi0, fi1] = layer.fade;
@@ -285,12 +430,7 @@ export function evaluateLayerAtFrame(
   const [baseW, baseH] = defaultLayerBaseSize(layer, scene.slots, scene.size);
   const effW = Math.max(0, baseW * Math.max(0, scale));
   const effH = Math.max(0, baseH * Math.max(0, scale));
-  const bbox: AABB = {
-    xMin: cx - effW / 2,
-    yMin: cy - effH / 2,
-    xMax: cx + effW / 2,
-    yMax: cy + effH / 2,
-  };
+  const bbox: AABB = project25dAabb(cx, cy, effW, effH, layer, scene, frame);
   const visible = opacity > 0.05 && effW > 0 && effH > 0;
   const safeMin = scene.safe;
   const safeMax = 1.0 - scene.safe;

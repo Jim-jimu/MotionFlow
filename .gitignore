@@ -19,6 +19,8 @@ build/
 out/*.mp4
 out/*.webm
 results/renders/
+data/raw/
+data/datasets/*.jsonl
 
 # Large model weights & temporary scratch (persist weights to HF Hub / Google Drive, keep best local)
 checkpoints/

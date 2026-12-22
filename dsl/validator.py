@@ -20,7 +20,9 @@ from .schema import (
     ALLOWED_LAYER_KINDS,
     ALLOWED_MOTION_PROPS,
     ALLOWED_SHAPES,
+    ALLOWED_TRANSITIONS,
     SceneSpec,
+    StoryboardSpec,
 )
 
 TEXT_BEARING_KINDS = frozenset(
@@ -39,18 +41,36 @@ TEXT_BEARING_KINDS = frozenset(
         "code_block",
         "spotlight_card",
         "lower_third",
+        "node_graph",
+        "line_chart",
+        "terminal",
+        "code_diff",
+        "studio_window",
+        "progress_steps",
+        "pie_card",
+        "callout",
+        "shimmer_text",
     }
 )
 INTRINSIC_REVEAL_FRAMES: dict[str, int] = {
     "pulse_pill": 12,
+    "callout": 14,
+    "shimmer_text": 14,
     "blur_text": 18,
+    "pie_card": 18,
     "lower_third": 20,
     "spotlight_card": 20,
+    "studio_window": 20,
+    "progress_steps": 20,
     "code_block": 22,
+    "code_diff": 22,
+    "terminal": 22,
+    "node_graph": 22,
+    "line_chart": 24,
     "bento_grid": 24,
     "title_card": 24,
     "onda_chart": 28,
-    "stat_card": 30,
+    "stat_card": 28,
 }
 
 
@@ -116,6 +136,11 @@ def validate_scene(
         issues.append(ValidationIssue("syntax", "INVALID_SAFE_MARGIN", f"Invalid safe margin={scene.safe}"))
     if scene.atmo is not None and scene.atmo not in ALLOWED_ATMOS:
         issues.append(ValidationIssue("syntax", "UNKNOWN_ATMO", f"Unknown scene atmo={scene.atmo!r}"))
+    if scene.cam is not None:
+        if not (0.5 <= scene.cam.zoom[0] <= 1.8 and 0.5 <= scene.cam.zoom[1] <= 1.8):
+            issues.append(ValidationIssue("spatial", "INVALID_CAMERA_ZOOM", f"Camera zoom={scene.cam.zoom} outside [0.5, 1.8]"))
+        if any(abs(a) > 35.0 for a in (*scene.cam.rx, *scene.cam.ry)):
+            issues.append(ValidationIssue("spatial", "INVALID_CAMERA_TILT", f"Camera rx/ry exceeds 35 deg safe perspective limit"))
 
     if not scene.palette:
         issues.append(ValidationIssue("syntax", "EMPTY_PALETTE", "Palette cannot be empty"))
@@ -208,7 +233,22 @@ def validate_scene(
                 )
             )
 
-        if layer.kind in ("text", "metric", "blur_text", "title_card", "bento_grid", "code_block", "spotlight_card", "lower_third") and not layer.slot:
+        if layer.kind in (
+            "text",
+            "metric",
+            "blur_text",
+            "shimmer_text",
+            "title_card",
+            "bento_grid",
+            "code_block",
+            "code_diff",
+            "terminal",
+            "studio_window",
+            "progress_steps",
+            "callout",
+            "spotlight_card",
+            "lower_third",
+        ) and not layer.slot:
             issues.append(
                 ValidationIssue(
                     "syntax",
@@ -226,13 +266,13 @@ def validate_scene(
                     layers=[layer.id],
                 )
             )
-        if layer.kind in ("chart", "onda_chart"):
-            if not layer.data or len(layer.data) < 2 or len(layer.data) > 10:
+        if layer.kind in ("chart", "onda_chart", "line_chart"):
+            if not layer.data or len(layer.data) < 2 or len(layer.data) > 12:
                 issues.append(
                     ValidationIssue(
                         "syntax",
                         "INVALID_CHART_DATA",
-                        f"Chart layer '{layer.id}' requires 2..10 numeric values in 'data'",
+                        f"Chart layer '{layer.id}' requires 2..12 numeric values in 'data'",
                         layers=[layer.id],
                     )
                 )
@@ -509,3 +549,92 @@ def validate_mfdsl(
         )
         return None, ValidationReport(valid=False, issues=[issue])
     return scene, validate_scene(scene, required_slots=required_slots)
+
+
+def validate_storyboard(storyboard: StoryboardSpec) -> ValidationReport:
+    """Validates a multi-shot `StoryboardSpec` (global timing/transitions + per-shot spatiotemporal checks)."""
+    issues: list[ValidationIssue] = []
+
+    if storyboard.fps <= 0 or storyboard.fps > 120:
+        issues.append(ValidationIssue("syntax", "INVALID_FPS", f"Invalid storyboard fps={storyboard.fps}"))
+    if not storyboard.shots:
+        issues.append(ValidationIssue("syntax", "NO_SHOTS", "Storyboard must contain at least one shot"))
+        return ValidationReport(valid=False, issues=issues)
+
+    seen_shot_ids: set[str] = set()
+    shot_reports: dict[str, Any] = {}
+    global_cursor = 0
+
+    for idx, shot in enumerate(storyboard.shots):
+        is_last = idx == len(storyboard.shots) - 1
+        if shot.id in seen_shot_ids:
+            issues.append(ValidationIssue("syntax", "DUPLICATE_SHOT_ID", f"Duplicate shot id '{shot.id}'"))
+        seen_shot_ids.add(shot.id)
+
+        if shot.scene.fps != storyboard.fps:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "MISMATCHED_SHOT_FPS",
+                    f"Shot '{shot.id}' fps={shot.scene.fps} != storyboard fps={storyboard.fps}",
+                )
+            )
+        if shot.scene.size != storyboard.size:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "MISMATCHED_SHOT_SIZE",
+                    f"Shot '{shot.id}' size={shot.scene.size} != storyboard size={storyboard.size}",
+                )
+            )
+        if shot.transition not in ALLOWED_TRANSITIONS:
+            issues.append(
+                ValidationIssue(
+                    "syntax",
+                    "UNKNOWN_TRANSITION",
+                    f"Shot '{shot.id}' uses unsupported transition '{shot.transition}'",
+                )
+            )
+
+        t_frames = shot.effective_transition_frames(is_last=is_last)
+        if not is_last and t_frames > 0:
+            next_shot = storyboard.shots[idx + 1]
+            max_allowed = min(shot.scene.frames, next_shot.scene.frames) // 2
+            if t_frames > max_allowed:
+                issues.append(
+                    ValidationIssue(
+                        "temporal",
+                        "TRANSITION_TOO_LONG",
+                        (
+                            f"Transition after shot '{shot.id}' ({t_frames}f) exceeds half of adjacent shot duration "
+                            f"(max {max_allowed}f)"
+                        ),
+                        first_frame=global_cursor + max(0, shot.scene.frames - t_frames),
+                    )
+                )
+
+        sub_report = validate_scene(shot.scene)
+        shot_reports[shot.id] = sub_report.to_dict()
+        for sub_issue in sub_report.issues:
+            issues.append(
+                ValidationIssue(
+                    category=sub_issue.category,
+                    code=sub_issue.code,
+                    message=f"[Shot {shot.id}] {sub_issue.message}",
+                    first_frame=(global_cursor + sub_issue.first_frame) if sub_issue.first_frame is not None else None,
+                    frame_count=sub_issue.frame_count,
+                    layers=[f"{shot.id}:{lid}" for lid in sub_issue.layers],
+                )
+            )
+
+        global_cursor += shot.scene.frames - t_frames
+
+    metrics = {
+        "shotCount": len(storyboard.shots),
+        "totalFrames": storyboard.total_frames,
+        "durationSec": storyboard.duration_sec,
+        "transitionOverlapFrames": storyboard.transition_overlap_frames,
+        "totalLayers": sum(len(s.scene.layers) for s in storyboard.shots),
+        "shots": shot_reports,
+    }
+    return ValidationReport(valid=len(issues) == 0, issues=issues, metrics=metrics)

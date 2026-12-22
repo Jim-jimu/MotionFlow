@@ -10,12 +10,15 @@ from pathlib import Path
 from dsl import (
     SceneSpec,
     SpringSpec,
+    StoryboardSpec,
     assert_t5_safe,
     format_mfdsl,
     parse_mfdsl,
     scale_scene_duration,
+    scale_storyboard_duration,
     validate_mfdsl,
     validate_scene,
+    validate_storyboard,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +28,8 @@ BATTERY_SAMPLE_PATH = SAMPLES_DIR / "battery_launch_6s.json"
 DATA_STORY_SAMPLE_PATH = SAMPLES_DIR / "ai_data_story_6s.json"
 ONDA_TRAILER_PATH = SAMPLES_DIR / "onda_motionflow_6s.json"
 ONDA_ENDURANCE_PATH = SAMPLES_DIR / "onda_endurance_6s.json"
+ONDA_KEYNOTE_30S_PATH = SAMPLES_DIR / "onda_keynote_30s.json"
+ONDA_KEYNOTE_25D_30S_PATH = SAMPLES_DIR / "onda_keynote_25d_30s.json"
 
 
 class TestMotionFlowDSLAndValidator(unittest.TestCase):
@@ -221,6 +226,47 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         bad_report = validate_scene(broken)
         self.assertFalse(bad_report.valid)
         self.assertTrue(any(i.code == "FORBIDDEN_OVERLAP" for i in bad_report.issues))
+
+    def test_30s_multishot_storyboard_validation_and_duration_scaling(self) -> None:
+        raw = json.loads(ONDA_KEYNOTE_30S_PATH.read_text(encoding="utf-8"))
+        sb = StoryboardSpec.from_dict(raw)
+        self.assertEqual(len(sb.shots), 5)
+        self.assertEqual(sb.total_frames, 900)
+        self.assertEqual(sb.duration_sec, 30.0)
+
+        report = validate_storyboard(sb)
+        self.assertTrue(report.valid, msg=f"30s keynote storyboard failed: {report.to_dict()}")
+
+        # Verify every shot compiles losslessly to T5-safe single-line MF-DSL
+        for shot in sb.shots:
+            dsl_text = format_mfdsl(shot.scene)
+            assert_t5_safe(dsl_text)
+            roundtrip = parse_mfdsl(dsl_text, slots=shot.scene.slots)
+            self.assertEqual(roundtrip.to_dict(), shot.scene.to_dict())
+
+        # Compress 30s (900f) -> 20s (600f) with exact frame conservation
+        sb_20s = scale_storyboard_duration(sb, 600)
+        self.assertEqual(sb_20s.total_frames, 600)
+        report_20s = validate_storyboard(sb_20s)
+        self.assertTrue(report_20s.valid, msg=f"Scaled 20s storyboard failed: {report_20s.to_dict()}")
+
+    def test_25d_8act_spatial_storyboard_projection_and_roundtrip(self) -> None:
+        raw = json.loads(ONDA_KEYNOTE_25D_30S_PATH.read_text(encoding="utf-8"))
+        sb = StoryboardSpec.from_dict(raw)
+        self.assertEqual(len(sb.shots), 8)
+        self.assertEqual(sb.total_frames, 900)
+        self.assertEqual(sb.duration_sec, 30.0)
+
+        report = validate_storyboard(sb)
+        self.assertTrue(report.valid, msg=f"2.5D 8-act keynote failed: {report.to_dict()}")
+
+        for shot in sb.shots:
+            self.assertIsNotNone(shot.scene.cam)
+            dsl_text = format_mfdsl(shot.scene)
+            assert_t5_safe(dsl_text)
+            self.assertIn("cam zoom=", dsl_text)
+            roundtrip = parse_mfdsl(dsl_text, slots=shot.scene.slots)
+            self.assertEqual(roundtrip.to_dict(), shot.scene.to_dict())
 
 
 if __name__ == "__main__":

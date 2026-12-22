@@ -10,7 +10,10 @@ import copy
 import math
 from dataclasses import dataclass
 
-from .schema import KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
+from .schema import CameraSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec, StoryboardSpec
+
+PERSPECTIVE_PX = 1300.0
+Z_PLANE_PX = 90.0
 
 
 @dataclass(frozen=True)
@@ -129,7 +132,7 @@ def estimate_text_box_norm(text: str, font_px: int, canvas_size: tuple[int, int]
 
 def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size: tuple[int, int]) -> tuple[float, float]:
     w_canvas, h_canvas = max(1, canvas_size[0]), max(1, canvas_size[1])
-    if layer.kind in ("text", "blur_text"):
+    if layer.kind in ("text", "blur_text", "shimmer_text"):
         text = slots.get(layer.slot or "", layer.slot or "")
         px = layer.font_px or 72
         auto_w, auto_h = estimate_text_box_norm(text, px, canvas_size)
@@ -163,7 +166,7 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         label = slots.get(layer.slot or "", layer.slot or "LIVE")
         px = layer.font_px or 20
         tw, _ = estimate_text_box_norm(label, px, canvas_size)
-        return (tw + 52.0 / w_canvas, max(44.0, px * 1.8) / h_canvas)
+        return (tw * 1.16 + 56.0 / w_canvas, max(44.0, px * 1.8) / h_canvas)
     if layer.kind == "onda_chart":
         rows = len(layer.data) if layer.data else 3
         h_px = rows * 52 + 24
@@ -176,6 +179,27 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         return (0.34, 0.30)
     if layer.kind == "lower_third":
         return (0.36, 0.12)
+    if layer.kind == "node_graph":
+        return (0.46, 0.48)
+    if layer.kind == "line_chart":
+        return (0.46, 0.42)
+    if layer.kind == "terminal":
+        return (0.48, 0.38)
+    if layer.kind == "code_diff":
+        return (0.48, 0.38)
+    if layer.kind == "studio_window":
+        return (0.58, 0.54)
+    if layer.kind == "progress_steps":
+        return (0.62, 0.14)
+    if layer.kind == "pie_card":
+        return (0.28, 0.34)
+    if layer.kind == "cursor":
+        return (0.04, 0.06)
+    if layer.kind == "callout":
+        label = slots.get(layer.slot or "", layer.slot or "NOTE")
+        px = layer.font_px or 20
+        tw, _ = estimate_text_box_norm(label, px, canvas_size)
+        return (max(0.14, tw + 40.0 / w_canvas), max(46.0, px * 2.1) / h_canvas)
     if layer.kind == "skyline":
         return (1.0, 0.56)
     if layer.kind == "train":
@@ -219,6 +243,77 @@ def default_layer_center(layer: LayerSpec) -> tuple[float, float]:
     return (0.5, 0.5)
 
 
+def evaluate_camera_at_frame(frame: int, scene: SceneSpec) -> tuple[float, float, float, float, float]:
+    """Evaluates continuous 2.5D virtual camera `(zoom, rx_deg, ry_deg, pan_x, pan_y)` at `frame`."""
+    cam: CameraSpec | None = scene.cam
+    if cam is None:
+        return (1.0, 0.0, 0.0, 0.0, 0.0)
+    prog = max(0.0, min(1.0, frame / max(1, scene.frames - 1)))
+    rot_prog = 1.0 - math.pow(1.0 - prog, 2.2)
+    dolly_prog = 0.35 * prog + 0.65 * rot_prog
+    zoom = cam.zoom[0] + (cam.zoom[1] - cam.zoom[0]) * dolly_prog
+    rx = cam.rx[0] + (cam.rx[1] - cam.rx[0]) * rot_prog
+    ry = cam.ry[0] + (cam.ry[1] - cam.ry[0]) * rot_prog
+    pan_x = cam.pan[0][0] + (cam.pan[1][0] - cam.pan[0][0]) * dolly_prog
+    pan_y = cam.pan[0][1] + (cam.pan[1][1] - cam.pan[0][1]) * dolly_prog
+    return (zoom, rx, ry, pan_x, pan_y)
+
+
+def project_25d_aabb(
+    cx: float,
+    cy: float,
+    eff_w: float,
+    eff_h: float,
+    layer: LayerSpec,
+    scene: SceneSpec,
+    frame: int,
+) -> AABB:
+    """Projects a 2.5D planar layer's 4 corners through W3C CSS 3D rotation + perspective(1300px) onto screen space."""
+    if scene.cam is None and layer.z is None and layer.tilt is None:
+        return AABB(cx - eff_w / 2.0, cy - eff_h / 2.0, cx + eff_w / 2.0, cy + eff_h / 2.0)
+
+    w_px = float(max(1, scene.size[0]))
+    h_px = float(max(1, scene.size[1]))
+    zoom, cam_rx, cam_ry, pan_x, pan_y = evaluate_camera_at_frame(frame, scene)
+    tot_rx = math.radians(cam_rx + (layer.tilt[0] if layer.tilt else 0.0))
+    tot_ry = math.radians(cam_ry + (layer.tilt[1] if layer.tilt else 0.0))
+    z_px = (layer.z if layer.z is not None else 0.0) * Z_PLANE_PX
+    pan_x_px = pan_x * w_px
+    pan_y_px = pan_y * h_px
+
+    cos_x, sin_x = math.cos(tot_rx), math.sin(tot_rx)
+    cos_y, sin_y = math.cos(tot_ry), math.sin(tot_ry)
+
+    x0_px = (cx - eff_w / 2.0) * w_px - w_px / 2.0
+    x1_px = (cx + eff_w / 2.0) * w_px - w_px / 2.0
+    y0_px = (cy - eff_h / 2.0) * h_px - h_px / 2.0
+    y1_px = (cy + eff_h / 2.0) * h_px - h_px / 2.0
+
+    xs: list[float] = []
+    ys: list[float] = []
+    for u, v in ((x0_px, y0_px), (x1_px, y0_px), (x1_px, y1_px), (x0_px, y1_px)):
+        # 1. rotateY(tot_ry)
+        rx1 = u * cos_y
+        ry1 = v
+        rz1 = -u * sin_y
+        # 2. rotateX(tot_rx)
+        rx2 = rx1
+        ry2 = ry1 * cos_x - rz1 * sin_x
+        rz2 = ry1 * sin_x + rz1 * cos_x
+        # 3. scale(zoom) + translate3d(pan_x_px, pan_y_px, z_px)
+        tx = rx2 * zoom + pan_x_px
+        ty = ry2 * zoom + pan_y_px
+        tz = rz2 + z_px
+        # 4. perspective(1300px)
+        w_div = max(0.2, 1.0 - tz / PERSPECTIVE_PX)
+        sx = (w_px / 2.0 + tx / w_div) / w_px
+        sy = (h_px / 2.0 + ty / w_div) / h_px
+        xs.append(sx)
+        ys.append(sy)
+
+    return AABB(min(xs), min(ys), max(xs), max(ys))
+
+
 def evaluate_layer_at_frame(
     frame: int,
     layer: LayerSpec,
@@ -234,8 +329,12 @@ def evaluate_layer_at_frame(
     cx, cy = default_layer_center(layer)
     if layer.path is not None:
         (x0, y0), (x1, y1) = layer.path
-        span = max(1, end - start)
-        prog = (frame - start) / span
+        if layer.kind == "cursor":
+            raw_p = min(1.0, max(0.0, (frame - start) / 22.0))
+            prog = 1.0 - math.pow(1.0 - raw_p, 3.0)
+        else:
+            span = max(1, end - start)
+            prog = (frame - start) / span
         cx = x0 + (x1 - x0) * prog
         cy = y0 + (y1 - y0) * prog
 
@@ -250,6 +349,16 @@ def evaluate_layer_at_frame(
         "code_block",
         "spotlight_card",
         "lower_third",
+        "node_graph",
+        "line_chart",
+        "terminal",
+        "code_diff",
+        "studio_window",
+        "progress_steps",
+        "pie_card",
+        "cursor",
+        "callout",
+        "shimmer_text",
     }
     if layer.fade is not None:
         fi0, fi1 = layer.fade
@@ -297,7 +406,7 @@ def evaluate_layer_at_frame(
     base_w, base_h = default_layer_base_size(layer, scene.slots, scene.size)
     eff_w = max(0.0, base_w * max(0.0, scale))
     eff_h = max(0.0, base_h * max(0.0, scale))
-    bbox = AABB(cx - eff_w / 2.0, cy - eff_h / 2.0, cx + eff_w / 2.0, cy + eff_h / 2.0)
+    bbox = project_25d_aabb(cx, cy, eff_w, eff_h, layer, scene, frame)
     visible = opacity > 0.05 and eff_w > 0.0 and eff_h > 0.0
 
     return FrameLayerState(
@@ -374,5 +483,42 @@ def scale_scene_duration(scene: SceneSpec, new_frames: int) -> SceneSpec:
             if scaled_f[i] < scaled_f[i - 1]:
                 scaled_f[i] = scaled_f[i - 1]
         kf.frames = scaled_f
+
+    return out
+
+
+def scale_storyboard_duration(storyboard: StoryboardSpec, new_total_frames: int) -> StoryboardSpec:
+    """Proportionally scales a multi-shot storyboard while preserving exact total_frames conservation."""
+    if new_total_frames <= 0:
+        raise ValueError("new_total_frames must be positive")
+    if not storyboard.shots:
+        raise ValueError("storyboard must contain at least one shot")
+
+    out = copy.deepcopy(storyboard)
+    cur_total = storyboard.total_frames
+    ratio = new_total_frames / max(1, cur_total)
+
+    # Scale transition overlap gently (clamped between 8 and 24 frames so cuts stay crisp)
+    for idx, shot in enumerate(out.shots):
+        if idx < len(out.shots) - 1 and shot.transition != "none":
+            shot.transition_frames = max(8, min(24, round(shot.transition_frames * max(0.65, min(1.2, ratio)))))
+        else:
+            shot.transition_frames = 0
+
+    overlap_sum = out.transition_overlap_frames
+    required_raw_sum = new_total_frames + overlap_sum
+    old_raw_sum = sum(s.scene.frames for s in storyboard.shots)
+
+    allocated = [
+        max(36, round(s.scene.frames * required_raw_sum / max(1, old_raw_sum)))
+        for s in storyboard.shots
+    ]
+    diff = required_raw_sum - sum(allocated)
+    if diff != 0:
+        longest_idx = max(range(len(allocated)), key=lambda i: allocated[i])
+        allocated[longest_idx] = max(36, allocated[longest_idx] + diff)
+
+    for shot, target_frames in zip(out.shots, allocated):
+        shot.scene = scale_scene_duration(shot.scene, target_frames)
 
     return out

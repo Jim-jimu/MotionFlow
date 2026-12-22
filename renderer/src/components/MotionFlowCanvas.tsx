@@ -18,7 +18,13 @@ import {
   Vignette,
   vignetteSchema,
 } from "../onda/registry/components/vignette/Vignette";
-import { aabbIntersects, evaluateLayerAtFrame } from "../shared/kinematics";
+import {
+  aabbIntersects,
+  evaluateCameraAtFrame,
+  evaluateLayerAtFrame,
+  PERSPECTIVE_PX,
+  Z_PLANE_PX,
+} from "../shared/kinematics";
 import {
   FrameLayerState,
   LayerKind,
@@ -47,6 +53,16 @@ const ONDA_KINDS = new Set<LayerKind>([
   "code_block",
   "spotlight_card",
   "lower_third",
+  "node_graph",
+  "line_chart",
+  "terminal",
+  "code_diff",
+  "studio_window",
+  "progress_steps",
+  "pie_card",
+  "cursor",
+  "callout",
+  "shimmer_text",
 ]);
 
 function resolveColor(palette: string[], index: number | undefined, fallback: string): string {
@@ -76,6 +92,8 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   for (const layer of scene.layers) {
     states[layer.id] = evaluateLayerAtFrame(frame, layer, scene);
   }
+  const camState = evaluateCameraAtFrame(frame, scene);
+  const has25DCam = Boolean(scene.cam);
 
   const collidingIds = new Set<string>();
   const activePairs: string[] = [];
@@ -271,6 +289,77 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
           />
         </>
       )}
+      {scene.atmo === "stage3d" && (
+        <>
+          <MeshGradient
+            {...meshGradientSchema.parse({
+              colors: [primaryColor, "#1D2233", "#111118"],
+              background: bgColor,
+              opacity: 0.28,
+              speed: 0.65,
+              seed: 19,
+            })}
+          />
+          {/* Continuous receding 3D perspective architectural floor & ceiling grid */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              perspective: "900px",
+              perspectiveOrigin: "50% 50%",
+              overflow: "hidden",
+              pointerEvents: "none",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                left: "-30%",
+                width: "160%",
+                top: "46%",
+                height: "95%",
+                transformOrigin: "50% 0%",
+                transform: `rotateX(${(66 + camState.rx * 0.35).toFixed(2)}deg) rotateZ(${(-camState.ry * 0.35).toFixed(2)}deg)`,
+                backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, ${primaryColor}26 1px, transparent 1px)`,
+                backgroundSize: "76px 76px",
+                backgroundPosition: `${(camState.panX * -240).toFixed(1)}px ${((frame * 1.8) % 76).toFixed(1)}px`,
+                WebkitMaskImage:
+                  "radial-gradient(ellipse 68% 75% at 50% 15%, rgba(0,0,0,0.95) 10%, transparent 78%)",
+                maskImage:
+                  "radial-gradient(ellipse 68% 75% at 50% 15%, rgba(0,0,0,0.95) 10%, transparent 78%)",
+              }}
+            />
+          </div>
+          {/* Restrained cinema viewport corner reticles & live 2.5D camera telemetry */}
+          <div
+            style={{
+              position: "absolute",
+              inset: "34px 44px",
+              pointerEvents: "none",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              opacity: 0.34,
+              fontFamily: "ui-monospace, Menlo, monospace",
+              fontSize: 12,
+              color: dimTextColor,
+              letterSpacing: "0.08em",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>+ MF-2.5D STAGE</span>
+              <span>
+                CAM {camState.zoom.toFixed(2)}X · PITCH {camState.rx.toFixed(1)}° · YAW{" "}
+                {camState.ry.toFixed(1)}° +
+              </span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>+ SAFE {(scene.safe * 100).toFixed(0)}% LOCKED</span>
+              <span>F{String(frame).padStart(3, "0")} · 30FPS +</span>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Legacy decorative beams only when non-Onda classic scene */}
       {!isOndaScene && (
@@ -352,11 +441,42 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
                 primaryTextColor={isOndaScene ? accentColor : "#F2F2F4"}
                 dimTextColor={dimTextColor}
                 widthPx={st.baseWidth * W}
+                heightPx={st.baseHeight * H}
               />
             ) : (
               renderLegacyLayerContent(layer, st)
             )}
           </div>
+        );
+
+        const use3dPlane =
+          has25DCam || layer.z !== undefined || Boolean(layer.tilt);
+        const zPx = (layer.z ?? 0) * Z_PLANE_PX;
+        const totRx = camState.rx + (layer.tilt?.[0] ?? 0);
+        const totRy = camState.ry + (layer.tilt?.[1] ?? 0);
+        const stageWrappedNode = use3dPlane ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              perspective: `${PERSPECTIVE_PX}px`,
+              perspectiveOrigin: "50% 50%",
+              pointerEvents: "none",
+            }}
+          >
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                transformOrigin: "50% 50%",
+                transform: `translate3d(${(camState.panX * W).toFixed(2)}px, ${(camState.panY * H).toFixed(2)}px, ${zPx.toFixed(2)}px) scale(${camState.zoom.toFixed(4)}) rotateX(${totRx.toFixed(3)}deg) rotateY(${totRy.toFixed(3)}deg)`,
+              }}
+            >
+              {boxNode}
+            </div>
+          </div>
+        ) : (
+          boxNode
         );
 
         if (isOnda) {
@@ -367,12 +487,12 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               durationInFrames={Math.max(1, layer.show[1] - layer.show[0])}
               layout="none"
             >
-              {boxNode}
+              {stageWrappedNode}
             </Sequence>
           );
         }
 
-        return <React.Fragment key={layer.id}>{boxNode}</React.Fragment>;
+        return <React.Fragment key={layer.id}>{stageWrappedNode}</React.Fragment>;
       })}
 
       {/* Onda edge vignette for cinematic framing */}
