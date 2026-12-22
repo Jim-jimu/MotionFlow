@@ -1,11 +1,13 @@
 {
-  "version": "2.0-multistyle-compositional",
+  "version": "3.0-natural-language-slotfree",
   "seed": 20261222,
-  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain bilingual generator",
+  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English natural-language generator",
   "quarantine_check": {
     "quarantined_public_eval_tasks": 80,
     "train_eval_sample_id_overlap": 0,
-    "family_id_leakage_in_condition": false
+    "family_id_leakage_in_condition": false,
+    "pseudo_code_cond_prefix_count": 0,
+    "external_slot_dependency_count": 0
   },
   "splits": {
     "train": 4800,
@@ -19,20 +21,20 @@
   },
   "diversity_metrics_train": {
     "style_distribution": {
-      "blueprint": 380,
-      "riso": 416,
-      "bauhaus": 1078,
-      "onda": 944,
-      "swiss": 579,
-      "keynote": 1021,
-      "ink": 323,
-      "classic": 59
+      "keynote": 983,
+      "onda": 957,
+      "riso": 406,
+      "swiss": 572,
+      "bauhaus": 1088,
+      "blueprint": 348,
+      "ink": 391,
+      "classic": 55
     },
     "task_distribution": {
-      "generate": 3840,
-      "compress": 960
+      "compress": 960,
+      "generate": 3840
     },
-    "bilingual_cjk_ratio": 0.3073,
+    "bilingual_cjk_ratio": 0.0,
     "duration_frames_distribution": {
       "90": 1120,
       "120": 1120,
@@ -45,40 +47,40 @@
     "distinct_archetypes_ood": 4,
     "distinct_layer_kinds_covered": 34,
     "layer_kind_counts": {
-      "poster_title": 2855,
-      "metric": 869,
+      "poster_title": 2841,
+      "metric": 983,
       "pulse_pill": 720,
-      "chart": 696,
-      "stat_card": 580,
-      "spotlight_card": 519,
-      "ring": 496,
-      "motif_band": 480,
+      "chart": 688,
+      "stat_card": 594,
+      "spotlight_card": 511,
+      "ring": 509,
       "cursor": 480,
+      "motif_band": 480,
       "node_graph": 432,
       "callout": 432,
       "skyline": 432,
       "train": 432,
-      "viewfinder": 240,
-      "studio_window": 240,
-      "progress_steps": 240,
-      "timeline_editor": 240,
+      "title_card": 250,
       "badge": 240,
       "icon": 240,
       "terminal": 240,
       "line_chart": 240,
-      "track_lanes": 240,
       "filmstrip_stats": 240,
+      "timeline_editor": 240,
       "stopwatch_dial": 240,
+      "viewfinder": 240,
+      "studio_window": 240,
+      "progress_steps": 240,
       "bento_grid": 240,
       "lower_third": 240,
-      "title_card": 204,
-      "shimmer_text": 176,
-      "pie_card": 176,
-      "onda_chart": 168,
-      "code_diff": 123,
-      "code_block": 117,
-      "blur_text": 66,
-      "text": 59
+      "track_lanes": 240,
+      "onda_chart": 176,
+      "shimmer_text": 163,
+      "pie_card": 163,
+      "code_block": 120,
+      "code_diff": 120,
+      "text": 55,
+      "blur_text": 51
     },
     "distinct_domains_train": 15,
     "distinct_domains_held_out_ood": [
@@ -86,14 +88,14 @@
       "music_synth",
       "sports_biomechanics"
     ],
-    "unique_target_mfdsl_ratio": 0.9856
+    "unique_target_mfdsl_ratio": 0.9979
   },
   "token_budget_stats_train": {
-    "min": 190,
-    "p50": 330,
-    "p95": 463,
-    "max": 496,
-    "t5_max_limit": 512,
+    "min": 222,
+    "p50": 361,
+    "p95": 500,
+    "max": 537,
+    "t5_max_limit": 576,
     "zero_unk_verified": true
   },
   "duration_compression_baseline_audit": {
@@ -106,12 +108,12 @@
     "oracle_rechoreographed_pass_rate": 1.0
   },
   "c2vc_style_distribution": {
-    "onda": 14,
-    "keynote": 18,
-    "swiss": 14,
-    "blueprint": 20,
-    "riso": 5,
-    "bauhaus": 5,
-    "ink": 4
+    "onda": 13,
+    "keynote": 16,
+    "swiss": 13,
+    "blueprint": 19,
+    "ink": 4,
+    "riso": 8,
+    "bauhaus": 7
   }
 }

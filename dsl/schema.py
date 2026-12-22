@@ -132,6 +132,8 @@ class LayerSpec:
     color: int = 1
     slot: str | None = None
     sub_slot: str | None = None
+    text: str | None = None
+    sub: str | None = None
     fade: tuple[int, int] | None = None
     fade_out: tuple[int, int] | None = None
     center: tuple[float, float] | None = None
@@ -155,6 +157,24 @@ class LayerSpec:
             return self.allow_edge
         return self.kind in DEFAULT_EDGE_ALLOWED_KINDS
 
+    def resolve_text(self, slots: dict[str, str] | None = None, default: str = "") -> str:
+        if self.text is not None and self.text != "":
+            return self.text
+        if self.slot is not None:
+            if slots and self.slot in slots:
+                return slots[self.slot]
+            return self.slot
+        return default
+
+    def resolve_sub(self, slots: dict[str, str] | None = None, default: str = "") -> str:
+        if self.sub is not None and self.sub != "":
+            return self.sub
+        if self.sub_slot is not None:
+            if slots and self.sub_slot in slots:
+                return slots[self.sub_slot]
+            return self.sub_slot
+        return default
+
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LayerSpec:
         show_raw = data["show"]
@@ -174,6 +194,8 @@ class LayerSpec:
             color=int(data.get("color", 1)),
             slot=str(data["slot"]) if data.get("slot") is not None else None,
             sub_slot=str(sub_slot_raw) if sub_slot_raw is not None else None,
+            text=str(data["text"]) if data.get("text") is not None else None,
+            sub=str(data["sub"]) if data.get("sub") is not None else None,
             fade=(int(fade_raw[0]), int(fade_raw[1])) if fade_raw is not None else None,
             fade_out=(int(fade_out_raw[0]), int(fade_out_raw[1])) if fade_out_raw is not None else None,
             center=(float(center_raw[0]), float(center_raw[1])) if center_raw is not None else None,
@@ -210,6 +232,10 @@ class LayerSpec:
             "kind": self.kind,
             "show": [self.show[0], self.show[1]],
         }
+        if self.text is not None:
+            out["text"] = self.text
+        if self.sub is not None:
+            out["sub"] = self.sub
         if self.slot is not None:
             out["slot"] = self.slot
         if self.sub_slot is not None:

@@ -91,7 +91,7 @@ class MFDSLFlowDataset(Dataset):
         self,
         jsonl_path: str | Path,
         tokenizer,
-        max_input_length: int = 224,
+        max_input_length: int = 192,
         limit: Optional[int] = None,
     ):
         self.rows: List[Dict[str, Any]] = []
@@ -105,7 +105,7 @@ class MFDSLFlowDataset(Dataset):
                 if not line:
                     continue
                 raw = json.loads(line)
-                cond_str = raw["condition"]
+                cond_str = raw.get("prompt") or raw["condition"]
                 tgt_str = raw.get("target_mfdsl") or raw.get("oracle_target_mfdsl") or raw.get("reference_valid_mfdsl") or ""
                 cond_ids = tokenizer(cond_str, add_special_tokens=False)["input_ids"][:max_input_length]
                 tgt_ids = tokenizer(tgt_str, add_special_tokens=False)["input_ids"] + [eos_id]
@@ -116,6 +116,7 @@ class MFDSLFlowDataset(Dataset):
                         "condition": cond_str,
                         "target_mfdsl": tgt_str,
                         "slots": raw.get("slots") or raw.get("target_slots") or {},
+                        "required_entities": list(raw.get("required_entities") or []),
                         "frames": int(raw.get("frames") or raw.get("target_frames") or 180),
                         "style": raw.get("style") or raw.get("mapped_style") or "bauhaus",
                         "condition_input_ids": np.asarray(cond_ids, dtype=np.int64),
@@ -132,7 +133,7 @@ class MFDSLFlowDataset(Dataset):
 
 def collate_mfdsl_batch(
     batch_list: Sequence[Dict[str, Any]],
-    max_seq_length: int = 512,
+    max_seq_length: int = 576,
     pad_token_id: int = 1,
     include_target: bool = True,
 ) -> Dict[str, Any]:
@@ -168,6 +169,7 @@ def collate_mfdsl_batch(
         "conditions": [item["condition"] for item in batch_list],
         "targets": [item.get("target_mfdsl", "") for item in batch_list],
         "slots": [item.get("slots", {}) for item in batch_list],
+        "required_entities": [item.get("required_entities", []) for item in batch_list],
         "frames": [int(item.get("frames", 180)) for item in batch_list],
         "styles": [item.get("style", "") for item in batch_list],
     }
@@ -726,13 +728,15 @@ def guided_sample_batch(
     encoder: FrozenT5Encoder,
     tokenizer,
     conditions: Sequence[str],
-    slots_list: Sequence[Dict[str, str]],
-    cfg: ELFConfig,
+    slots_list: Optional[Sequence[Dict[str, str]]] = None,
+    cfg: Optional[ELFConfig] = None,
     spec: Optional[SamplingSpec] = None,
     target_frames_list: Optional[Sequence[int]] = None,
+    required_entities_list: Optional[Sequence[Sequence[str]]] = None,
     seed: int = 42,
 ) -> List[Dict[str, Any]]:
     """Evaluates any of the 4 controlled modes (`base`, `post_repair`, `flow_resample`, `full`) with timing."""
+    cfg = cfg or ELFConfig()
     spec = spec or SamplingSpec(mode="full")
     device = next(model.parameters()).device
     dtype = next(model.parameters()).dtype
@@ -780,14 +784,18 @@ def guided_sample_batch(
 
     for i in range(bsz):
         cand_dsl = first_texts[i]
-        slots = slots_list[i]
+        slots = slots_list[i] if slots_list is not None else {}
         req_slots = set(slots.keys())
+        req_ents = set(required_entities_list[i]) if required_entities_list is not None else None
+        prompt_str = conditions[i]
         tgt_f = int(target_frames_list[i]) if target_frames_list is not None else None
 
         if spec.mode == "post_repair":
-            cand_dsl = project_mfdsl_constraints(cand_dsl, slots, req_slots, tgt_f)
+            cand_dsl = project_mfdsl_constraints(
+                cand_dsl, slots, req_slots, tgt_f, required_entities=req_ents, prompt_text=prompt_str
+            )
 
-        _, rep = validate_mfdsl(cand_dsl, slots=slots, required_slots=req_slots)
+        _, rep = validate_mfdsl(cand_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
         if tgt_f is not None and rep.valid:
             sc_chk = parse_mfdsl(cand_dsl, slots=slots)
             if sc_chk.frames != tgt_f:
@@ -855,8 +863,10 @@ def guided_sample_batch(
         extra_nfe = rem_steps * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1)
 
         for local_k, orig_i in enumerate(failed_indices):
-            slots = slots_list[orig_i]
+            slots = slots_list[orig_i] if slots_list is not None else {}
             req_slots = set(slots.keys())
+            req_ents = set(required_entities_list[orig_i]) if required_entities_list is not None else None
+            prompt_str = conditions[orig_i]
             tgt_f = int(target_frames_list[orig_i]) if target_frames_list is not None else None
             best_entry = results[orig_i]
             best_issues = len(best_entry["report"].issues) if best_entry["report"] else 999
@@ -864,13 +874,26 @@ def guided_sample_batch(
             for c_idx in range(m_cand):
                 cand = branch_texts[local_k * m_cand + c_idx]
                 if spec.mode == "full":
-                    cand = project_mfdsl_constraints(cand, slots, req_slots, tgt_f)
-                sc_parsed, rep_c = validate_mfdsl(cand, slots=slots, required_slots=req_slots)
+                    cand = project_mfdsl_constraints(
+                        cand, slots, req_slots, tgt_f, required_entities=req_ents, prompt_text=prompt_str
+                    )
+                sc_parsed, rep_c = validate_mfdsl(
+                    cand, slots=slots, required_slots=req_slots, required_entities=req_ents
+                )
                 if tgt_f is not None and sc_parsed is not None and sc_parsed.frames != tgt_f:
                     if spec.mode == "full":
                         sc_parsed.frames = tgt_f
-                        cand = project_mfdsl_constraints(format_mfdsl(sc_parsed), slots, req_slots, tgt_f)
-                        _, rep_c = validate_mfdsl(cand, slots=slots, required_slots=req_slots)
+                        cand = project_mfdsl_constraints(
+                            format_mfdsl(sc_parsed),
+                            slots,
+                            req_slots,
+                            tgt_f,
+                            required_entities=req_ents,
+                            prompt_text=prompt_str,
+                        )
+                        _, rep_c = validate_mfdsl(
+                            cand, slots=slots, required_slots=req_slots, required_entities=req_ents
+                        )
 
                 if rep_c.valid:
                     best_entry = {
@@ -895,8 +918,17 @@ def guided_sample_batch(
 
             # If still invalid in `full` mode, apply projection to original pass-1 candidate as fallback
             if not best_entry["valid"] and spec.mode == "full":
-                repaired_p1 = project_mfdsl_constraints(results[orig_i]["mfdsl"], slots, req_slots, tgt_f)
-                _, rep_p1 = validate_mfdsl(repaired_p1, slots=slots, required_slots=req_slots)
+                repaired_p1 = project_mfdsl_constraints(
+                    results[orig_i]["mfdsl"],
+                    slots,
+                    req_slots,
+                    tgt_f,
+                    required_entities=req_ents,
+                    prompt_text=prompt_str,
+                )
+                _, rep_p1 = validate_mfdsl(
+                    repaired_p1, slots=slots, required_slots=req_slots, required_entities=req_ents
+                )
                 if rep_p1.valid or len(rep_p1.issues) < best_issues:
                     best_entry["mfdsl"] = repaired_p1
                     best_entry["valid"] = rep_p1.valid
@@ -922,8 +954,9 @@ def guided_sample_storyboard(
     """Generates a full 30s K-shot Storyboard in a SINGLE parallel GPU batch (`Batch = K`)!"""
     spec = spec or SamplingSpec(mode="full")
     shot_batch = storyboard_row["shot_batch"]
-    conds = [s["condition"] for s in shot_batch]
-    slots_list = [s["slots"] for s in shot_batch]
+    conds = [s.get("prompt") or s["condition"] for s in shot_batch]
+    slots_list = [s.get("slots") or {} for s in shot_batch]
+    req_ents_list = [s.get("required_entities") or [] for s in shot_batch]
     frames_list = [int(s["frames"]) for s in shot_batch]
 
     t0 = time.perf_counter()
@@ -936,6 +969,7 @@ def guided_sample_storyboard(
         cfg=cfg,
         spec=spec,
         target_frames_list=frames_list,
+        required_entities_list=req_ents_list,
         seed=seed,
     )
     wall_sec = time.perf_counter() - t0
@@ -950,7 +984,7 @@ def guided_sample_storyboard(
         trans = "none" if is_last else s_meta.get("transition", "cross-fade")
         t_frames = 0 if is_last else 15
         try:
-            sc = parse_mfdsl(s_out["mfdsl"], slots=s_meta["slots"])
+            sc = parse_mfdsl(s_out["mfdsl"], slots=s_meta.get("slots") or {})
             sc.frames = int(s_meta["frames"])
             if not sc.style:
                 sc.style = st_style
@@ -999,7 +1033,8 @@ def guided_sample_storyboard(
                 "valid": s_out["valid"],
                 "resampled": s_out["resampled"],
                 "mfdsl": s_out["mfdsl"],
-                "slots": s_meta["slots"],
+                "prompt": s_meta.get("prompt") or s_meta.get("condition", ""),
+                "slots": s_meta.get("slots") or {},
             }
             for s_meta, s_out in zip(shot_batch, shot_outs)
         ],

@@ -124,13 +124,25 @@ def evaluate_val_pass_rate(
             if not sample_preview:
                 sample_preview = pred[:200]
             req_s = set(row["slots"].keys())
-            sc, rep = validate_mfdsl(pred, slots=row["slots"], required_slots=req_s)
+            req_e = set(row.get("required_entities") or [])
+            sc, rep = validate_mfdsl(
+                pred, slots=row["slots"], required_slots=req_s, required_entities=req_e
+            )
             if sc is not None:
                 syntax_ok += 1
             if rep.valid:
                 full_valid += 1
-            proj_pred = project_mfdsl_constraints(pred, row["slots"], req_s, row.get("frames"))
-            _, rep_proj = validate_mfdsl(proj_pred, slots=row["slots"], required_slots=req_s)
+            proj_pred = project_mfdsl_constraints(
+                pred,
+                row["slots"],
+                req_s,
+                row.get("frames"),
+                required_entities=req_e,
+                prompt_text=row["condition"],
+            )
+            _, rep_proj = validate_mfdsl(
+                proj_pred, slots=row["slots"], required_slots=req_s, required_entities=req_e
+            )
             if rep_proj.valid:
                 proj_valid += 1
 
@@ -159,7 +171,7 @@ def main() -> int:
     )
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v2"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v3"))
     parser.add_argument(
         "--drive-dir",
         default="/content/drive/MyDrive/MotionFlow",
@@ -172,7 +184,7 @@ def main() -> int:
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--warmup-steps", type=int, default=180)
     parser.add_argument("--ema-decay", type=float, default=0.995)
-    parser.add_argument("--max-length", type=int, default=512)
+    parser.add_argument("--max-length", type=int, default=576)
     parser.add_argument("--grad-ckpt", action="store_true", help="Force gradient checkpointing")
     parser.add_argument("--eval-every", type=int, default=4)
     parser.add_argument("--save-every", type=int, default=4)
@@ -196,15 +208,16 @@ def main() -> int:
 
     drive_root = Path(args.drive_dir) if args.drive_dir else None
     drive_ckpt_dir: Optional[Path] = None
+    ckpt_subdir = out_dir.name or "elf_mfdsl_v3"
     if drive_root is not None and drive_root.parent.exists() and "/content/drive" in str(drive_root):
         if Path("/content/drive/MyDrive").exists():
-            drive_ckpt_dir = drive_root / "checkpoints" / "elf_mfdsl_v2"
+            drive_ckpt_dir = drive_root / "checkpoints" / ckpt_subdir
             drive_ckpt_dir.mkdir(parents=True, exist_ok=True)
             print(f"[drive] Mounted Google Drive backup active at: {drive_ckpt_dir}", flush=True)
         else:
             print("[drive] /content/drive/MyDrive not mounted; saving to --output-dir only.", flush=True)
     elif drive_root is not None and not str(drive_root).startswith("/content/drive"):
-        drive_ckpt_dir = drive_root / "checkpoints" / "elf_mfdsl_v2"
+        drive_ckpt_dir = drive_root / "checkpoints" / ckpt_subdir
         drive_ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     from transformers import AutoTokenizer

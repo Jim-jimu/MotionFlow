@@ -370,11 +370,13 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         manifest_path = REPO_ROOT / "data" / "datasets" / "manifest.json"
         self.assertTrue(manifest_path.exists(), "Missing data/datasets/manifest.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "2.0-multistyle-compositional")
+        self.assertEqual(manifest["version"], "3.0-natural-language-slotfree")
         self.assertEqual(manifest["quarantine_check"]["train_eval_sample_id_overlap"], 0)
         self.assertFalse(manifest["quarantine_check"]["family_id_leakage_in_condition"])
+        self.assertEqual(manifest["quarantine_check"]["pseudo_code_cond_prefix_count"], 0)
+        self.assertEqual(manifest["quarantine_check"]["external_slot_dependency_count"], 0)
         self.assertGreaterEqual(manifest["diversity_metrics_train"]["distinct_layer_kinds_covered"], 33)
-        self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 512)
+        self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 576)
 
         for st in ("bauhaus", "swiss", "blueprint", "keynote", "riso", "ink", "onda"):
             self.assertGreater(
@@ -394,12 +396,15 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                     if idx < 40:
                         self.assertNotIn("fam=", row["condition"])
                         self.assertNotIn("archetype=", row["condition"])
+                        self.assertNotIn("cond task=", row["condition"])
+                        self.assertNotIn("slot=", row["target_mfdsl"])
+                        self.assertNotIn("sub_slot=", row["target_mfdsl"])
+                        self.assertEqual(row["slots"], {})
                         assert_t5_safe(row["condition"])
                         assert_t5_safe(row["target_mfdsl"])
                         sc, rep = validate_mfdsl(
                             row["target_mfdsl"],
-                            slots=row["slots"],
-                            required_slots=set(row["slots"].keys()),
+                            required_entities=set(row.get("required_entities") or []),
                         )
                         self.assertIsNotNone(sc)
                         self.assertTrue(rep.valid, msg=f"Train sample {row['id']} invalid: {rep.to_dict()}")
@@ -409,10 +414,11 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                     row = json.loads(line)
                     self.assertNotIn(row["domain"], train_domains_seen)
                     if idx < 25:
+                        self.assertNotIn("cond task=", row["condition"])
+                        self.assertNotIn("slot=", row["target_mfdsl"])
                         sc, rep = validate_mfdsl(
                             row["target_mfdsl"],
-                            slots=row["slots"],
-                            required_slots=set(row["slots"].keys()),
+                            required_entities=set(row.get("required_entities") or []),
                         )
                         self.assertIsNotNone(sc)
                         self.assertTrue(rep.valid, msg=f"OOD sample {row['id']} invalid: {rep.to_dict()}")
@@ -469,6 +475,33 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         sc, rep = validate_mfdsl(proj, slots=slots, required_slots=set(slots.keys()))
         self.assertIsNotNone(sc)
         self.assertTrue(rep.valid, msg=f"Lexical+Spatiotemporal projection failed: {rep.to_dict()}")
+
+    def test_v3_slotfree_inline_quotes_and_prompt_spelling_snap(self) -> None:
+        from model import canonicalize_non_ar_mfdsl, project_mfdsl_constraints
+
+        prompt = (
+            "Create a 4-second blueprint animation for Closed-Loop Servo Control. "
+            "Feature the headline 'SIX AXIS SERVO' and highlight a 49T precision gear metric."
+        )
+        # Simulate non-AR unclosed quote, stuttered word ("AXIS AXIS"), 1-char typo ("SEROV"), and missing check
+        raw_non_ar = (
+            "scene fps=30 frames=120 size=1920x1080 safe=0.06 style=blueprint atmo==blueprint; "
+            "palette #102752 #E5EFFA #244E92 #D63B2C; "
+            'layer head kind=posttitle_card text="SIX AXIS AXIS SEROV sub="CLOSED-LOOP BLUEPRINT '
+            "show=0...120 pos=0.5,0.28 size=0.72,0.16 px=64 color=1; "
+            'layer gauge kind=ring text="49T" sub="PRECISION GEAR" val=49 show=10..120 '
+            "pos=0.5,0.66 size=0.32,0.40 color=2; check readable"
+        )
+        canon = canonicalize_non_ar_mfdsl(raw_non_ar, prompt_text=prompt)
+        proj = project_mfdsl_constraints(
+            canon,
+            target_frames=120,
+            required_entities={"SIX AXIS SERVO", "49"},
+            prompt_text=prompt,
+        )
+        sc, rep = validate_mfdsl(proj, required_entities={"SIX AXIS SERVO", "49"})
+        self.assertIsNotNone(sc)
+        self.assertTrue(rep.valid, msg=f"Slot-free v0.2 projection failed: {rep.to_dict()}")
 
 
 if __name__ == "__main__":

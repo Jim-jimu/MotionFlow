@@ -1,5 +1,5 @@
 import React from "react";
-import { LayerSpec, SceneSpec } from "../../shared/types";
+import { LayerSpec, resolveLayerSub, resolveLayerText, SceneSpec } from "../../shared/types";
 import { hasCjk, lerp, outCubic } from "../bauhaus/bauhausUtils";
 import {
   BLUEPRINT_LETTER_FONT,
@@ -36,8 +36,8 @@ export interface StyleLayerRendererProps {
   heightPx: number;
 }
 
-function getSlotLines(scene: SceneSpec, slotKey?: string, fallback = "MOTIONFLOW"): string[] {
-  const raw = slotKey ? scene.slots[slotKey] ?? slotKey : fallback;
+function getLayerLines(scene: SceneSpec, layer: LayerSpec, fallback = "MOTIONFLOW"): string[] {
+  const raw = resolveLayerText(layer, scene.slots, fallback);
   const parts = raw
     .split("|")
     .map((s) => s.trim())
@@ -45,9 +45,8 @@ function getSlotLines(scene: SceneSpec, slotKey?: string, fallback = "MOTIONFLOW
   return parts.length > 0 ? parts : [raw];
 }
 
-function getSubText(scene: SceneSpec, subKey?: string): string | undefined {
-  if (!subKey) return undefined;
-  return scene.slots[subKey] ?? subKey;
+function getLayerSub(scene: SceneSpec, layer: LayerSpec): string | undefined {
+  return resolveLayerSub(layer, scene.slots);
 }
 
 /* ============================================================================
@@ -61,8 +60,8 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
 }) => {
   const tk = resolveSwissTokens(scene.palette);
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const lines = getSlotLines(scene, layer.slot, "01");
-  const sub = getSubText(scene, layer.subSlot);
+  const lines = getLayerLines(scene, layer, "01");
+  const sub = getLayerSub(scene, layer);
 
   if (
     layer.kind === "poster_title" ||
@@ -175,8 +174,9 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     const stepP = swissSnap(0.08, 0.85, localSec);
     // Stepped modular count ("one module at a time")
     const stepped = Math.round(lerp(startVal, targetVal, Math.floor(stepP * 8) / 8));
-    const affix = layer.slot ? (scene.slots[layer.slot] ?? "").replace("|", "") : "";
-    const label = sub ?? (layer.slot ? scene.slots[layer.slot] ?? "" : "MODULE SPEC");
+    const rawTxt = resolveLayerText(layer, scene.slots, "");
+    const affix = rawTxt.replace("|", "");
+    const label = sub ?? (rawTxt || "MODULE SPEC");
 
     return (
       <div
@@ -441,8 +441,8 @@ const BlueprintLayerView: React.FC<StyleLayerRendererProps> = ({
   const tk = resolveBlueprintTokens(scene.palette);
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
   const totalSec = Math.max(1.2, (layer.show[1] - layer.show[0]) / Math.max(1, scene.fps));
-  const lines = getSlotLines(scene, layer.slot, "FIG. 01 · ASSEMBLY");
-  const sub = getSubText(scene, layer.subSlot);
+  const lines = getLayerLines(scene, layer, "FIG. 01 · ASSEMBLY");
+  const sub = getLayerSub(scene, layer);
 
   // L36 Drafting Order phases: 1. Centre lines -> 2. Outlines -> 3. Hatching -> 4. Dimensions -> 5. Red Stamp
   const pCenter = blueprintStroke(0.0, 0.35, localSec);
@@ -915,8 +915,8 @@ const KeynoteLayerView: React.FC<StyleLayerRendererProps> = ({
 }) => {
   const tk = resolveKeynoteTokens(scene.palette);
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const lines = getSlotLines(scene, layer.slot, "MotionFlow");
-  const sub = getSubText(scene, layer.subSlot);
+  const lines = getLayerLines(scene, layer, "MotionFlow");
+  const sub = getLayerSub(scene, layer);
   const enterP = keynoteSnap(0, 0.55, localSec);
   const glintPos = -40 + keynoteSnap(0.05, 1.15, localSec) * 180;
 
@@ -1012,7 +1012,7 @@ const KeynoteLayerView: React.FC<StyleLayerRendererProps> = ({
         : layer.val !== undefined
           ? layer.val
           : 99.4;
-    const affix = layer.slot ? (scene.slots[layer.slot] ?? "").replace("|", "") : "%";
+    const affix = resolveLayerText(layer, scene.slots, "%").replace("|", "");
     const numTarget = `${Number.isInteger(rawNum) ? rawNum : rawNum.toFixed(1)}${affix.length <= 4 ? affix : ""}`;
     const scrambled = scrambleNumberText(
       numTarget,
@@ -1226,8 +1226,8 @@ const RisoLayerView: React.FC<StyleLayerRendererProps> = ({
   const tk = resolveRisoTokens(scene.palette);
   const { dx, dy } = risoPlateOffset(frame, scene.fps);
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const lines = getSlotLines(scene, layer.slot, "三版套印数据故事");
-  const sub = getSubText(scene, layer.subSlot);
+  const lines = getLayerLines(scene, layer, "RISOGRAPH DATA EDITION");
+  const sub = getLayerSub(scene, layer);
 
   if (
     layer.kind === "poster_title" ||
@@ -1765,8 +1765,8 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
 }) => {
   const tk = resolveInkTokens(scene.palette);
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const lines = getSlotLines(scene, layer.slot, "山水留白");
-  const sub = getSubText(scene, layer.subSlot);
+  const lines = getLayerLines(scene, layer, "INK WASH HORIZON");
+  const sub = getLayerSub(scene, layer);
 
   if (
     layer.kind === "poster_title" ||

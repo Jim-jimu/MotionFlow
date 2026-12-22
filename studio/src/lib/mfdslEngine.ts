@@ -120,6 +120,35 @@ function fmtNum(val: number): string {
   return rounded.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
 }
 
+function fmtQuoted(val: string): string {
+  const clean = val.replace(/"/g, "'").replace(/;/g, ",").replace(/\s+/g, " ").trim();
+  return `"${clean}"`;
+}
+
+function splitQuotesAware(input: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inQ = false;
+  for (const ch of input) {
+    if (ch === '"') {
+      inQ = !inQ;
+      cur += ch;
+    } else if (ch === sep && !inQ) {
+      const trimmed = cur.trim();
+      if (trimmed) out.push(trimmed);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (inQ) {
+    throw new Error('MF-DSL 双引号未闭合 / Unclosed double quote in MF-DSL');
+  }
+  const tail = cur.trim();
+  if (tail) out.push(tail);
+  return out;
+}
+
 export function cloneScene(scene: SceneSpec): SceneSpec {
   return JSON.parse(JSON.stringify(scene)) as SceneSpec;
 }
@@ -168,8 +197,10 @@ export function formatMfdsl(scene: SceneSpec, multiline = false): string {
 
   for (const layer of scene.layers) {
     const lp = ["layer", layer.id, `kind=${layer.kind}`];
-    if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
-    if (layer.subSlot !== undefined) lp.push(`sub_slot=${layer.subSlot}`);
+    if (layer.text !== undefined) lp.push(`text=${fmtQuoted(layer.text)}`);
+    else if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
+    if (layer.sub !== undefined) lp.push(`sub=${fmtQuoted(layer.sub)}`);
+    else if (layer.subSlot !== undefined) lp.push(`sub_slot=${layer.subSlot}`);
     if (layer.icon !== undefined) lp.push(`icon=${layer.icon}`);
     if (layer.shape !== undefined) lp.push(`shape=${layer.shape}`);
     if (layer.data !== undefined && layer.data.length > 0) {
@@ -286,7 +317,10 @@ function parseKvTokens(tokens: string[]): Record<string, string> {
       throw new Error(`Expected key=value token, got "${tok}"`);
     }
     const k = tok.slice(0, eq);
-    const v = tok.slice(eq + 1);
+    let v = tok.slice(eq + 1);
+    if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+      v = v.slice(1, -1).trim();
+    }
     kv[k] = v;
   }
   return kv;
@@ -300,10 +334,7 @@ export function parseMfdsl(
   if (!normalized) {
     throw new Error("MF-DSL 输入为空");
   }
-  const stmts = normalized
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const stmts = splitQuotesAware(normalized, ";");
   if (stmts.length === 0) {
     throw new Error("未检测到有效 MF-DSL 语句");
   }
@@ -324,7 +355,7 @@ export function parseMfdsl(
   let checks: ChecksSpec = { minReadableFrames: 60, noOverlap: [] };
 
   for (const stmt of stmts) {
-    const tokens = stmt.split(" ").filter(Boolean);
+    const tokens = splitQuotesAware(stmt, " ");
     const head = tokens[0];
 
     if (head === "scene") {
@@ -376,6 +407,8 @@ export function parseMfdsl(
         id,
         kind: kv.kind as LayerKind,
         show: parseRangeInt(kv.show, "show"),
+        text: kv.text,
+        sub: kv.sub,
         slot: kv.slot,
         subSlot: kv.sub_slot,
         icon: kv.icon,
@@ -542,7 +575,12 @@ export function validateSceneTs(
     const allowEdge = effectiveAllowEdge(layer);
     const hasBoundText =
       TEXT_BEARING_KINDS.has(layer.kind) &&
-      (layer.slot !== undefined || layer.subSlot !== undefined);
+      Boolean(
+        layer.text ||
+          layer.sub ||
+          layer.slot !== undefined ||
+          layer.subSlot !== undefined
+      );
     if (hasBoundText) {
       readableFramesByLayer[layer.id] = 0;
     }
@@ -679,6 +717,11 @@ export function validateSceneTs(
     }
   }
 
+  const inlineTextLayers = scene.layers.filter(
+    (l) => TEXT_BEARING_KINDS.has(l.kind) && Boolean((l.text && l.text.trim()) || (l.sub && l.sub.trim()))
+  ).length;
+  const inlineExpectedLayers = scene.layers.filter((l) => TEXT_BEARING_KINDS.has(l.kind)).length;
+
   return {
     valid: issues.length === 0,
     issues,
@@ -690,8 +733,8 @@ export function validateSceneTs(
     firstConflictFrame,
     minReadableObserved,
     minReadableRequired: minReq,
-    boundSlotsCount: usedSlots.size,
-    totalSlotsCount: reqList.length,
+    boundSlotsCount: reqList.length > 0 ? usedSlots.size : inlineTextLayers,
+    totalSlotsCount: reqList.length > 0 ? reqList.length : inlineExpectedLayers,
   };
 }
 

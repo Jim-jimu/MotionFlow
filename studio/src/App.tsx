@@ -323,6 +323,23 @@ export const App: React.FC = () => {
     setProvenance("edited");
   };
 
+  const handleInlineCopyEdit = (
+    layerId: string,
+    field: "text" | "sub",
+    value: string
+  ) => {
+    setPreviewNaiveConflict(false);
+    const next = cloneScene(activeScene);
+    const lyr = next.layers.find((l) => l.id === layerId);
+    if (lyr) lyr[field] = value;
+    const nextBase = cloneScene(baseScene);
+    const bLyr = nextBase.layers.find((l) => l.id === layerId);
+    if (bLyr) bLyr[field] = value;
+    setBaseScene(nextBase);
+    setActiveScene(next);
+    setProvenance("edited");
+  };
+
   const handleLayerTune = (
     patch: Partial<{ cx: number; cy: number; show0: number; show1: number; fontPx: number }>
   ) => {
@@ -782,26 +799,72 @@ export const App: React.FC = () => {
                     </h3>
                     <span className="status-pill tabular" style={{ padding: "3px 9px" }}>
                       <Lock size={12} strokeWidth={1.8} />
-                      {Object.keys(displayedScene.slots).length} {t.slotLockedTag}
+                      {Object.keys(displayedScene.slots).length > 0
+                        ? Object.keys(displayedScene.slots).length
+                        : displayedScene.layers.filter((l) => l.text || l.sub).length}{" "}
+                      {t.slotLockedTag}
                     </span>
                   </div>
                   <p className="section-sub">{t.slotsHint}</p>
 
                   <div className="slots-list">
-                    {Object.entries(displayedScene.slots).map(([key, val]) => (
-                      <label key={key} className="slot-capsule">
-                        <span className="slot-meta-row">
-                          <span className="code-mono">{key}</span>
-                          <span>{t.slotLockedTag}</span>
-                        </span>
-                        <input
-                          className="slot-input"
-                          type="text"
-                          value={val}
-                          onChange={(e) => handleSlotEdit(key, e.target.value)}
-                        />
-                      </label>
-                    ))}
+                    {Object.keys(displayedScene.slots).length > 0
+                      ? Object.entries(displayedScene.slots).map(([key, val]) => (
+                          <label key={key} className="slot-capsule">
+                            <span className="slot-meta-row">
+                              <span className="code-mono">{key}</span>
+                              <span>{t.slotLockedTag}</span>
+                            </span>
+                            <input
+                              className="slot-input"
+                              type="text"
+                              value={val}
+                              onChange={(e) => handleSlotEdit(key, e.target.value)}
+                            />
+                          </label>
+                        ))
+                      : displayedScene.layers
+                          .filter((l) => l.text !== undefined || l.sub !== undefined)
+                          .flatMap((l) => {
+                            const rows: React.ReactNode[] = [];
+                            if (l.text !== undefined) {
+                              rows.push(
+                                <label key={`${l.id}.text`} className="slot-capsule">
+                                  <span className="slot-meta-row">
+                                    <span className="code-mono">{`${l.id}.text`}</span>
+                                    <span>MF-DSL v0.2</span>
+                                  </span>
+                                  <input
+                                    className="slot-input"
+                                    type="text"
+                                    value={l.text}
+                                    onChange={(e) =>
+                                      handleInlineCopyEdit(l.id, "text", e.target.value)
+                                    }
+                                  />
+                                </label>
+                              );
+                            }
+                            if (l.sub !== undefined) {
+                              rows.push(
+                                <label key={`${l.id}.sub`} className="slot-capsule">
+                                  <span className="slot-meta-row">
+                                    <span className="code-mono">{`${l.id}.sub`}</span>
+                                    <span>MF-DSL v0.2</span>
+                                  </span>
+                                  <input
+                                    className="slot-input"
+                                    type="text"
+                                    value={l.sub}
+                                    onChange={(e) =>
+                                      handleInlineCopyEdit(l.id, "sub", e.target.value)
+                                    }
+                                  />
+                                </label>
+                              );
+                            }
+                            return rows;
+                          })}
                   </div>
                 </div>
               )}

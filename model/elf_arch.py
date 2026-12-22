@@ -31,8 +31,8 @@ class ELFConfig:
 
     model_variant: str = "ELF-B"
     encoder_model_name: str = "google-t5/t5-small"
-    max_length: int = 512
-    max_input_length: int = 224
+    max_length: int = 576
+    max_input_length: int = 192
     pad_token: str = "eos"
     latent_mean: float = 0.0
     latent_std: float = 0.2

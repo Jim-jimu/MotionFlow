@@ -21,6 +21,39 @@ function fmtNum(val: number): string {
   return Number.isInteger(rounded) ? String(rounded) : String(rounded);
 }
 
+function fmtQuoted(val: string): string {
+  const clean = val.replace(/"/g, "'").replace(/;/g, ",").replace(/\s+/g, " ").trim();
+  return `"${clean}"`;
+}
+
+function splitQuotesAware(input: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inQ = false;
+  for (const ch of input) {
+    if (ch === '"') {
+      inQ = !inQ;
+      cur += ch;
+    } else if (ch === sep && !inQ) {
+      const trimmed = cur.trim();
+      if (trimmed) out.push(trimmed);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  const tail = cur.trim();
+  if (tail) out.push(tail);
+  return out;
+}
+
+function unquote(v: string): string {
+  if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+    return v.slice(1, -1).trim();
+  }
+  return v;
+}
+
 export function formatMfDsl(scene: SceneSpec): string {
   const stmts: string[] = [];
 
@@ -64,8 +97,10 @@ export function formatMfDsl(scene: SceneSpec): string {
 
   for (const layer of scene.layers) {
     const lp = ["layer", layer.id, `kind=${layer.kind}`];
-    if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
-    if (layer.subSlot !== undefined) lp.push(`sub_slot=${layer.subSlot}`);
+    if (layer.text !== undefined) lp.push(`text=${fmtQuoted(layer.text)}`);
+    else if (layer.slot !== undefined) lp.push(`slot=${layer.slot}`);
+    if (layer.sub !== undefined) lp.push(`sub=${fmtQuoted(layer.sub)}`);
+    else if (layer.subSlot !== undefined) lp.push(`sub_slot=${layer.subSlot}`);
     if (layer.icon !== undefined) lp.push(`icon=${layer.icon}`);
     if (layer.shape !== undefined) lp.push(`shape=${layer.shape}`);
     if (layer.data !== undefined) lp.push(`data=${layer.data.map(fmtNum).join(",")}`);
@@ -156,10 +191,7 @@ export function parseMfDsl(
   slots: Record<string, string> = {}
 ): SceneSpec {
   const normalized = dslText.trim().replace(/\s+/g, " ");
-  const stmts = normalized
-    .split(";")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const stmts = splitQuotesAware(normalized, ";");
 
   let fps = 30;
   let frames = 180;
@@ -176,7 +208,7 @@ export function parseMfDsl(
   let checks: ChecksSpec = { minReadableFrames: 60, noOverlap: [] };
 
   for (const stmt of stmts) {
-    const tokens = stmt.split(" ");
+    const tokens = splitQuotesAware(stmt, " ");
     const head = tokens[0];
     if (head === "scene") {
       for (const tok of tokens.slice(1)) {
@@ -217,8 +249,10 @@ export function parseMfDsl(
       const id = tokens[1];
       const kv: Record<string, string> = {};
       for (const tok of tokens.slice(2)) {
-        const [k, v] = tok.split("=");
-        kv[k] = v;
+        const eq = tok.indexOf("=");
+        if (eq > 0) {
+          kv[tok.slice(0, eq)] = unquote(tok.slice(eq + 1));
+        }
       }
       const layer: LayerSpec = {
         id,
@@ -226,6 +260,8 @@ export function parseMfDsl(
         show: parseRange(kv.show),
         color: kv.color !== undefined ? parseInt(kv.color, 10) : 1,
       };
+      if (kv.text) layer.text = kv.text;
+      if (kv.sub) layer.sub = kv.sub;
       if (kv.slot) layer.slot = kv.slot;
       if (kv.sub_slot) layer.subSlot = kv.sub_slot;
       if (kv.icon) layer.icon = kv.icon;

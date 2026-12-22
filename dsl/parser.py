@@ -37,6 +37,34 @@ def _fmt_num(val: float | int) -> str:
     return text if text != "-0" else "0"
 
 
+def _fmt_quoted(val: str) -> str:
+    clean = " ".join(val.replace('"', "'").replace(";", ",").split())
+    for bad in T5_FORBIDDEN_CHARS:
+        clean = clean.replace(bad, "")
+    return f'"{clean}"'
+
+
+def _tokenize_stmt(stmt: str, idx: int) -> list[str]:
+    tokens: list[str] = []
+    cur: list[str] = []
+    in_quote = False
+    for ch in stmt:
+        if ch == '"':
+            in_quote = not in_quote
+            cur.append(ch)
+        elif ch == " " and not in_quote:
+            if cur:
+                tokens.append("".join(cur))
+                cur = []
+        else:
+            cur.append(ch)
+    if in_quote:
+        raise DSLSyntaxError("Unclosed double quote in statement", idx, stmt)
+    if cur:
+        tokens.append("".join(cur))
+    return tokens
+
+
 def assert_t5_safe(dsl_text: str) -> None:
     """Raises ValueError if `dsl_text` contains any character corrupted by `google-t5/t5-small`."""
     bad = [ch for ch in dsl_text if ord(ch) >= 128 or ch in T5_FORBIDDEN_CHARS or ch in ("\n", "\r", "\t")]
@@ -91,9 +119,13 @@ def format_mfdsl(scene: SceneSpec) -> str:
             layer.id,
             f"kind={layer.kind}",
         ]
-        if layer.slot is not None:
+        if layer.text is not None:
+            lp.append(f"text={_fmt_quoted(layer.text)}")
+        elif layer.slot is not None:
             lp.append(f"slot={layer.slot}")
-        if layer.sub_slot is not None:
+        if layer.sub is not None:
+            lp.append(f"sub={_fmt_quoted(layer.sub)}")
+        elif layer.sub_slot is not None:
             lp.append(f"sub_slot={layer.sub_slot}")
         if layer.icon is not None:
             lp.append(f"icon={layer.icon}")
@@ -217,6 +249,10 @@ def _parse_kv_tokens(tokens: list[str], allowed_keys: set[str], idx: int, stmt: 
         if "=" not in tok:
             raise DSLSyntaxError(f"Expected key=value token, got {tok!r}", idx, stmt)
         k, v = tok.split("=", 1)
+        if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
+            v = v[1:-1].strip()
+        elif '"' in v:
+            raise DSLSyntaxError(f"Malformed quotes in token {tok!r}", idx, stmt)
         if not k or not v:
             raise DSLSyntaxError(f"Empty key or value in token {tok!r}", idx, stmt)
         if k not in allowed_keys:
@@ -233,7 +269,25 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
         raise DSLSyntaxError("Empty MF-DSL input")
 
     normalized = " ".join(dsl_text.strip().split())
-    raw_stmts = [s.strip() for s in normalized.split(";") if s.strip()]
+    raw_stmts: list[str] = []
+    buf: list[str] = []
+    in_q = False
+    for ch in normalized:
+        if ch == '"':
+            in_q = not in_q
+            buf.append(ch)
+        elif ch == ";" and not in_q:
+            piece = "".join(buf).strip()
+            if piece:
+                raw_stmts.append(piece)
+            buf = []
+        else:
+            buf.append(ch)
+    if in_q:
+        raise DSLSyntaxError("Unclosed double quote in MF-DSL input")
+    tail_piece = "".join(buf).strip()
+    if tail_piece:
+        raw_stmts.append(tail_piece)
     if not raw_stmts:
         raise DSLSyntaxError("No statements found in MF-DSL input")
 
@@ -253,7 +307,7 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
     checks = ChecksSpec()
 
     for idx, stmt in enumerate(raw_stmts):
-        tokens = stmt.split(" ")
+        tokens = _tokenize_stmt(stmt, idx)
         head = tokens[0]
 
         if head == "scene":
@@ -306,6 +360,8 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                 raise DSLSyntaxError(f"Invalid layer identifier {layer_id!r}", idx, stmt)
             allowed = {
                 "kind",
+                "text",
+                "sub",
                 "slot",
                 "sub_slot",
                 "icon",
@@ -362,6 +418,8 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
                     color=_parse_int(kv["color"], "color", idx, stmt) if "color" in kv else 1,
                     slot=kv.get("slot"),
                     sub_slot=kv.get("sub_slot"),
+                    text=kv.get("text"),
+                    sub=kv.get("sub"),
                     icon=kv.get("icon"),
                     shape=kv.get("shape"),
                     data=data_list,

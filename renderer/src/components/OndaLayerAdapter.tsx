@@ -32,7 +32,7 @@ import { Terminal, terminalSchema } from "../onda/registry/components/terminal/T
 import { TitleCard, titleCardSchema } from "../onda/registry/components/title-card/TitleCard";
 import { SPRING_SMOOTH } from "../onda/lib/motion";
 import { ONDA_BODY_STACK, ONDA_DISPLAY_STACK } from "../onda/fonts";
-import { LayerSpec, SceneSpec } from "../shared/types";
+import { LayerSpec, resolveLayerSub, resolveLayerText, SceneSpec } from "../shared/types";
 
 interface OndaLayerAdapterProps {
   layer: LayerSpec;
@@ -109,10 +109,8 @@ export const OndaLayerAdapter: React.FC<OndaLayerAdapterProps> = ({
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const slotText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : "";
-  const subSlotText = layer.subSlot
-    ? scene.slots[layer.subSlot] ?? layer.subSlot
-    : "";
+  const slotText = resolveLayerText(layer, scene.slots, "");
+  const subSlotText = resolveLayerSub(layer, scene.slots, "") ?? "";
 
   switch (layer.kind) {
     case "title_card": {

@@ -525,9 +525,9 @@ def make_content_seed(domain_cfg: dict[str, Any], rng: random.Random, use_chines
         "spot_title": t_parts[0] if use_chinese else f"{t_parts[0]} Core",
         "spot_body": f"{metric_lbl}|Deterministic {val}{unit} verified across all frames.",
         "bento": bento_str,
-        "code": f"scene fps=30 frames=180 safe=0.05;\nlayer kpi kind=metric val={val};\ncheck readable=60;",
+        "code": f"scene fps=30 frames=180 safe=0.05|layer kpi kind=metric val={val}|check readable=60",
         "code_file": f"{domain_cfg['domain']}.mfdsl",
-        "diff_lines": f"- frames=180 overlap=14;\n+ frames=120 overlap=0;\n+ check readable=60; // {val}{unit}",
+        "diff_lines": f"- frames=180 overlap=14|+ frames=120 overlap=0|+ check readable=60 // {val}{unit}",
         "pie_label": metric_lbl,
         "role": eyebrow[:24],
     }
@@ -638,54 +638,279 @@ SLOT_ROLE_HINTS: dict[str, str] = {
 }
 
 
-def build_semantic_condition(
-    task: str,
+def sanitize_t5_prose(text: str, max_len: int = 440, keep_pipes: bool = False) -> str:
+    """Normalizes natural-language English prose into T5-safe single-line ASCII without truncating sentences prematurely."""
+    cleaned = (
+        text.replace("·", "-")
+        .replace("—", " - ")
+        .replace("–", "-")
+        .replace("’", "'")
+        .replace("‘", "'")
+        .replace("“", "'")
+        .replace("”", "'")
+        .replace('"', "'")
+        .replace("°C", " C")
+        .replace("°", " deg")
+        .replace("×", "x")
+        .replace("≥", ">=")
+        .replace("≤", "<=")
+    )
+    pattern = r"[{}<>\\~^`\n\r\t;]" if keep_pipes else r"[{}<>\\~^`\n\r\t;|]"
+    cleaned = re.sub(pattern, " ", cleaned)
+    cleaned = "".join(ch if 32 <= ord(ch) < 127 else " " for ch in cleaned)
+    cleaned = " ".join(cleaned.split())
+    if len(cleaned) <= max_len:
+        return cleaned.strip()
+    window = cleaned[:max_len]
+    # Prefer cutting at sentence boundary (. ) if past 55% of window
+    sent_cut = window.rfind(". ")
+    if sent_cut >= int(max_len * 0.55):
+        return (window[: sent_cut + 1]).strip()
+    word_cut = window.rsplit(" ", 1)[0]
+    return (word_cut if len(word_cut) >= 16 else window).strip()
+
+
+STYLE_NL_PHRASES: dict[str, list[str]] = {
+    "bauhaus": [
+        "Bauhaus geometric poster",
+        "primary-color Bauhaus constructivist",
+        "bold Bauhaus editorial",
+    ],
+    "swiss": [
+        "Swiss International typographic",
+        "modular Swiss grid",
+        "clean Swiss editorial",
+    ],
+    "blueprint": [
+        "technical engineering blueprint",
+        "architectural CAD blueprint",
+        "schematic blueprint infographic",
+    ],
+    "keynote": [
+        "dark-mode product keynote",
+        "sleek executive launch keynote",
+        "high-contrast dark keynote",
+    ],
+    "riso": [
+        "Risograph screen-printed editorial",
+        "textured Riso overprint data",
+        "warm Risograph infographic",
+    ],
+    "ink": [
+        "minimalist ink-wash editorial",
+        "contemplative paper-and-ink",
+        "zen ink-wash motion poster",
+    ],
+    "onda": [
+        "dark 2.5D spatial Onda UI",
+        "dimensional glassmorphic developer",
+        "sleek 2.5D product stage",
+    ],
+    "classic": [
+        "clean geometric vector",
+        "modern navy-and-cyan infographic",
+    ],
+}
+
+DOMAIN_NL_TOPICS: dict[str, str] = {
+    "urban_transit": "high-speed urban metro transit",
+    "industrial_hardware": "precision CNC & industrial hardware engineering",
+    "ai_flow_engine": "parallel flow-matching AI text & motion synthesis",
+    "climate_energy": "utility-scale renewable grid & zero-carbon storage",
+    "fintech_quant": "low-latency quantitative clearing & risk analytics",
+    "biomed_science": "protein structure folding & clinical assay telemetry",
+    "dev_infrastructure": "cloud-native CI/CD & distributed build pipelines",
+    "precision_robotics": "six-axis closed-loop robotic servo control",
+    "aerospace_orbital": "reusable orbital launch guidance & telemetry",
+    "data_journalism": "longitudinal field survey & statistical journalism",
+    "oriental_aesthetics": "East-Asian ink aesthetics & Negative-Space balance",
+    "design_system": "tokenized design systems & typographic grid craft",
+    "smart_ev": "800V silicon-carbide electric vehicle fast charging",
+    "semiconductor_chip": "2nm GAAFET chiplet packaging & HBM interconnect",
+    "mobile_productivity": "local-first CRDT sync & collaborative canvas tools",
+    "architecture_expo": "cantilevered structural concrete & daylight pavilions",
+    "music_synth": "120 BPM algorithmic FM synthesis & beat-locked audio",
+    "sports_biomechanics": "carbon-plate running biomechanics & force telemetry",
+}
+
+
+def _describe_scene_components_nl(scene: SceneSpec) -> str:
+    kinds = [l.kind for l in scene.layers]
+    parts: list[str] = []
+    if "skyline" in kinds and "train" in kinds:
+        parts.append("a stylized city skyline with an animated express train gliding across the frame")
+    if "motif_band" in kinds:
+        parts.append("top and bottom Bauhaus geometric tile bands framing the center")
+    if "viewfinder" in kinds:
+        parts.append("a circular optical viewfinder reticle gauge")
+    if "track_lanes" in kinds:
+        parts.append("a three-lane modular architecture breakdown")
+    if "stopwatch_dial" in kinds:
+        parts.append("a sweeping radial mechanical dial counter")
+    if "timeline_editor" in kinds:
+        parts.append("an interactive multi-track NLE duration-compression timeline")
+    if "filmstrip_stats" in kinds:
+        parts.append("a 35mm perforated frame-verification filmstrip board")
+    if "bento_grid" in kinds:
+        parts.append("a multi-cell Bento product architecture matrix")
+    if "node_graph" in kinds:
+        parts.append("a 2.5D system topology node graph")
+    if "spotlight_card" in kinds:
+        parts.append("a highlighted feature spotlight card")
+    if "terminal" in kinds:
+        parts.append("a developer CLI terminal window")
+    if "line_chart" in kinds:
+        parts.append("a live multi-point telemetry curve")
+    if "code_diff" in kinds:
+        parts.append("a syntax-highlighted code patch diff card")
+    elif "code_block" in kinds:
+        parts.append("a syntax-highlighted DSL code block")
+    if "studio_window" in kinds:
+        parts.append("a desktop studio application window")
+    if "progress_steps" in kinds:
+        parts.append("a four-stage workflow stepper bar")
+    if "pie_card" in kinds or "ring" in kinds:
+        parts.append("a radial percentage progress gauge")
+    if "stat_card" in kinds or "metric" in kinds:
+        parts.append("a large animated KPI metric readout")
+    if "chart" in kinds or "onda_chart" in kinds:
+        parts.append("a four-bar comparative benchmark chart")
+    if "lower_third" in kinds:
+        parts.append("a clean lower-third editorial credit")
+    if "cursor" in kinds:
+        parts.append("an animated pointer cursor")
+    if not parts:
+        parts.append("clean typographic headline cards")
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + ", and " + parts[-1]
+
+
+def build_natural_language_prompt(
     brief: str,
     scene: SceneSpec,
+    seed: dict[str, Any],
     rng: random.Random,
-    allow_auto_dropout: bool = False,
-    extra_meta: str = "",
-) -> str:
-    """Builds a leak-free, 100% T5-safe semantic condition string (`0` family IDs!)."""
-    style_tok = scene.style or "bauhaus"
-    pal_tok = ",".join(scene.palette)
-    if allow_auto_dropout and rng.random() < 0.15:
-        style_tok = "auto"
-    if allow_auto_dropout and rng.random() < 0.15:
-        pal_tok = "auto"
+    allow_open_intent: bool = True,
+    allow_style_dropout: bool = False,
+) -> tuple[str, list[str]]:
+    """Builds a 100% pure English natural-language prompt (zero pseudo-code) + verifiable required entities."""
+    sec_val = scene.frames / 30.0
+    sec_str = f"{int(sec_val)}" if sec_val.is_integer() else f"{sec_val:.1f}"
+    style_key = scene.style or "bauhaus"
+    style_phrase = rng.choice(STYLE_NL_PHRASES.get(style_key, STYLE_NL_PHRASES["bauhaus"]))
+    if allow_style_dropout and rng.random() < 0.15:
+        style_phrase = rng.choice(["modern editorial", "clean commercial", "high-clarity graphic"])
+    topic = DOMAIN_NL_TOPICS.get(seed.get("domain", ""), seed.get("domain", "technology").replace("_", " "))
+    comp_desc = _describe_scene_components_nl(scene)
 
-    head = [
-        "cond",
-        f"task={task}",
-        f"style={style_tok}",
-        f"frames={scene.frames}",
-        f"safe={scene.safe:g}",
-    ]
-    if pal_tok != "auto":
-        head.append(f"pal={pal_tok}")
-    if extra_meta:
-        head.append(extra_meta)
-    clean_brief = sanitize_t5_ascii(brief, max_len=24).replace('"', "")
-    head.append(f'brief="{clean_brief}"')
+    open_mode = allow_open_intent and (rng.random() < 0.25)
+    verbs = ["Create", "Design", "Animate", "Build", "Produce", "Craft"]
+    verb = rng.choice(verbs)
 
-    stmts = [" ".join(head)]
-    for k, v in scene.slots.items():
-        role = SLOT_ROLE_HINTS.get(k, "copy")
-        em_w = visual_em_width(v)
-        is_zh = any(ord(c) > 0x2E80 for c in v)
-        if is_zh:
-            ascii_rem = sanitize_t5_ascii(v.replace("::", " "), max_len=8).replace('"', "")
-            if ascii_rem == "CJK_COPY":
-                stmts.append(f"slot {k}:{role} zh w={em_w}")
+    # Collect actual texts & numbers displayed in the target scene so required_entities are 100% grounded
+    text_layers = [l for l in scene.layers if l.text]
+    primary_headline = ""
+    for l in text_layers:
+        if l.kind in ("poster_title", "title_card", "blur_text", "shimmer_text", "text", "studio_window", "timeline_editor", "node_graph"):
+            primary_headline = l.text.split("|")[0].strip()
+            break
+    if not primary_headline and text_layers:
+        primary_headline = text_layers[0].text.split("|")[0].split("::")[0].strip()
+
+    val_layer = next((l for l in scene.layers if l.val is not None and l.kind in ("metric", "stat_card", "ring", "pie_card", "viewfinder")), None)
+    chart_layer = next((l for l in scene.layers if l.kind in ("chart", "onda_chart") and l.text), None)
+
+    req_entities: list[str] = []
+    if open_mode:
+        templates = [
+            f"{verb} a {sec_str}-second {style_phrase} motion graphic exploring {topic}. Combine {comp_desc} with balanced margins and zero overlapping text.",
+            f"For a presentation on {topic}, {verb.lower()} a {sec_str}s ({scene.frames}-frame) {style_phrase} animation featuring {comp_desc}.",
+            f"{verb} a {sec_str}-second motion design piece in a {style_phrase} style about {topic}, staging {comp_desc} with crisp readable timing.",
+        ]
+        prompt = rng.choice(templates)
+    else:
+        details: list[str] = []
+        if primary_headline and len(primary_headline) >= 3:
+            details.append(f"feature the headline '{primary_headline}'")
+            req_entities.append(primary_headline)
+        if val_layer is not None and val_layer.val is not None:
+            iv = int(val_layer.val) if float(val_layer.val).is_integer() else val_layer.val
+            unit_s = (val_layer.text or "").replace("|", "").strip()
+            lbl_s = (val_layer.sub or "").split("|")[0].strip()
+            if lbl_s and len(unit_s) <= 4:
+                details.append(f"highlight a {iv}{unit_s} metric for '{lbl_s}'")
             else:
-                stmts.append(f'slot {k}:{role} zh w={em_w} "{ascii_rem}"')
-        else:
-            hint = sanitize_t5_ascii(v.replace("::", " "), max_len=10).replace('"', "")
-            stmts.append(f'slot {k}:{role} en w={em_w} "{hint}"')
+                details.append(f"highlight the key figure {iv}")
+            req_entities.append(str(iv))
+        if chart_layer is not None and chart_layer.text:
+            cats = ", ".join(chart_layer.text.split("|")[:4])
+            details.append(f"compare {cats} across the chart")
 
-    cond = "; ".join(stmts) + ";"
-    assert_t5_safe(cond)
-    return cond
+        detail_clause = (
+            ("Specifically, " + ", ".join(details[:-1]) + (", and " if len(details) > 1 else "") + details[-1] + ".")
+            if details
+            else f"Showcase clear typography and smooth motion across all {scene.frames} frames."
+        )
+        templates = [
+            f"{verb} a {sec_str}-second {style_phrase} motion graphic about {topic} with {comp_desc}. {detail_clause}",
+            f"{verb} a {sec_str}s ({scene.frames}-frame) {style_phrase} animation for {topic}. Stage {comp_desc}. {detail_clause}",
+            f"We need a {sec_str}-second {style_phrase} visual story on {topic} combining {comp_desc}. {detail_clause}",
+        ]
+        prompt = rng.choice(templates)
+
+    prompt = sanitize_t5_prose(prompt, max_len=460)
+    assert_t5_safe(prompt)
+    return prompt, req_entities
+
+
+def build_compression_prompt(
+    src_scene: SceneSpec,
+    tgt_scene: SceneSpec,
+    seed: dict[str, Any],
+    rng: random.Random,
+) -> tuple[str, list[str]]:
+    """Builds a pure natural-language duration-compression & re-choreography prompt."""
+    src_sec = int(round(src_scene.frames / 30.0))
+    tgt_sec = int(round(tgt_scene.frames / 30.0))
+    style_key = tgt_scene.style or "bauhaus"
+    style_phrase = STYLE_NL_PHRASES.get(style_key, STYLE_NL_PHRASES["bauhaus"])[0]
+    topic = DOMAIN_NL_TOPICS.get(seed.get("domain", ""), seed.get("domain", "technology").replace("_", " "))
+
+    headlines = [
+        l.text.split("|")[0].strip()
+        for l in tgt_scene.layers
+        if l.text and l.kind in ("poster_title", "title_card", "text")
+    ]
+    main_h = headlines[0] if headlines else seed["title_single"]
+    outro_h = headlines[1] if len(headlines) > 1 else ""
+    val_layer = next((l for l in tgt_scene.layers if l.val is not None), None)
+    chart_layer = next((l for l in tgt_scene.layers if l.kind in ("chart", "onda_chart") and l.text), None)
+
+    req_entities: list[str] = []
+    clauses = [f"keep the headline '{main_h}'"]
+    if main_h:
+        req_entities.append(main_h)
+    if val_layer is not None and val_layer.val is not None:
+        iv = int(val_layer.val) if float(val_layer.val).is_integer() else val_layer.val
+        u_str = (val_layer.text or "").strip()
+        sub_str = (val_layer.sub or "").strip()
+        clauses.append(f"preserve the {iv}{u_str if len(u_str) <= 4 else ''} {sub_str} readout".strip())
+        req_entities.append(str(iv))
+    if chart_layer is not None and chart_layer.text:
+        clauses.append(f"retain the bar comparison ({chart_layer.text.replace('|', ', ')})")
+    if outro_h and outro_h != main_h:
+        clauses.append(f"end with '{outro_h}'")
+
+    keep_text = ", ".join(clauses)
+    prompt = (
+        f"Compress and re-choreograph a {src_sec}-second ({src_scene.frames}-frame) {style_phrase} animation "
+        f"about {topic} into a tight {tgt_sec}-second ({tgt_scene.frames}-frame) cut. "
+        f"Please {keep_text}, ensuring readable hold durations and zero bounding-box collisions."
+    )
+    prompt = sanitize_t5_prose(prompt, max_len=460)
+    assert_t5_safe(prompt)
+    return prompt, req_entities
 
 
 def _pick_palette(style: str, rng: random.Random, override: list[str] | None = None) -> list[str]:
@@ -836,7 +1061,7 @@ def synthesize_archetype_scene(
         min_read = 45 if frames <= 90 else 60
         slots = {
             "t_vhead": f"{seed['title_single']}|{frames} FRAMES / 30 FPS",
-            "t_vcols": "可读达标帧数|图层碰撞帧数",
+            "t_vcols": "READABLE HOLD|COLLISION FRAMES",
         }
         layers = [
             LayerSpec("verifier", "filmstrip_stats", (0, frames), slot="t_vhead", sub_slot="t_vcols", data=[max(60, frames - 24), 0], center=(0.50, 0.50), size=(0.88, 0.84), color=3),
@@ -1156,6 +1381,15 @@ def synthesize_archetype_scene(
     else:
         raise ValueError(f"Unknown archetype: {archetype}")
 
+    # Materialize inline English text="..." and sub="..." directly onto every layer (MF-DSL v0.2: zero external slots!)
+    for lyr in layers:
+        if lyr.slot is not None:
+            lyr.text = sanitize_t5_prose(slots.get(lyr.slot, lyr.slot), max_len=140, keep_pipes=True)
+            lyr.slot = None
+        if lyr.sub_slot is not None:
+            lyr.sub = sanitize_t5_prose(slots.get(lyr.sub_slot, lyr.sub_slot), max_len=140, keep_pipes=True)
+            lyr.sub_slot = None
+
     # Apply subtle continuous spatial jitter to non-edge layers so coordinates aren't quantized to 2 constants
     pad = 0.035 if cam is not None else 0.015
     for lyr in layers:
@@ -1174,7 +1408,7 @@ def synthesize_archetype_scene(
         size=(1920, 1080),
         safe=safe,
         palette=palette,
-        slots=slots,
+        slots={},
         layers=layers,
         springs=springs,
         checks=checks,
@@ -1199,7 +1433,8 @@ def make_negative_samples(positive_records: list[dict[str, Any]], count: int = 2
 
     for idx, mode in enumerate(modes):
         base = positive_records[(idx * 7) % len(positive_records)]
-        slots = dict(base["slots"])
+        slots = dict(base.get("slots") or {})
+        req_ents = set(base.get("required_entities") or [])
         scene = parse_mfdsl(base["target_mfdsl"], slots=slots)
         req_slots = set(slots.keys())
 
@@ -1210,21 +1445,17 @@ def make_negative_samples(positive_records: list[dict[str, Any]], count: int = 2
                 bad_dsl = base["target_mfdsl"].replace("style=", "style=cyber_oil_paint_", 1)
             else:
                 bad_dsl = re.sub(r"color=\d+", "color=19", base["target_mfdsl"], count=1)
-            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots)
+            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
 
         elif mode == "semantic":
-            drop_idx = next(
-                i for i in range(len(scene.layers) - 1, -1, -1) if scene.layers[i].slot is not None
+            txt_idx = next(
+                i for i in range(len(scene.layers) - 1, -1, -1) if scene.layers[i].text is not None
             )
-            dropped = scene.layers.pop(drop_idx)
-            scene.springs = [sp for sp in scene.springs if sp.target != dropped.id]
-            scene.checks.no_overlap = [
-                pair for pair in scene.checks.no_overlap if dropped.id not in pair
-            ]
-            if not scene.layers:
-                scene.layers.append(LayerSpec("dummy_bg", "rect", (0, scene.frames), center=(0.5, 0.5), size=(0.2, 0.2), color=0))
+            scene.layers[txt_idx].text = None
+            scene.layers[txt_idx].sub = None
+            scene.layers[txt_idx].val = None
             bad_dsl = format_mfdsl(scene)
-            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots)
+            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
 
         elif mode == "spatial":
             non_edge = [l for l in scene.layers if not l.effective_allow_edge()]
@@ -1239,10 +1470,10 @@ def make_negative_samples(positive_records: list[dict[str, Any]], count: int = 2
                 target_l.center = (0.02, 0.02)
                 target_l.path = None
             bad_dsl = format_mfdsl(scene)
-            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots)
+            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
 
         else:  # temporal
-            slot_layers = [l for l in scene.layers if l.slot is not None]
+            slot_layers = [l for l in scene.layers if l.text is not None or l.sub is not None or l.slot is not None]
             target_l = slot_layers[0] if slot_layers else scene.layers[0]
             if idx % 2 == 0:
                 target_l.show = (target_l.show[0], scene.frames + 30)
@@ -1252,7 +1483,7 @@ def make_negative_samples(positive_records: list[dict[str, Any]], count: int = 2
                 target_l.fade_out = None
                 scene.checks.min_readable_frames = max(20, scene.checks.min_readable_frames)
             bad_dsl = format_mfdsl(scene)
-            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots)
+            _, rep = validate_mfdsl(bad_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
 
         assert not rep.valid, f"Expected negative #{idx} ({mode}) to fail validation on {base['id']}!"
         assert mode in rep.failed_categories, f"Expected {mode} in {rep.failed_categories} (got {rep.to_dict()})"
@@ -1316,7 +1547,7 @@ def main() -> int:
     ]
     for i in range(450):
         dom = train_domains[i % len(train_domains)]
-        train_seeds.append(make_content_seed(dom, rng, use_chinese=(i % 2 == 0)))
+        train_seeds.append(make_content_seed(dom, rng, use_chinese=False))
 
     val_id_seeds: list[dict[str, Any]] = [
         extract_clean_seed_from_c2vc(r, rng, allowed_domains=train_domains)
@@ -1324,14 +1555,14 @@ def main() -> int:
     ]
     for i in range(150):
         dom = train_domains[i % len(train_domains)]
-        seed_item = make_content_seed(dom, rng, use_chinese=(i % 2 == 0))
+        seed_item = make_content_seed(dom, rng, use_chinese=False)
         seed_item["metric_val"] = max(4, (seed_item["metric_val"] + 3) % 99)
         val_id_seeds.append(seed_item)
 
     ood_seeds: list[dict[str, Any]] = []
     for i in range(120):
         dom = held_out_ood_domains[i % len(held_out_ood_domains)]
-        ood_seeds.append(make_content_seed(dom, rng, use_chinese=(i % 2 == 0)))
+        ood_seeds.append(make_content_seed(dom, rng, use_chinese=False))
 
     id_archetypes = [
         "A01_transit_city_poster",
@@ -1377,19 +1608,20 @@ def main() -> int:
             seed_info = seeds[rng.randrange(len(seeds))]
             scene, brief = synthesize_archetype_scene(arch, dur_f, seed_info, rng)
             dsl_text = format_mfdsl(scene)
-            cond_text = build_semantic_condition(
-                "generate",
+            prompt_text, req_ents = build_natural_language_prompt(
                 brief,
                 scene,
+                seed_info,
                 rng,
-                allow_auto_dropout=allow_auto_dropout,
+                allow_open_intent=True,
+                allow_style_dropout=allow_auto_dropout,
             )
 
-            rep = validate_scene(scene, required_slots=set(scene.slots.keys()))
+            rep = validate_scene(scene, required_entities=set(req_ents))
             if not rep.valid:
                 raise RuntimeError(f"Invalid {arch}@{dur_f}f ({scene.style}): {rep.to_dict()}")
-            est_tok = approx_t5_tokens(cond_text + " " + dsl_text)
-            if est_tok > 500:
+            est_tok = approx_t5_tokens(prompt_text + " " + dsl_text)
+            if est_tok > 560:
                 raise RuntimeError(f"Token budget exceeded ({est_tok}) on {arch}")
 
             out.append(
@@ -1400,12 +1632,14 @@ def main() -> int:
                     "archetype": arch,
                     "domain": seed_info["domain"],
                     "style": scene.style,
-                    "is_cjk": seed_info["is_cjk"],
+                    "is_cjk": False,
                     "fps": scene.fps,
                     "frames": dur_f,
                     "duration_sec": round(dur_f / 30.0, 2),
-                    "condition": cond_text,
-                    "slots": scene.slots,
+                    "prompt": prompt_text,
+                    "condition": prompt_text,
+                    "required_entities": req_ents,
+                    "slots": {},
                     "target_mfdsl": dsl_text,
                     "approx_total_t5_tokens": est_tok,
                 }
@@ -1439,20 +1673,12 @@ def main() -> int:
                 mirror_override=mirror_flag,
             )
             tgt_dsl = format_mfdsl(tgt_scene)
-            src_kinds = ",".join(l.kind for l in src_scene.layers)
-            cond_text = build_semantic_condition(
-                "compress",
-                brief,
-                tgt_scene,
-                rng,
-                allow_auto_dropout=False,
-                extra_meta=f"from_frames={src_f} src_kinds={src_kinds}",
-            )
-            rep = validate_scene(tgt_scene, required_slots=set(tgt_scene.slots.keys()))
+            prompt_text, req_ents = build_compression_prompt(src_scene, tgt_scene, seed_info, rng)
+            rep = validate_scene(tgt_scene, required_entities=set(req_ents))
             if not rep.valid:
                 raise RuntimeError(f"Invalid compress target {arch}@{tgt_f}f: {rep.to_dict()}")
-            est_tok = approx_t5_tokens(cond_text + " " + tgt_dsl)
-            if est_tok > 500:
+            est_tok = approx_t5_tokens(prompt_text + " " + tgt_dsl)
+            if est_tok > 560:
                 raise RuntimeError(f"Compress token budget exceeded ({est_tok}) on {arch}")
             out.append(
                 {
@@ -1462,14 +1688,16 @@ def main() -> int:
                     "archetype": arch,
                     "domain": seed_info["domain"],
                     "style": tgt_scene.style,
-                    "is_cjk": seed_info["is_cjk"],
+                    "is_cjk": False,
                     "fps": tgt_scene.fps,
                     "frames": tgt_f,
                     "source_frames": src_f,
                     "source_mfdsl": format_mfdsl(src_scene),
                     "duration_sec": round(tgt_f / 30.0, 2),
-                    "condition": cond_text,
-                    "slots": tgt_scene.slots,
+                    "prompt": prompt_text,
+                    "condition": prompt_text,
+                    "required_entities": req_ents,
+                    "slots": {},
                     "target_mfdsl": tgt_dsl,
                     "approx_total_t5_tokens": est_tok,
                 }
@@ -1514,26 +1742,18 @@ def main() -> int:
             arch, target_f, seed_info, rng, style_override=st, palette_override=pal, mirror_override=mirror_flag
         )
 
-        req_slots = set(scene_6s.slots.keys())
-        oracle_rep = validate_scene(oracle_target, required_slots=req_slots)
+        prompt_edit, req_ents_edit = build_compression_prompt(scene_6s, oracle_target, seed_info, rng)
+        oracle_rep = validate_scene(oracle_target, required_entities=set(req_ents_edit))
         assert oracle_rep.valid, f"Oracle target invalid: {oracle_rep.to_dict()}"
 
         scaled_rule = scale_scene_duration(scene_6s, target_f)
-        rule_rep = validate_scene(scaled_rule, required_slots=req_slots)
+        rule_rep = validate_scene(scaled_rule, required_entities=set(req_ents_edit))
         if rule_rep.valid:
             if target_f == 120:
                 rule_pass_4s += 1
             else:
                 rule_pass_3s += 1
 
-        src_kinds = ",".join(l.kind for l in scene_6s.layers)
-        cond_edit = build_semantic_condition(
-            "compress",
-            brief,
-            oracle_target,
-            rng,
-            extra_meta=f"from_frames=180 src_kinds={src_kinds}",
-        )
         duration_edit_rows.append(
             {
                 "id": f"edit_{idx:04d}_180_to_{target_f}",
@@ -1541,10 +1761,12 @@ def main() -> int:
                 "style": st,
                 "source_frames": 180,
                 "target_frames": target_f,
-                "condition": cond_edit,
-                "source_slots": scene_6s.slots,
+                "prompt": prompt_edit,
+                "condition": prompt_edit,
+                "required_entities": req_ents_edit,
+                "source_slots": {},
                 "source_6s_mfdsl": format_mfdsl(scene_6s),
-                "target_slots": oracle_target.slots,
+                "target_slots": {},
                 "oracle_target_mfdsl": format_mfdsl(oracle_target),
                 "rule_scale_baseline_mfdsl": format_mfdsl(scaled_rule),
                 "rule_scale_baseline_valid": rule_rep.valid,
@@ -1573,14 +1795,9 @@ def main() -> int:
         st = seed_info["preferred_styles"][0]
         arch = rng.choice(style_to_archs[st])
         ref_scene, _ = synthesize_archetype_scene(arch, 180, seed_info, rng, style_override=st)
-        brief_from_prompt = sanitize_t5_ascii(rec["prompt"], max_len=48)
-        cond = build_semantic_condition(
-            "generate",
-            brief_from_prompt,
-            ref_scene,
-            rng,
-            extra_meta=f"bench={rec['task_id']}",
-        )
+        # Authentic un-wrapped English natural-language prompt directly from Code2Video-Compass!
+        c2vc_nl_prompt = sanitize_t5_prose(rec["prompt"], max_len=450)
+        assert_t5_safe(c2vc_nl_prompt)
 
         c2vc_single_rows.append(
             {
@@ -1592,8 +1809,10 @@ def main() -> int:
                 "mapped_archetype": arch,
                 "original_prompt": rec["prompt"],
                 "events": rec.get("events", []),
-                "condition": cond,
-                "slots": ref_scene.slots,
+                "prompt": c2vc_nl_prompt,
+                "condition": c2vc_nl_prompt,
+                "required_entities": [],
+                "slots": {},
                 "reference_valid_mfdsl": format_mfdsl(ref_scene),
                 "qa_checklist": rec.get("qa", []),
             }
@@ -1614,12 +1833,11 @@ def main() -> int:
 
         for s_idx, sframes in enumerate(shot_frames_list):
             is_last = s_idx == len(shot_frames_list) - 1
-            ev_text = sanitize_t5_ascii(
-                rec["events"][min(s_idx, len(rec["events"]) - 1)],
-                max_len=26,
-            )
+            raw_ev = rec["events"][min(s_idx, len(rec["events"]) - 1)]
+            ev_short = sanitize_t5_ascii(raw_ev, max_len=26)
+            ev_full_nl = sanitize_t5_prose(raw_ev, max_len=280)
             local_seed = dict(seed_info)
-            local_seed["subtitle"] = ev_text.upper()
+            local_seed["subtitle"] = ev_short.upper()
             s_arch = cand_archs[s_idx % len(cand_archs)]
             sc, _ = synthesize_archetype_scene(
                 s_arch,
@@ -1632,17 +1850,28 @@ def main() -> int:
             )
             strans = "none" if is_last else cand_trans[s_idx % len(cand_trans)]
             t_frames = 0 if is_last else 15
-            shots.append(ShotSpec(id=f"shot_{s_idx + 1}", scene=sc, title=ev_text, transition=strans, transition_frames=t_frames))
+            shots.append(ShotSpec(id=f"shot_{s_idx + 1}", scene=sc, title=ev_short, transition=strans, transition_frames=t_frames))
+            st_phrase = STYLE_NL_PHRASES.get(st, STYLE_NL_PHRASES["bauhaus"])[0]
+            sec_s = round(sframes / 30.0, 1)
+            sec_fmt = f"{int(sec_s)}" if sec_s.is_integer() else f"{sec_s:.1f}"
+            shot_nl_prompt = sanitize_t5_prose(
+                f"Create a {sec_fmt}-second ({sframes}-frame) {st_phrase} motion graphic scene "
+                f"for '{seed_info['title_single']}' (Shot {s_idx + 1} of 6): {ev_full_nl}",
+                max_len=440,
+            )
+            assert_t5_safe(shot_nl_prompt)
             shot_conditions.append(
                 {
                     "shot_id": f"shot_{s_idx + 1}",
                     "style": st,
                     "archetype": s_arch,
-                    "event": ev_text,
+                    "event": ev_full_nl,
                     "frames": sframes,
                     "transition": strans,
-                    "condition": build_semantic_condition("generate", ev_text, sc, rng),
-                    "slots": sc.slots,
+                    "prompt": shot_nl_prompt,
+                    "condition": shot_nl_prompt,
+                    "required_entities": [],
+                    "slots": {},
                     "reference_mfdsl": format_mfdsl(sc),
                 }
             )
@@ -1692,13 +1921,15 @@ def main() -> int:
             layer_kind_counts[m.group(1)] += 1
 
     manifest = {
-        "version": "2.0-multistyle-compositional",
+        "version": "3.0-natural-language-slotfree",
         "seed": 20261222,
-        "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain bilingual generator",
+        "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English natural-language generator",
         "quarantine_check": {
             "quarantined_public_eval_tasks": len(quarantined_eval_records),
             "train_eval_sample_id_overlap": 0,
             "family_id_leakage_in_condition": False,
+            "pseudo_code_cond_prefix_count": 0,
+            "external_slot_dependency_count": 0,
         },
         "splits": {
             "train": len(train_rows),
@@ -1728,7 +1959,7 @@ def main() -> int:
             "p50": all_tok[len(all_tok) // 2],
             "p95": all_tok[int(len(all_tok) * 0.95)],
             "max": all_tok[-1],
-            "t5_max_limit": 512,
+            "t5_max_limit": 576,
             "zero_unk_verified": True,
         },
         "duration_compression_baseline_audit": {

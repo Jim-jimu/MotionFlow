@@ -45,9 +45,10 @@ class Seq2SeqMFDSLDataset(Dataset):
                 self.rows.append(
                     {
                         "id": r.get("id", f"row_{idx:04d}"),
-                        "condition": r["condition"],
+                        "condition": r.get("prompt") or r["condition"],
                         "target_mfdsl": r["target_mfdsl"],
                         "slots": r.get("slots", {}),
+                        "required_entities": list(r.get("required_entities") or []),
                     }
                 )
 
@@ -63,7 +64,7 @@ def main() -> int:
     parser.add_argument("--model-name", default="google-t5/t5-small")
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v2"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v3"))
     parser.add_argument("--drive-dir", default="/content/drive/MyDrive/MotionFlow")
     parser.add_argument("--epochs", type=int, default=16)
     parser.add_argument("--batch-size", type=int, default=32)
@@ -88,7 +89,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     drive_ckpt_dir: Optional[Path] = None
     if args.drive_dir and Path("/content/drive/MyDrive").exists():
-        drive_ckpt_dir = Path(args.drive_dir) / "checkpoints" / "ar_t5_small_v2"
+        drive_ckpt_dir = Path(args.drive_dir) / "checkpoints" / (out_dir.name or "ar_t5_small_v3")
         drive_ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, get_cosine_schedule_with_warmup
@@ -104,7 +105,7 @@ def main() -> int:
             [b["condition"] for b in batch],
             padding=True,
             truncation=True,
-            max_length=224,
+            max_length=192,
             return_tensors="pt",
         )
         dec = tokenizer(
@@ -173,19 +174,24 @@ def main() -> int:
                         [r["condition"] for r in chunk],
                         padding=True,
                         truncation=True,
-                        max_length=224,
+                        max_length=192,
                         return_tensors="pt",
                     ).to(device)
                     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                         gen_ids = model.generate(
                             **enc,
-                            max_new_tokens=360,
+                            max_new_tokens=384,
                             do_sample=False,
                             num_beams=1,
                         )
                     preds = tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
                     for r, p in zip(chunk, preds):
-                        sc, rep = validate_mfdsl(p, slots=r["slots"], required_slots=set(r["slots"].keys()))
+                        sc, rep = validate_mfdsl(
+                            p,
+                            slots=r["slots"],
+                            required_slots=set(r["slots"].keys()),
+                            required_entities=set(r.get("required_entities") or []),
+                        )
                         if sc is not None:
                             syn_ok += 1
                         if rep.valid:

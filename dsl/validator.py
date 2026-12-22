@@ -134,6 +134,7 @@ class ValidationReport:
 def validate_scene(
     scene: SceneSpec,
     required_slots: set[str] | list[str] | None = None,
+    required_entities: set[str] | list[str] | None = None,
 ) -> ValidationReport:
     """Runs static + frame-by-frame spatiotemporal verification on a `SceneSpec`."""
     issues: list[ValidationIssue] = []
@@ -248,31 +249,36 @@ def validate_scene(
                 )
             )
 
-        if layer.kind in (
-            "text",
-            "metric",
-            "blur_text",
-            "shimmer_text",
-            "title_card",
-            "bento_grid",
-            "code_block",
-            "code_diff",
-            "terminal",
-            "studio_window",
-            "progress_steps",
-            "callout",
-            "spotlight_card",
-            "lower_third",
-            "poster_title",
-            "track_lanes",
-            "timeline_editor",
-            "filmstrip_stats",
-        ) and not layer.slot:
+        if (
+            bool(scene.slots)
+            and layer.kind
+            in (
+                "text",
+                "metric",
+                "blur_text",
+                "shimmer_text",
+                "title_card",
+                "bento_grid",
+                "code_block",
+                "code_diff",
+                "terminal",
+                "studio_window",
+                "progress_steps",
+                "callout",
+                "spotlight_card",
+                "lower_third",
+                "poster_title",
+                "track_lanes",
+                "timeline_editor",
+                "filmstrip_stats",
+            )
+            and not (layer.slot or (layer.text and layer.text.strip()))
+        ):
             issues.append(
                 ValidationIssue(
                     "syntax",
                     "TEXT_MISSING_SLOT",
-                    f"Layer '{layer.id}' (kind={layer.kind}) must bind a primary 'slot'",
+                    f"Layer '{layer.id}' (kind={layer.kind}) must specify inline 'text' or bind a primary 'slot'",
                     layers=[layer.id],
                 )
             )
@@ -404,7 +410,7 @@ def validate_scene(
                 )
             )
 
-    # 4. Semantic required slot preservation check
+    # 4. Semantic content & prompt entity fidelity checks
     req_slots = set(required_slots) if required_slots is not None else set(scene.slots.keys())
     for sid in sorted(req_slots):
         if sid not in used_slots:
@@ -415,6 +421,56 @@ def validate_scene(
                     f"Required content slot '{sid}' ({scene.slots.get(sid, '')!r}) is not displayed by any layer",
                 )
             )
+
+    if not scene.slots:
+        numeric_value_kinds = {"metric", "ring", "stat_card", "stopwatch_dial", "viewfinder"}
+        for lyr in scene.layers:
+            if lyr.kind in TEXT_BEARING_KINDS and lyr.slot is None and lyr.sub_slot is None:
+                has_txt = bool((lyr.text and lyr.text.strip()) or (lyr.sub and lyr.sub.strip()))
+                if lyr.kind in numeric_value_kinds:
+                    if not has_txt and lyr.val is None:
+                        issues.append(
+                            ValidationIssue(
+                                "semantic",
+                                "EMPTY_LAYER_CONTENT",
+                                f"Layer '{lyr.id}' ({lyr.kind}) requires inline text/sub or numeric val",
+                                layers=[lyr.id],
+                            )
+                        )
+                elif not (lyr.text and lyr.text.strip()):
+                    issues.append(
+                        ValidationIssue(
+                            "semantic",
+                            "EMPTY_LAYER_TEXT",
+                            f"Text-bearing layer '{lyr.id}' ({lyr.kind}) is missing inline text=\"...\"",
+                            layers=[lyr.id],
+                        )
+                    )
+
+    if required_entities:
+        corpus_parts: list[str] = []
+        for lyr in scene.layers:
+            t_res = lyr.resolve_text(scene.slots, "")
+            s_res = lyr.resolve_sub(scene.slots, "")
+            if t_res:
+                corpus_parts.append(t_res)
+            if s_res:
+                corpus_parts.append(s_res)
+            if lyr.val is not None:
+                iv = int(lyr.val) if float(lyr.val).is_integer() else lyr.val
+                corpus_parts.append(str(iv))
+            if lyr.data:
+                corpus_parts.extend(str(int(x) if float(x).is_integer() else x) for x in lyr.data)
+        corpus_norm = " ".join(corpus_parts).lower()
+        for ent in sorted({e.strip() for e in required_entities if e and e.strip()}):
+            if ent.lower() not in corpus_norm:
+                issues.append(
+                    ValidationIssue(
+                        "semantic",
+                        "REQUIRED_ENTITY_MISSING",
+                        f"Required prompt entity '{ent}' is not displayed by any layer",
+                    )
+                )
 
     if scene.frames <= 0 or scene.frames > 3600 or not scene.layers:
         return ValidationReport(valid=len(issues) == 0, issues=issues)
@@ -430,8 +486,8 @@ def validate_scene(
 
     for layer in scene.layers:
         allow_edge = layer.effective_allow_edge()
-        has_bound_text = layer.kind in TEXT_BEARING_KINDS and (
-            layer.slot is not None or layer.sub_slot is not None
+        has_bound_text = layer.kind in TEXT_BEARING_KINDS and bool(
+            layer.text or layer.sub or layer.slot is not None or layer.sub_slot is not None
         )
         if has_bound_text:
             readable_counts[layer.id] = 0
@@ -556,6 +612,7 @@ def validate_mfdsl(
     dsl_text: str,
     slots: dict[str, str] | None = None,
     required_slots: set[str] | list[str] | None = None,
+    required_entities: set[str] | list[str] | None = None,
 ) -> tuple[SceneSpec | None, ValidationReport]:
     """Parses and validates a raw `MF-DSL` string in one step (never raises on bad model output)."""
     try:
@@ -567,7 +624,7 @@ def validate_mfdsl(
             message=str(exc),
         )
         return None, ValidationReport(valid=False, issues=[issue])
-    return scene, validate_scene(scene, required_slots=required_slots)
+    return scene, validate_scene(scene, required_slots=required_slots, required_entities=required_entities)
 
 
 def validate_storyboard(storyboard: StoryboardSpec) -> ValidationReport:

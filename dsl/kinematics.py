@@ -133,7 +133,7 @@ def estimate_text_box_norm(text: str, font_px: int, canvas_size: tuple[int, int]
 def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size: tuple[int, int]) -> tuple[float, float]:
     w_canvas, h_canvas = max(1, canvas_size[0]), max(1, canvas_size[1])
     if layer.kind in ("text", "blur_text", "shimmer_text"):
-        text = slots.get(layer.slot or "", layer.slot or "")
+        text = layer.resolve_text(slots, "")
         px = layer.font_px or 72
         auto_w, auto_h = estimate_text_box_norm(text, px, canvas_size)
         if layer.size is not None:
@@ -144,8 +144,8 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         return layer.size
 
     if layer.kind == "title_card":
-        title = slots.get(layer.slot or "", layer.slot or "Title")
-        sub = slots.get(layer.sub_slot or "", "") if layer.sub_slot else ""
+        title = layer.resolve_text(slots, "Title")
+        sub = layer.resolve_sub(slots, "")
         t_px = layer.font_px or 116
         s_px = max(20, round(t_px * 0.24))
         tw, _ = estimate_text_box_norm(title, t_px, canvas_size)
@@ -153,9 +153,9 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         h_px = t_px * 1.25 + (s_px * 1.6 + 38 if sub else 0) + 28
         return (max(tw, sw * 1.12, 0.22), h_px / h_canvas)
     if layer.kind == "stat_card":
-        affix = slots.get(layer.slot or "", "") if layer.slot else ""
+        affix = layer.resolve_text(slots, "")
         num_str = f"{int(layer.val if layer.val is not None else 98)}{affix.replace('|', '')}"
-        sub = slots.get(layer.sub_slot or "", "METRIC") if layer.sub_slot else "METRIC"
+        sub = layer.resolve_sub(slots, "METRIC") or "METRIC"
         n_px = layer.font_px or 156
         l_px = max(20, round(n_px * 0.16))
         nw, _ = estimate_text_box_norm(num_str, n_px, canvas_size)
@@ -163,7 +163,7 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         h_px = n_px * 1.15 + l_px * 1.6 + 64
         return (max(nw, lw * 1.14, 0.24), h_px / h_canvas)
     if layer.kind == "pulse_pill":
-        label = slots.get(layer.slot or "", layer.slot or "LIVE")
+        label = layer.resolve_text(slots, "LIVE")
         px = layer.font_px or 20
         tw, _ = estimate_text_box_norm(label, px, canvas_size)
         return (tw * 1.16 + 56.0 / w_canvas, max(44.0, px * 1.8) / h_canvas)
@@ -196,16 +196,16 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
     if layer.kind == "cursor":
         return (0.04, 0.06)
     if layer.kind == "callout":
-        label = slots.get(layer.slot or "", layer.slot or "NOTE")
+        label = layer.resolve_text(slots, "NOTE")
         px = layer.font_px or 20
         tw, _ = estimate_text_box_norm(label, px, canvas_size)
         return (max(0.14, tw + 40.0 / w_canvas), max(46.0, px * 2.1) / h_canvas)
     if layer.kind == "motif_band":
         return (1.0, 240.0 / h_canvas)
     if layer.kind == "poster_title":
-        raw_title = slots.get(layer.slot or "", layer.slot or "标题")
-        lines = [ln.strip() for ln in raw_title.split("|") if ln.strip()] or ["标题"]
-        sub = slots.get(layer.sub_slot or "", "") if layer.sub_slot else ""
+        raw_title = layer.resolve_text(slots, "TITLE")
+        lines = [ln.strip() for ln in raw_title.split("|") if ln.strip()] or ["TITLE"]
+        sub = layer.resolve_sub(slots, "")
         t_px = layer.font_px or 136
         s_px = max(24, round(t_px * 0.28))
         max_lw = max(estimate_text_box_norm(ln, t_px, canvas_size)[0] for ln in lines)
@@ -240,7 +240,7 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         side_px = 168.0
         return (side_px / w_canvas, side_px / h_canvas)
     if layer.kind == "badge":
-        text = slots.get(layer.slot or "", layer.slot or "TAG")
+        text = layer.resolve_text(slots, "TAG")
         px = layer.font_px or 28
         icon_extra = (px * 1.15) / w_canvas if layer.icon else 0.0
         tw, th = estimate_text_box_norm(text, px, canvas_size)

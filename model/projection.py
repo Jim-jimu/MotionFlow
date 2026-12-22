@@ -33,6 +33,8 @@ _CAM_KEYS = frozenset({"zoom", "rx", "ry", "pan"})
 _LAYER_KEYS = frozenset(
     {
         "kind",
+        "text",
+        "sub",
         "slot",
         "sub_slot",
         "icon",
@@ -76,7 +78,86 @@ def _snap_enum(val: str, choices: Iterable[str], cutoff: float = 0.55) -> str:
     return m2[0] if m2 else val
 
 
-def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = None) -> str:
+_ALL_ATTR_BOUNDARY_RE = re.compile(
+    r"\s+(?=(?:kind|text|sub|slot|sub_slot|icon|shape|data|val|z|tilt|show|fade|fade_out|pos|size|move|px|radius|stroke|alpha|edge|color|text_color)\s*=)"
+)
+
+
+def _repair_and_tokenize_stmt(st: str, prompt_vocab: List[str]) -> List[str]:
+    """Repairs unclosed inline quotes in `text="..."` / `sub="..."` and splits quote-aware tokens."""
+    # Auto-close unclosed text="... or sub="... before the next known key= or end of statement
+    def _fix_inline_quotes(seg: str) -> str:
+        out: List[str] = []
+        i = 0
+        n = len(seg)
+        while i < n:
+            m = re.match(r"\b(text|sub)=", seg[i:])
+            if m:
+                key_name = m.group(1)
+                i += len(m.group(0))
+                if i < n and seg[i] == '"':
+                    i += 1
+                # Find either a closing quote followed by space/end, or the next known attribute key=
+                nxt_attr = _ALL_ATTR_BOUNDARY_RE.search(seg[i:])
+                end_pos = i + nxt_attr.start() if nxt_attr else n
+                chunk = seg[i:end_pos].strip()
+                if chunk.endswith('"'):
+                    chunk = chunk[:-1].strip()
+                chunk = chunk.replace('"', "'")
+                # Deduplicate adjacent stuttered words inside inline copy
+                chunk = re.sub(r"\b([A-Za-z0-9%+.-]+)(?:\s+\1\b)+", r"\1", chunk, flags=re.IGNORECASE)
+                if prompt_vocab and chunk:
+                    p_low = {w.lower(): w for w in prompt_vocab}
+                    fixed_words: List[str] = []
+                    for w in re.split(r"(\s+|\||::)", chunk):
+                        core = re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", w)
+                        if len(core) >= 4 and core.lower() not in p_low and core.isalpha():
+                            cand = difflib.get_close_matches(core.lower(), list(p_low.keys()), n=1, cutoff=0.78)
+                            if cand:
+                                target_w = p_low[cand[0]]
+                                if core.isupper():
+                                    rep_w = target_w.upper()
+                                elif core[0].isupper():
+                                    rep_w = target_w.capitalize()
+                                else:
+                                    rep_w = target_w.lower()
+                                w = w.replace(core, rep_w, 1)
+                        fixed_words.append(w)
+                    chunk = "".join(fixed_words)
+                if chunk:
+                    out.append(f'{key_name}="{chunk}"')
+                i = end_pos
+            else:
+                out.append(seg[i])
+                i += 1
+        return "".join(out)
+
+    fixed = _fix_inline_quotes(st)
+    toks: List[str] = []
+    cur: List[str] = []
+    in_q = False
+    for ch in fixed:
+        if ch == '"':
+            in_q = not in_q
+            cur.append(ch)
+        elif ch == " " and not in_q:
+            if cur:
+                toks.append("".join(cur))
+                cur = []
+        else:
+            cur.append(ch)
+    if in_q:
+        cur.append('"')
+    if cur:
+        toks.append("".join(cur))
+    return toks
+
+
+def canonicalize_non_ar_mfdsl(
+    dsl_text: str,
+    slots: Optional[Dict[str, str]] = None,
+    prompt_text: str = "",
+) -> str:
     """`<0.3ms` finite-grammar lexical canonicalizer for non-autoregressive subword outputs."""
     if not isinstance(dsl_text, str) or not dsl_text.strip():
         return ""
@@ -84,14 +165,14 @@ def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = N
     s = " ".join(dsl_text.strip().split())
     s = re.sub(r"=+", "=", s)
     s = re.sub(r"\.{3,}", "..", s)
-    s = re.sub(r",+", ",", s)
     s = re.sub(r";+", ";", s)
     s = re.sub(
-        r"(?<![=;])\s+\b(palette|cam|layer|spring|keyframe|check)\b(?=\s+[A-Za-z0-9#])",
+        r'(?<![=;"\'])\s+\b(palette|cam|layer|spring|keyframe|check)\b(?=\s+[A-Za-z0-9#])',
         r"; \1",
         s,
     )
 
+    prompt_vocab = list(dict.fromkeys(re.findall(r"[A-Za-z]{4,}", prompt_text))) if prompt_text else []
     slot_keys = list((slots or {}).keys())
     raw_stmts = [st.strip() for st in s.split(";") if st.strip()]
     out_stmts: List[str] = []
@@ -104,7 +185,7 @@ def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = N
     has_valid_check = False
 
     for st in raw_stmts:
-        toks = [t for t in st.split(" ") if t]
+        toks = _repair_and_tokenize_stmt(st, prompt_vocab)
         if not toks:
             continue
         dedup = [toks[0]]
@@ -158,7 +239,7 @@ def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = N
             else:
                 lid = re.sub(r"[^A-Za-z0-9_]", "", lid_tok) or f"l{len(seen_layer_ids)}"
                 while rest and "=" not in rest[0] and not any(
-                    rest[0].startswith(k) for k in ("kind", "slot", "show", "pos")
+                    rest[0].startswith(k) for k in ("kind", "text", "sub", "slot", "show", "pos")
                 ):
                     rest = rest[1:]
             if not lid[0].isalpha():
@@ -203,6 +284,13 @@ def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = N
             k = _snap_enum(k, allowed, cutoff=0.72)
             if k not in allowed or not v or k in kv:
                 continue
+            if k not in ("text", "sub"):
+                v = re.sub(r",+", ",", v)
+            else:
+                if not (len(v) >= 2 and v[0] == '"' and v[-1] == '"'):
+                    v = '"' + v.strip('"').replace('"', "'") + '"'
+                if len(v) <= 2:
+                    continue
 
             if head == "scene" and k == "style":
                 v = _snap_enum(v, ALLOWED_STYLES, cutoff=0.55)
@@ -297,20 +385,23 @@ def canonicalize_non_ar_mfdsl(dsl_text: str, slots: Optional[Dict[str, str]] = N
 
 def project_mfdsl_constraints(
     dsl_text: str,
-    slots: Dict[str, str],
+    slots: Optional[Dict[str, str]] = None,
     required_slots: Optional[Set[str]] = None,
     target_frames: Optional[int] = None,
     canonicalize_lexical: bool = True,
+    required_entities: Optional[Set[str]] = None,
+    prompt_text: str = "",
 ) -> str:
     """Fast `<1ms` post-decode lexical + geometric/temporal projection onto valid `MF-DSL` manifold."""
+    slots_dict = dict(slots) if slots else {}
     cleaned = " ".join(dsl_text.strip().split())
     if cleaned and not cleaned.endswith(";"):
         cleaned += ";"
     if canonicalize_lexical and cleaned:
-        cleaned = canonicalize_non_ar_mfdsl(cleaned, slots=slots)
+        cleaned = canonicalize_non_ar_mfdsl(cleaned, slots=slots_dict, prompt_text=prompt_text)
 
     try:
-        scene = parse_mfdsl(cleaned, slots=slots)
+        scene = parse_mfdsl(cleaned, slots=slots_dict)
     except Exception:
         return cleaned
 
@@ -342,10 +433,10 @@ def project_mfdsl_constraints(
         if lyr.text_color is not None and scene.palette:
             lyr.text_color = max(0, min(int(lyr.text_color), len(scene.palette) - 1))
 
-    # 2. Bind any accidentally dropped required slot onto a compatible unbound sub_slot
-    req = set(required_slots) if required_slots is not None else set(slots.keys())
+    # 2. Bind any accidentally dropped required slot or prompt entity
+    req = set(required_slots) if required_slots is not None else set(slots_dict.keys())
     used = {l.slot for l in scene.layers if l.slot} | {l.sub_slot for l in scene.layers if l.sub_slot}
-    missing = [k for k in slots.keys() if k in req and k not in used]
+    missing = [k for k in slots_dict.keys() if k in req and k not in used]
     for miss_k in missing:
         for lyr in scene.layers:
             if lyr.sub_slot is None and lyr.slot is not None and lyr.slot != miss_k and lyr.kind in (
@@ -361,12 +452,43 @@ def project_mfdsl_constraints(
                 lyr.sub_slot = miss_k
                 break
 
+    if not slots_dict:
+        for lyr in scene.layers:
+            if lyr.kind not in ("skyline", "train", "rect", "line", "icon", "cursor", "motif_band"):
+                if not (lyr.text and lyr.text.strip()):
+                    if lyr.sub and lyr.sub.strip() and lyr.kind not in ("metric", "stat_card"):
+                        lyr.text = lyr.sub
+                    elif lyr.kind in ("metric", "stat_card"):
+                        lyr.text = "%"
+                    else:
+                        lyr.text = lyr.id.replace("_", " ").upper()
+
+    if required_entities:
+        corpus = " ".join(
+            f"{l.resolve_text(slots_dict)} {l.resolve_sub(slots_dict)} {l.val if l.val is not None else ''}"
+            for l in scene.layers
+        ).lower()
+        for ent in sorted({e.strip() for e in required_entities if e and e.strip()}):
+            if ent.lower() not in corpus:
+                for lyr in scene.layers:
+                    if lyr.sub is None and lyr.kind in (
+                        "poster_title",
+                        "title_card",
+                        "lower_third",
+                        "spotlight_card",
+                        "stat_card",
+                        "metric",
+                    ):
+                        lyr.sub = ent
+                        corpus += " " + ent.lower()
+                        break
+
     # 3. Exact simulated AABB safe-zone & anti-overlap projection (up to 4 micro-iterations)
     safe_lo = scene.safe + 0.004
     safe_hi = 1.0 - scene.safe - 0.004
 
     for _ in range(4):
-        rep = validate_scene(scene, required_slots=req)
+        rep = validate_scene(scene, required_slots=req, required_entities=required_entities)
         if rep.valid:
             break
 
@@ -415,7 +537,7 @@ def project_mfdsl_constraints(
                 )
 
         # 3b. Exact minimum-translation separation for any remaining colliding pair
-        rep_after_safe = validate_scene(scene, required_slots=req)
+        rep_after_safe = validate_scene(scene, required_slots=req, required_entities=required_entities)
         if rep_after_safe.valid:
             break
         ov_issue = next(

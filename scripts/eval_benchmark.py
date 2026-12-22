@@ -74,13 +74,17 @@ def summarize_scene_predictions(
     resampled_cnt = 0
     fail_buckets: Counter[str] = Counter()
     latencies: List[float] = []
+    by_target_frames: Dict[str, Dict[str, int]] = {}
 
     for r, p in zip(rows, preds):
         dsl_str = p["mfdsl"]
         slots = r.get("slots") or r.get("target_slots") or {}
         req_slots = set(slots.keys())
+        req_ents = set(r.get("required_entities") or [])
         tgt_f = int(r.get("target_frames") or r.get("frames") or 180)
-        sc, rep = validate_mfdsl(dsl_str, slots=slots, required_slots=req_slots)
+        sc, rep = validate_mfdsl(
+            dsl_str, slots=slots, required_slots=req_slots, required_entities=req_ents
+        )
         failed_cats = set(rep.failed_categories)
         if check_exact_frames and sc is not None and sc.frames != tgt_f:
             failed_cats.add("temporal")
@@ -93,7 +97,8 @@ def summarize_scene_predictions(
                 spatial_ok += 1
             if "temporal" not in failed_cats:
                 temporal_ok += 1
-        if len(failed_cats) == 0 and sc is not None:
+        is_ok = len(failed_cats) == 0 and sc is not None
+        if is_ok:
             all_valid += 1
         else:
             for c in failed_cats:
@@ -101,9 +106,12 @@ def summarize_scene_predictions(
         if p.get("resampled"):
             resampled_cnt += 1
         latencies.append(float(p.get("latency_sec", 0.0)))
+        bkt = by_target_frames.setdefault(str(tgt_f), {"pass": 0, "total": 0})
+        bkt["total"] += 1
+        bkt["pass"] += int(is_ok)
 
     lat_sorted = sorted(latencies) if latencies else [0.0]
-    return {
+    summary_out: Dict[str, Any] = {
         "count": len(rows),
         "syntax_valid_rate": round(syntax_ok / n, 4),
         "semantic_slot_rate": round(semantic_ok / n, 4),
@@ -115,6 +123,16 @@ def summarize_scene_predictions(
         "latency_p50_sec": round(lat_sorted[len(lat_sorted) // 2], 4),
         "latency_p95_sec": round(lat_sorted[min(len(lat_sorted) - 1, int(len(lat_sorted) * 0.95))], 4),
     }
+    if check_exact_frames:
+        summary_out["pass_rate_by_target_frames"] = {
+            k: {
+                "pass": v["pass"],
+                "total": v["total"],
+                "rate": round(v["pass"] / max(1, v["total"]), 4),
+            }
+            for k, v in sorted(by_target_frames.items())
+        }
+    return summary_out
 
 
 def eval_elf_on_split(
@@ -130,8 +148,9 @@ def eval_elf_on_split(
     all_preds: List[Dict[str, Any]] = []
     for start in range(0, len(rows), batch_size):
         chunk = rows[start : start + batch_size]
-        conds = [r["condition"] for r in chunk]
+        conds = [r.get("prompt") or r["condition"] for r in chunk]
         slots_list = [r.get("slots") or r.get("target_slots") or {} for r in chunk]
+        req_ents_list = [r.get("required_entities") or [] for r in chunk]
         frames_list = [int(r.get("target_frames") or r.get("frames") or 180) for r in chunk]
         outs = guided_sample_batch(
             model=model,
@@ -142,6 +161,7 @@ def eval_elf_on_split(
             cfg=cfg,
             spec=spec,
             target_frames_list=frames_list if check_exact_frames else None,
+            required_entities_list=req_ents_list,
             seed=4200 + start,
         )
         for r, o in zip(chunk, outs):
@@ -150,11 +170,13 @@ def eval_elf_on_split(
                     "id": r.get("id") or r.get("task_id"),
                     "style": r.get("style") or r.get("mapped_style"),
                     "frames": int(r.get("target_frames") or r.get("frames") or 180),
+                    "prompt": r.get("prompt") or r.get("condition", ""),
                     "mfdsl": o["mfdsl"],
                     "valid": o["valid"],
                     "resampled": o["resampled"],
                     "latency_sec": round(o["latency_sec"], 4),
                     "slots": r.get("slots") or r.get("target_slots") or {},
+                    "required_entities": list(r.get("required_entities") or []),
                 }
             )
     metrics = summarize_scene_predictions(rows, all_preds, check_exact_frames=check_exact_frames)
@@ -178,23 +200,23 @@ def eval_ar_on_split(
     for start in range(0, len(rows), batch_size):
         chunk = rows[start : start + batch_size]
         enc = tokenizer(
-            [r["condition"] for r in chunk],
+            [r.get("prompt") or r["condition"] for r in chunk],
             padding=True,
             truncation=True,
-            max_length=224,
+            max_length=192,
             return_tensors="pt",
         ).to(device)
 
         t0 = time.perf_counter()
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
             if k_candidates <= 1:
-                gen_ids = ar_model.generate(**enc, max_new_tokens=360, do_sample=False, num_beams=1)
+                gen_ids = ar_model.generate(**enc, max_new_tokens=384, do_sample=False, num_beams=1)
                 decoded = tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
                 cand_lists = [[d.strip()] for d in decoded]
             else:
                 gen_ids = ar_model.generate(
                     **enc,
-                    max_new_tokens=360,
+                    max_new_tokens=384,
                     do_sample=True,
                     temperature=0.75,
                     top_p=0.92,
@@ -210,11 +232,14 @@ def eval_ar_on_split(
         for r, cands in zip(chunk, cand_lists):
             slots = r.get("slots") or r.get("target_slots") or {}
             req_slots = set(slots.keys())
+            req_ents = set(r.get("required_entities") or [])
             chosen = cands[0]
             chosen_valid = False
             best_issues = 999
             for idx_c, c in enumerate(cands):
-                sc, rep = validate_mfdsl(c, slots=slots, required_slots=req_slots)
+                sc, rep = validate_mfdsl(
+                    c, slots=slots, required_slots=req_slots, required_entities=req_ents
+                )
                 if rep.valid and sc is not None:
                     chosen = c
                     chosen_valid = True
@@ -227,11 +252,16 @@ def eval_ar_on_split(
                     "id": r.get("id") or r.get("task_id"),
                     "style": r.get("style") or r.get("mapped_style"),
                     "frames": int(r.get("target_frames") or r.get("frames") or 180),
+                    "prompt": r.get("prompt") or r.get("condition", ""),
                     "mfdsl": chosen,
                     "valid": chosen_valid,
-                    "resampled": k_candidates > 1 and not validate_mfdsl(cands[0], slots=slots, required_slots=req_slots)[1].valid,
+                    "resampled": k_candidates > 1
+                    and not validate_mfdsl(
+                        cands[0], slots=slots, required_slots=req_slots, required_entities=req_ents
+                    )[1].valid,
                     "latency_sec": round(sec_each, 4),
                     "slots": slots,
+                    "required_entities": list(r.get("required_entities") or []),
                 }
             )
 
@@ -261,11 +291,16 @@ def eval_ar_storyboards(
         all_parsed = True
         for idx, s_meta in enumerate(shot_batch):
             shot_tot += 1
-            enc = tokenizer([s_meta["condition"]], return_tensors="pt", truncation=True, max_length=224).to(device)
+            s_prompt = s_meta.get("prompt") or s_meta["condition"]
+            s_slots = s_meta.get("slots") or {}
+            s_ents = set(s_meta.get("required_entities") or [])
+            enc = tokenizer([s_prompt], return_tensors="pt", truncation=True, max_length=192).to(device)
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                g_ids = ar_model.generate(**enc, max_new_tokens=360, do_sample=False, num_beams=1)
+                g_ids = ar_model.generate(**enc, max_new_tokens=384, do_sample=False, num_beams=1)
             pred = tokenizer.decode(g_ids[0], skip_special_tokens=True).strip()
-            sc, rep = validate_mfdsl(pred, slots=s_meta["slots"], required_slots=set(s_meta["slots"].keys()))
+            sc, rep = validate_mfdsl(
+                pred, slots=s_slots, required_slots=set(s_slots.keys()), required_entities=s_ents
+            )
             if rep.valid:
                 shot_ok += 1
             if sc is not None:
@@ -317,7 +352,7 @@ def main() -> int:
     parser.add_argument("--ar-ckpt", default=None, help="Optional path to fine-tuned T5-Small AR best_model dir")
     parser.add_argument("--include-zeroshot", action="store_true", help="Evaluate unadapted ELF-B-xsum-torch diagnostic")
     parser.add_argument("--datasets-dir", default=str(REPO_ROOT / "data" / "datasets"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "results" / "experiments" / "v2_benchmark"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "results" / "experiments" / "v3_benchmark"))
     parser.add_argument("--drive-dir", default="/content/drive/MyDrive/MotionFlow")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--limit", type=int, default=None, help="Optional cap per split for smoke test")
@@ -461,7 +496,7 @@ def main() -> int:
     summary_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     if args.drive_dir and Path("/content/drive/MyDrive").exists():
-        drive_exp = Path(args.drive_dir) / "experiments" / "v2_benchmark"
+        drive_exp = Path(args.drive_dir) / "experiments" / (out_dir.name or "v3_benchmark")
         if drive_exp.exists():
             shutil.rmtree(drive_exp)
         shutil.copytree(out_dir, drive_exp)

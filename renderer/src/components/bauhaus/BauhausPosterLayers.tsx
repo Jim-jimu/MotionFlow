@@ -1,5 +1,5 @@
 import React from "react";
-import { LayerSpec, SceneSpec } from "../../shared/types";
+import { LayerSpec, resolveLayerSub, resolveLayerText, SceneSpec } from "../../shared/types";
 import { BauhausSkylineGroup, BauhausTrainGroup } from "./BauhausCityVectors";
 import {
   BAUHAUS_COND_FONT,
@@ -123,15 +123,13 @@ const PosterTitleLayer: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks 
   inks,
 }) => {
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const rawTitle = layer.slot ? scene.slots[layer.slot] ?? layer.slot : "标题";
+  const rawTitle = resolveLayerText(layer, scene.slots, "TITLE");
   const lines = rawTitle
     .split("|")
     .map((s) => s.trim())
     .filter(Boolean);
   const safeLines = lines.length > 0 ? lines : [rawTitle];
-  const subText = layer.subSlot
-    ? scene.slots[layer.subSlot] ?? layer.subSlot
-    : undefined;
+  const subText = resolveLayerSub(layer, scene.slots);
 
   const fontPx = layer.fontPx ?? 136;
   const subPx = Math.max(24, Math.round(fontPx * 0.28));
@@ -305,7 +303,7 @@ const ViewfinderLayer: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }
   const circumference = 2 * Math.PI * rArc;
   const dashLen = (arcSweep / 360) * circumference;
   const mode = layer.icon ?? "train";
-  const labelText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : undefined;
+  const labelText = resolveLayerText(layer, scene.slots, "") || undefined;
 
   return (
     <svg
@@ -464,21 +462,17 @@ const TrackLanesLayer: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }
   inks,
 }) => {
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const rawNames = layer.slot
-    ? scene.slots[layer.slot] ?? layer.slot
-    : "城市|标题|列车";
+  const rawNames = resolveLayerText(layer, scene.slots, "SKYLINE|HEADLINE|EXPRESS");
   const parts = rawNames
     .split("|")
     .map((s) => s.trim())
     .filter(Boolean);
   const names = [
-    parts[0] ?? "背景层",
-    parts[1] ?? "标题层",
-    parts[2] ?? "主体层",
+    parts[0] ?? "Background",
+    parts[1] ?? "Headline",
+    parts[2] ?? "Subject",
   ];
-  const bannerCopy = layer.subSlot
-    ? scene.slots[layer.subSlot] ?? layer.subSlot
-    : "MOVE WITH THE CITY";
+  const bannerCopy = resolveLayerSub(layer, scene.slots, "MOVE WITH THE CITY") ?? "MOVE WITH THE CITY";
   const leftCols = [inks.yellow, inks.paper, inks.red];
 
   return (
@@ -640,7 +634,7 @@ const StopwatchDialLayer: React.FC<BauhausLayerAdapterProps & { inks: BauhausInk
   const arcLen = (theta / 360) * circ;
   const drumW = 1 - qEase(0.68, 1.08, localSec);
   const drumClipId = `bh-dial-drum-${layer.id}`;
-  const unitLabel = layer.slot ? scene.slots[layer.slot] ?? layer.slot : undefined;
+  const unitLabel = resolveLayerText(layer, scene.slots, "") || undefined;
 
   return (
     <svg
@@ -751,12 +745,8 @@ const TimelineEditorLayer: React.FC<
   const curSec = curFrames / 30;
   const maxSec = Math.max(6, Math.ceil(Math.max(startFrames, endFrames) / 30));
 
-  const titleText = layer.slot
-    ? scene.slots[layer.slot] ?? layer.slot
-    : "同步重排时长";
-  const rawTracks = layer.subSlot
-    ? scene.slots[layer.subSlot] ?? layer.subSlot
-    : "城市|标题|列车";
+  const titleText = resolveLayerText(layer, scene.slots, "RE-CHOREOGRAPH DURATION");
+  const rawTracks = resolveLayerSub(layer, scene.slots, "Skyline|Headline|Express") ?? "Skyline|Headline|Express";
   const tParts = rawTracks
     .split("|")
     .map((s) => s.trim())
@@ -1027,16 +1017,18 @@ const FilmstripStatsLayer: React.FC<
   const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
   const totalSec = Math.max(1.5, (layer.show[1] - layer.show[0]) / Math.max(1, scene.fps));
 
-  const rawHeader = layer.slot
-    ? scene.slots[layer.slot] ?? layer.slot
-    : "逐帧约束检验|120 FRAMES / 30 FPS";
+  const rawHeader = resolveLayerText(
+    layer,
+    scene.slots,
+    "FRAME VERIFICATION|120 FRAMES / 30 FPS"
+  );
   const hParts = rawHeader.split("|").map((s) => s.trim());
-  const headerTitle = hParts[0] || "逐帧约束检验";
+  const headerTitle = hParts[0] || "FRAME VERIFICATION";
   const headerMeta = hParts[1] || `${scene.frames} FRAMES   /   ${scene.fps} FPS`;
 
-  const rawLabels = layer.subSlot
-    ? scene.slots[layer.subSlot] ?? layer.subSlot
-    : "标题稳定可读|图层碰撞重叠";
+  const rawLabels =
+    resolveLayerSub(layer, scene.slots, "READABLE HOLD|COLLISION FRAMES") ??
+    "READABLE HOLD|COLLISION FRAMES";
   const lParts = rawLabels.split("|").map((s) => s.trim());
   const labelLeft = lParts[0] || "标题稳定可读";
   const labelRight = lParts[1] || "图层碰撞重叠";

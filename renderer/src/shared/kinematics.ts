@@ -9,6 +9,8 @@ import {
   KeyframeSpec,
   LayerKind,
   LayerSpec,
+  resolveLayerSub,
+  resolveLayerText,
   SceneSpec,
   SpringSpec,
 } from "./types";
@@ -120,14 +122,14 @@ export function defaultLayerBaseSize(
     layer.kind === "shimmer_text"
   ) {
     if (layer.size) return layer.size;
-    const text = slots[layer.slot ?? ""] ?? layer.slot ?? "";
+    const text = resolveLayerText(layer, slots, "");
     return estimateTextBoxNorm(text, layer.fontPx ?? 72, canvasSize);
   }
   if (layer.size) return layer.size;
   switch (layer.kind) {
     case "title_card": {
-      const title = slots[layer.slot ?? ""] ?? layer.slot ?? "Title";
-      const sub = layer.subSlot ? slots[layer.subSlot] ?? "" : "";
+      const title = resolveLayerText(layer, slots, "Title");
+      const sub = resolveLayerSub(layer, slots, "") ?? "";
       const tPx = layer.fontPx ?? 116;
       const sPx = Math.max(20, Math.round(tPx * 0.24));
       const [tw] = estimateTextBoxNorm(title, tPx, canvasSize);
@@ -136,9 +138,9 @@ export function defaultLayerBaseSize(
       return [Math.max(tw, sw * 1.12, 0.22), hPx / hCanvas];
     }
     case "stat_card": {
-      const affix = layer.slot ? slots[layer.slot] ?? "" : "";
+      const affix = resolveLayerText(layer, slots, "");
       const numStr = `${Math.round(layer.val ?? 98)}${affix.replace("|", "")}`;
-      const sub = layer.subSlot ? slots[layer.subSlot] ?? "METRIC" : "METRIC";
+      const sub = resolveLayerSub(layer, slots, "METRIC") || "METRIC";
       const nPx = layer.fontPx ?? 156;
       const lPx = Math.max(20, Math.round(nPx * 0.16));
       const [nw] = estimateTextBoxNorm(numStr, nPx, canvasSize);
@@ -147,7 +149,7 @@ export function defaultLayerBaseSize(
       return [Math.max(nw, lw * 1.14, 0.24), hPx / hCanvas];
     }
     case "pulse_pill": {
-      const label = slots[layer.slot ?? ""] ?? layer.slot ?? "LIVE";
+      const label = resolveLayerText(layer, slots, "LIVE");
       const px = layer.fontPx ?? 20;
       const [tw] = estimateTextBoxNorm(label, px, canvasSize);
       return [tw * 1.16 + 56 / wCanvas, Math.max(44, px * 1.8) / hCanvas];
@@ -182,7 +184,7 @@ export function defaultLayerBaseSize(
     case "cursor":
       return [0.04, 0.06];
     case "callout": {
-      const label = slots[layer.slot ?? ""] ?? layer.slot ?? "NOTE";
+      const label = resolveLayerText(layer, slots, "NOTE");
       const px = layer.fontPx ?? 20;
       const [tw] = estimateTextBoxNorm(label, px, canvasSize);
       return [Math.max(0.14, tw + 40 / wCanvas), Math.max(46, px * 2.1) / hCanvas];
@@ -190,13 +192,13 @@ export function defaultLayerBaseSize(
     case "motif_band":
       return [1.0, 240 / hCanvas];
     case "poster_title": {
-      const rawTitle = slots[layer.slot ?? ""] ?? layer.slot ?? "标题";
+      const rawTitle = resolveLayerText(layer, slots, "TITLE");
       const lines = rawTitle
         .split("|")
         .map((ln) => ln.trim())
         .filter(Boolean);
-      const safeLines = lines.length > 0 ? lines : ["标题"];
-      const sub = layer.subSlot ? slots[layer.subSlot] ?? "" : "";
+      const safeLines = lines.length > 0 ? lines : ["TITLE"];
+      const sub = resolveLayerSub(layer, slots, "") ?? "";
       const tPx = layer.fontPx ?? 136;
       const sPx = Math.max(24, Math.round(tPx * 0.28));
       const maxLw = Math.max(
@@ -235,7 +237,7 @@ export function defaultLayerBaseSize(
     case "icon":
       return [168 / wCanvas, 168 / hCanvas];
     case "badge": {
-      const text = slots[layer.slot ?? ""] ?? layer.slot ?? "TAG";
+      const text = resolveLayerText(layer, slots, "TAG");
       const px = layer.fontPx ?? 28;
       const iconExtra = layer.icon ? (px * 1.15) / wCanvas : 0;
       const [tw, th] = estimateTextBoxNorm(text, px, canvasSize);

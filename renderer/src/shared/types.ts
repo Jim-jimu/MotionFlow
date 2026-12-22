@@ -73,6 +73,8 @@ export interface LayerSpec {
   show: [number, number];
   slot?: string;
   subSlot?: string;
+  text?: string;
+  sub?: string;
   icon?: string;
   shape?: IconShape;
   data?: number[];
@@ -208,6 +210,34 @@ export type MotionFlowStoryboardProps = {
   storyboard: StoryboardSpec;
   showDebugOverlay?: boolean;
 };
+
+export function resolveLayerText(
+  layer: LayerSpec,
+  slots?: Record<string, string>,
+  fallback = ""
+): string {
+  if (layer.text !== undefined && layer.text !== "") {
+    return layer.text;
+  }
+  if (layer.slot !== undefined) {
+    return slots?.[layer.slot] ?? layer.slot;
+  }
+  return fallback;
+}
+
+export function resolveLayerSub(
+  layer: LayerSpec,
+  slots?: Record<string, string>,
+  fallback?: string
+): string | undefined {
+  if (layer.sub !== undefined && layer.sub !== "") {
+    return layer.sub;
+  }
+  if (layer.subSlot !== undefined) {
+    return slots?.[layer.subSlot] ?? layer.subSlot;
+  }
+  return fallback;
+}
 
 export function computeStoryboardTotalFrames(storyboard: StoryboardSpec): number {
   if (!storyboard.shots || storyboard.shots.length === 0) {

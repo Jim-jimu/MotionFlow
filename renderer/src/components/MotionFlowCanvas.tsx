@@ -30,6 +30,8 @@ import {
   LayerKind,
   LayerSpec,
   MotionFlowCompositionProps,
+  resolveLayerSub,
+  resolveLayerText,
 } from "../shared/types";
 import { BadgeLayer } from "./BadgeLayer";
 import { ChartLayer } from "./ChartLayer";
@@ -203,10 +205,8 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   const renderLegacyLayerContent = (layer: LayerSpec, st: FrameLayerState) => {
     const color = resolveColor(scene.palette, layer.color, primaryColor);
     const textColor = resolveColor(scene.palette, layer.textColor, "#FFFFFF");
-    const slotText = layer.slot ? scene.slots[layer.slot] ?? layer.slot : undefined;
-    const subSlotText = layer.subSlot
-      ? scene.slots[layer.subSlot] ?? layer.subSlot
-      : undefined;
+    const slotText = resolveLayerText(layer, scene.slots, "") || undefined;
+    const subSlotText = resolveLayerSub(layer, scene.slots);
     const localFrame = Math.max(0, frame - layer.show[0]);
     const widthPx = st.baseWidth * W;
     const heightPx = st.baseHeight * H;
