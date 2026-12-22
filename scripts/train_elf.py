@@ -99,10 +99,13 @@ def evaluate_val_pass_rate(
     eval_model.eval()
 
     subset = val_ds.rows[: min(num_eval, len(val_ds))]
-    spec = SamplingSpec(mode="base", num_steps=num_steps, cfg_scale=2.0, self_cond_cfg_scale=1.0)
+    spec = SamplingSpec(mode="base", num_steps=num_steps, cfg_scale=1.0, self_cond_cfg_scale=1.0)
     syntax_ok = 0
     full_valid = 0
+    proj_valid = 0
     sample_preview = ""
+
+    from model.projection import project_mfdsl_constraints
 
     t0 = time.perf_counter()
     for start in range(0, len(subset), batch_size):
@@ -119,12 +122,17 @@ def evaluate_val_pass_rate(
         )
         for row, pred in zip(chunk, preds):
             if not sample_preview:
-                sample_preview = pred[:180]
-            sc, rep = validate_mfdsl(pred, slots=row["slots"], required_slots=set(row["slots"].keys()))
+                sample_preview = pred[:200]
+            req_s = set(row["slots"].keys())
+            sc, rep = validate_mfdsl(pred, slots=row["slots"], required_slots=req_s)
             if sc is not None:
                 syntax_ok += 1
             if rep.valid:
                 full_valid += 1
+            proj_pred = project_mfdsl_constraints(pred, row["slots"], req_s, row.get("frames"))
+            _, rep_proj = validate_mfdsl(proj_pred, slots=row["slots"], required_slots=req_s)
+            if rep_proj.valid:
+                proj_valid += 1
 
     elapsed = time.perf_counter() - t0
     del eval_model
@@ -136,6 +144,7 @@ def evaluate_val_pass_rate(
         "val_samples": len(subset),
         "val_syntax_rate": round(syntax_ok / n, 4),
         "val_valid_rate": round(full_valid / n, 4),
+        "val_projected_valid_rate": round(proj_valid / n, 4),
         "val_eval_sec": round(elapsed, 2),
         "sample_preview": sample_preview,
     }
@@ -277,10 +286,19 @@ def main() -> int:
             model.load_state_dict(state_raw["params"], strict=False)
             ema_params = {k: v.to(device) for k, v in state_raw["ema_params"].items()}
             optimizer.load_state_dict(state_raw["opt_state"])
-            if state_raw.get("sched_state"):
-                scheduler.load_state_dict(state_raw["sched_state"])
+            for pg in optimizer.param_groups:
+                pg["lr"] = args.lr
+                pg["initial_lr"] = args.lr
             start_epoch = int(state_raw["epoch"])
-            global_step = int(state_raw["step"])
+            global_step = start_epoch * steps_per_epoch
+            completed_opt_steps = (start_epoch * steps_per_epoch) // max(1, args.grad_accum)
+            scheduler = make_cosine_warmup_scheduler(
+                optimizer,
+                total_steps=total_opt_steps,
+                warmup_steps=min(args.warmup_steps, max(1, total_opt_steps // 5)),
+            )
+            for _ in range(completed_opt_steps):
+                scheduler.step()
             best_val_valid = float(state_raw.get("best_val_valid", -1.0))
             best_val_syntax = float(state_raw.get("best_val_syntax", -1.0))
             print(f"[resume] Resumed at epoch={start_epoch}, step={global_step}, best_valid={best_val_valid:.4f}", flush=True)
@@ -376,7 +394,7 @@ def main() -> int:
             f"[epoch {epoch:02d}/{epochs:02d} | step {global_step:04d} | {ep_sec:.1f}s] "
             f"loss={rec['loss']:.4f} (L2={rec['l2_loss']:.4f}, CE={rec['ce_loss']:.4f}) lr={cur_lr:.2e}"
             + (
-                f" | val_syntax={rec['val_syntax_rate']*100:.1f}% val_valid={rec['val_valid_rate']*100:.1f}%"
+                f" | val_syntax={rec['val_syntax_rate']*100:.1f}% val_valid={rec['val_valid_rate']*100:.1f}% val_proj={rec['val_projected_valid_rate']*100:.1f}%\n  [preview] {rec['sample_preview']}"
                 if should_eval
                 else ""
             ),

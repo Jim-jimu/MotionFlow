@@ -49,7 +49,7 @@ class SamplingSpec:
 
     mode: str = "full"  # "base" | "post_repair" | "flow_resample" | "full"
     num_steps: int = 32
-    cfg_scale: float = 2.0
+    cfg_scale: float = 1.0
     self_cond_cfg_scale: float = 1.0
     time_schedule: str = "logit_normal"  # "logit_normal" | "uniform"
     sampling_method: str = "ode"  # "ode" | "sde"
