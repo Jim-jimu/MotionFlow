@@ -35,8 +35,15 @@ ALLOWED_LAYER_KINDS = (
     "cursor",
     "callout",
     "shimmer_text",
+    "motif_band",
+    "poster_title",
+    "viewfinder",
+    "track_lanes",
+    "stopwatch_dial",
+    "timeline_editor",
+    "filmstrip_stats",
 )
-ALLOWED_ATMOS = ("none", "mesh", "shift", "grid", "stage3d")
+ALLOWED_ATMOS = ("none", "mesh", "shift", "grid", "stage3d", "bauhaus")
 ALLOWED_TRANSITIONS = (
     "none",
     "blur",
@@ -47,6 +54,9 @@ ALLOWED_TRANSITIONS = (
     "wipe",
     "slide",
     "dip-to-color",
+    "bauhaus-curtain",
+    "bauhaus-lanes",
+    "iris-circle",
 )
 ALLOWED_MOTION_PROPS = ("opacity", "scale", "x", "y")
 ALLOWED_ICONS = (
@@ -76,7 +86,7 @@ ALLOWED_ICONS = (
     "play",
 )
 ALLOWED_SHAPES = ("none", "circle", "hex", "rounded", "ring")
-DEFAULT_EDGE_ALLOWED_KINDS = frozenset({"skyline", "train", "line", "cursor"})
+DEFAULT_EDGE_ALLOWED_KINDS = frozenset({"skyline", "train", "line", "cursor", "motif_band"})
 
 
 def _clean_float(val: float, digits: int = 4) -> float | int:

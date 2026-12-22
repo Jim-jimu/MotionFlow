@@ -21,12 +21,36 @@ import {
   TransitionKind,
 } from "../shared/types";
 import { MotionFlowCanvas } from "./MotionFlowCanvas";
+import {
+  bauhausCurtain,
+  bauhausLanes,
+  irisCircle,
+} from "./bauhaus/bauhausTransitions";
+import { resolveBauhausInks } from "./bauhaus/bauhausUtils";
 
 function resolveOndaPresentation(
   kind: TransitionKind,
-  dipBg: string
+  dipBg: string,
+  palette: string[]
 ): TransitionPresentation<any> {
+  const inks = resolveBauhausInks(palette);
   switch (kind) {
+    case "bauhaus-curtain":
+      return bauhausCurtain({
+        primaryColor: inks.blue,
+        secondaryColor: inks.red,
+      });
+    case "bauhaus-lanes":
+      return bauhausLanes({
+        colors: [inks.blue, inks.yellow, inks.red],
+        arrowColor: inks.ink,
+      });
+    case "iris-circle":
+      return irisCircle({
+        accentColor: inks.yellow,
+        cxPercent: 50,
+        cyPercent: 50,
+      });
     case "depth-push":
       return depthPush({ direction: "left", scaleAmount: 0.06 });
     case "glass-wipe":
@@ -75,7 +99,11 @@ export const MotionFlowStoryboard: React.FC<MotionFlowStoryboardProps> = ({
       seriesItems.push(
         <TransitionSeries.Transition
           key={`trans-${shot.id}-${idx}`}
-          presentation={resolveOndaPresentation(kind, shot.scene.palette?.[0] ?? bgColor)}
+          presentation={resolveOndaPresentation(
+            kind,
+            shot.scene.palette?.[0] ?? bgColor,
+            shot.scene.palette?.length ? shot.scene.palette : storyboard.palette
+          )}
           timing={linearTiming({
             durationInFrames: tFrames,
             easing: HOUSE_EASE,

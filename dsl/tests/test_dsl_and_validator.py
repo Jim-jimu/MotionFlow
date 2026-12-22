@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import copy
 import json
+import tempfile
 import unittest
+import wave
 from pathlib import Path
+
+import numpy as np
 
 from dsl import (
     SceneSpec,
@@ -30,6 +34,9 @@ ONDA_TRAILER_PATH = SAMPLES_DIR / "onda_motionflow_6s.json"
 ONDA_ENDURANCE_PATH = SAMPLES_DIR / "onda_endurance_6s.json"
 ONDA_KEYNOTE_30S_PATH = SAMPLES_DIR / "onda_keynote_30s.json"
 ONDA_KEYNOTE_25D_30S_PATH = SAMPLES_DIR / "onda_keynote_25d_30s.json"
+BAUHAUS_CITY_6S_PATH = SAMPLES_DIR / "bauhaus_city_6s.json"
+BAUHAUS_CITY_4S_PATH = SAMPLES_DIR / "bauhaus_city_4s.json"
+BAUHAUS_FLAGSHIP_30S_PATH = SAMPLES_DIR / "bauhaus_motionflow_30s.json"
 
 
 class TestMotionFlowDSLAndValidator(unittest.TestCase):
@@ -44,6 +51,8 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
             DATA_STORY_SAMPLE_PATH,
             ONDA_TRAILER_PATH,
             ONDA_ENDURANCE_PATH,
+            BAUHAUS_CITY_6S_PATH,
+            BAUHAUS_CITY_4S_PATH,
         ):
             with self.subTest(sample=sample_path.name):
                 scene = self._load_scene(sample_path)
@@ -267,6 +276,45 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
             self.assertIn("cam zoom=", dsl_text)
             roundtrip = parse_mfdsl(dsl_text, slots=shot.scene.slots)
             self.assertEqual(roundtrip.to_dict(), shot.scene.to_dict())
+
+    def test_bauhaus_30s_flagship_storyboard_and_chinese_slots_t5_safe(self) -> None:
+        raw = json.loads(BAUHAUS_FLAGSHIP_30S_PATH.read_text(encoding="utf-8"))
+        sb = StoryboardSpec.from_dict(raw)
+        self.assertEqual(len(sb.shots), 8)
+        self.assertEqual(sb.total_frames, 900)
+        self.assertEqual(sb.duration_sec, 30.0)
+
+        report = validate_storyboard(sb)
+        self.assertTrue(report.valid, msg=f"Bauhaus 30s flagship failed: {report.to_dict()}")
+
+        transitions_used = {shot.transition for shot in sb.shots}
+        self.assertIn("bauhaus-curtain", transitions_used)
+        self.assertIn("bauhaus-lanes", transitions_used)
+        self.assertIn("iris-circle", transitions_used)
+
+        for shot in sb.shots:
+            dsl_text = format_mfdsl(shot.scene)
+            assert_t5_safe(dsl_text)
+            roundtrip = parse_mfdsl(dsl_text, slots=shot.scene.slots)
+            self.assertEqual(roundtrip.to_dict(), shot.scene.to_dict())
+
+    def test_120bpm_procedural_score_wav_synthesis(self) -> None:
+        from scripts.score_mfdsl import SR, synthesize_score_wav
+
+        scene_4s = self._load_scene(BAUHAUS_CITY_4S_PATH)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            wav_path = Path(tmpdir) / "test_4s.wav"
+            synthesize_score_wav(wav_path, scene=scene_4s)
+            self.assertTrue(wav_path.exists())
+            with wave.open(str(wav_path), "rb") as wf:
+                self.assertEqual(wf.getnchannels(), 2)
+                self.assertEqual(wf.getsampwidth(), 2)
+                self.assertEqual(wf.getframerate(), SR)
+                self.assertEqual(wf.getnframes(), SR * 4)
+                pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2)
+                # Ensure non-silent stereo signal with true L/R stereo separation
+                self.assertGreater(float(np.abs(pcm).max()), 4000.0)
+                self.assertGreater(float(np.abs(pcm[:, 0] - pcm[:, 1]).mean()), 50.0)
 
 
 if __name__ == "__main__":

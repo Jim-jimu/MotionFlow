@@ -1,16 +1,41 @@
 import React from "react";
+import { BauhausTrainGroup } from "./bauhaus/BauhausCityVectors";
+import { resolveBauhausInks } from "./bauhaus/bauhausUtils";
 
 interface TrainLayerProps {
   color: string;
   accentColor: string;
   darkColor: string;
+  isBauhaus?: boolean;
+  palette?: string[];
 }
 
 export const TrainLayer: React.FC<TrainLayerProps> = ({
   color,
   accentColor,
   darkColor,
+  isBauhaus = false,
+  palette,
 }) => {
+  if (isBauhaus) {
+    const inks = resolveBauhausInks(
+      palette ?? ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"]
+    );
+    return (
+      <svg
+        viewBox="-355 -70 710 146"
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "block",
+          overflow: "visible",
+        }}
+      >
+        <BauhausTrainGroup inks={inks} />
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 806 151"

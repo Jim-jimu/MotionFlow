@@ -1,0 +1,50 @@
+{
+  "fps": 30,
+  "frames": 120,
+  "size": [1920, 1080],
+  "safe": 0.05,
+  "theme": "city_commute",
+  "style": "bauhaus",
+  "atmo": "bauhaus",
+  "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+  "slots": {
+    "t0": "同步压缩至 4.00 秒 · 零碰撞",
+    "t1": "MOVE WITH THE CITY"
+  },
+  "layers": [
+    {
+      "id": "skyline",
+      "kind": "skyline",
+      "show": [0, 120],
+      "center": [0.5, 0.72],
+      "size": [1.0, 0.56],
+      "allowEdge": true,
+      "color": 2
+    },
+    {
+      "id": "title",
+      "kind": "poster_title",
+      "slot": "t1",
+      "subSlot": "t0",
+      "icon": "sparkles",
+      "show": [12, 120],
+      "center": [0.5, 0.175],
+      "fontPx": 138,
+      "color": 2,
+      "textColor": 1
+    },
+    {
+      "id": "train",
+      "kind": "train",
+      "show": [28, 120],
+      "path": [[-0.18, 0.70], [1.18, 0.70]],
+      "size": [0.42, 0.14],
+      "allowEdge": true,
+      "color": 0
+    }
+  ],
+  "checks": {
+    "minReadableFrames": 60,
+    "noOverlap": [["title", "train"]]
+  }
+}

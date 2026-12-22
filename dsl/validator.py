@@ -50,14 +50,26 @@ TEXT_BEARING_KINDS = frozenset(
         "pie_card",
         "callout",
         "shimmer_text",
+        "poster_title",
+        "viewfinder",
+        "track_lanes",
+        "stopwatch_dial",
+        "timeline_editor",
+        "filmstrip_stats",
     }
 )
 INTRINSIC_REVEAL_FRAMES: dict[str, int] = {
     "pulse_pill": 12,
     "callout": 14,
     "shimmer_text": 14,
+    "poster_title": 14,
+    "viewfinder": 14,
+    "stopwatch_dial": 16,
     "blur_text": 18,
     "pie_card": 18,
+    "track_lanes": 18,
+    "timeline_editor": 18,
+    "filmstrip_stats": 18,
     "lower_third": 20,
     "spotlight_card": 20,
     "studio_window": 20,
@@ -248,6 +260,10 @@ def validate_scene(
             "callout",
             "spotlight_card",
             "lower_third",
+            "poster_title",
+            "track_lanes",
+            "timeline_editor",
+            "filmstrip_stats",
         ) and not layer.slot:
             issues.append(
                 ValidationIssue(

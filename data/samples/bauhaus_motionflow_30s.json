@@ -1,0 +1,396 @@
+{
+  "fps": 30,
+  "size": [1920, 1080],
+  "title": "MotionFlow Bauhaus V11 Editorial Flagship (30s / 120 BPM)",
+  "theme": "motionflow_bauhaus_flagship",
+  "style": "bauhaus",
+  "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+  "shots": [
+    {
+      "id": "act1_brand",
+      "title": "包豪斯几何母题与品牌主标",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 90,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_brand": "MotionFlow",
+          "t_sub": "基于流匹配的连续扩散动画生成"
+        },
+        "layers": [
+          {
+            "id": "top_motifs",
+            "kind": "motif_band",
+            "val": 0,
+            "show": [0, 90],
+            "center": [0.5, 0.1111],
+            "size": [1.0, 0.2222],
+            "allowEdge": true,
+            "color": 2
+          },
+          {
+            "id": "bot_motifs",
+            "kind": "motif_band",
+            "val": 1,
+            "show": [0, 90],
+            "center": [0.5, 0.8889],
+            "size": [1.0, 0.2222],
+            "allowEdge": true,
+            "color": 3
+          },
+          {
+            "id": "hero_logo",
+            "kind": "poster_title",
+            "slot": "t_brand",
+            "subSlot": "t_sub",
+            "icon": "sparkles",
+            "show": [0, 90],
+            "center": [0.5, 0.50],
+            "fontPx": 140,
+            "color": 2,
+            "textColor": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2_prompt",
+      "title": "自然语言意图与圆形取景框",
+      "transition": "bauhaus-lanes",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 120,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_tag": "动画描述 · PROMPT",
+          "t_cmd": "让列车|穿过城市",
+          "t_lens": "1920×1080 · 30 FPS"
+        },
+        "layers": [
+          {
+            "id": "prompt_headline",
+            "kind": "poster_title",
+            "slot": "t_cmd",
+            "subSlot": "t_tag",
+            "icon": "sparkles",
+            "shape": "rounded",
+            "show": [0, 120],
+            "center": [0.27, 0.50],
+            "fontPx": 148,
+            "color": 2,
+            "textColor": 1
+          },
+          {
+            "id": "city_lens",
+            "kind": "viewfinder",
+            "slot": "t_lens",
+            "icon": "train",
+            "show": [0, 120],
+            "center": [0.72, 0.50],
+            "size": [0.44, 0.78],
+            "color": 3
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["prompt_headline", "city_lens"]]
+        }
+      }
+    },
+    {
+      "id": "act3_layers",
+      "title": "组件化三轨道图层解耦",
+      "transition": "iris-circle",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 135,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#11141A", "#F7F1DF", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_head": "拆解为三个图层",
+          "t_tracks": "城市|标题|列车",
+          "t_banner": "MOVE WITH THE CITY"
+        },
+        "layers": [
+          {
+            "id": "layer_header",
+            "kind": "poster_title",
+            "slot": "t_head",
+            "icon": "sparkles",
+            "show": [0, 135],
+            "center": [0.28, 0.12],
+            "fontPx": 76,
+            "color": 4,
+            "textColor": 1
+          },
+          {
+            "id": "layer_table",
+            "kind": "track_lanes",
+            "slot": "t_tracks",
+            "subSlot": "t_banner",
+            "show": [0, 135],
+            "center": [0.50, 0.58],
+            "size": [0.88, 0.70],
+            "color": 4
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["layer_header", "layer_table"]]
+        }
+      }
+    },
+    {
+      "id": "act4_question",
+      "title": "6秒改4秒机械秒表叩问",
+      "transition": "bauhaus-lanes",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 120,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#FFCC18", "#11141A", "#163FD2", "#F3462B", "#F7F1DF"],
+        "slots": {
+          "t_qtag": "时长编辑约束 · 180F → 120F",
+          "t_qmain": "6 秒的动画|改成 4 秒？",
+          "t_unit": "SECONDS"
+        },
+        "layers": [
+          {
+            "id": "dur_question",
+            "kind": "poster_title",
+            "slot": "t_qmain",
+            "subSlot": "t_qtag",
+            "icon": "sparkles",
+            "shape": "rounded",
+            "show": [0, 120],
+            "center": [0.28, 0.50],
+            "fontPx": 126,
+            "color": 2,
+            "textColor": 1
+          },
+          {
+            "id": "mech_clock",
+            "kind": "stopwatch_dial",
+            "slot": "t_unit",
+            "data": [6, 4],
+            "show": [0, 120],
+            "center": [0.72, 0.50],
+            "size": [0.42, 0.75],
+            "color": 3
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["dur_question", "mech_clock"]]
+        }
+      }
+    },
+    {
+      "id": "act5_timeline",
+      "title": "同步压缩时间轴与实时预览",
+      "transition": "iris-circle",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 150,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_edit": "同步调整时长",
+          "t_trks": "城市|标题|列车"
+        },
+        "layers": [
+          {
+            "id": "nle_editor",
+            "kind": "timeline_editor",
+            "slot": "t_edit",
+            "subSlot": "t_trks",
+            "data": [180, 120],
+            "show": [0, 150],
+            "center": [0.50, 0.50],
+            "size": [0.88, 0.84],
+            "color": 2
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6_replay",
+      "title": "4秒压缩版包豪斯城市全画幅回放",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 135,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_meta": "4.00 秒重排成片 · 全程零碰撞",
+          "t_hero": "MOVE WITH THE CITY"
+        },
+        "layers": [
+          {
+            "id": "city_sky",
+            "kind": "skyline",
+            "show": [0, 135],
+            "center": [0.5, 0.72],
+            "size": [1.0, 0.56],
+            "allowEdge": true,
+            "color": 2
+          },
+          {
+            "id": "city_headline",
+            "kind": "poster_title",
+            "slot": "t_hero",
+            "subSlot": "t_meta",
+            "icon": "sparkles",
+            "show": [12, 135],
+            "center": [0.5, 0.175],
+            "fontPx": 138,
+            "color": 2,
+            "textColor": 1
+          },
+          {
+            "id": "bullet_train",
+            "kind": "train",
+            "show": [30, 135],
+            "path": [[-0.18, 0.70], [1.18, 0.70]],
+            "size": [0.42, 0.14],
+            "allowEdge": true,
+            "color": 0
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": [["city_headline", "bullet_train"]]
+        }
+      }
+    },
+    {
+      "id": "act7_verify",
+      "title": "35mm胶片逐帧时空约束检验",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 135,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#11141A", "#F7F1DF", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_vhead": "逐帧时空检查|120 FRAMES   /   30 FPS",
+          "t_vcols": "标题稳定可读|标题与列车重叠"
+        },
+        "layers": [
+          {
+            "id": "verifier_board",
+            "kind": "filmstrip_stats",
+            "slot": "t_vhead",
+            "subSlot": "t_vcols",
+            "data": [92, 0],
+            "show": [0, 135],
+            "center": [0.50, 0.50],
+            "size": [0.88, 0.84],
+            "color": 3
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act8_outro",
+      "title": "包豪斯几何收束落版",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 120,
+        "size": [1920, 1080],
+        "safe": 0.05,
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
+        "slots": {
+          "t_end": "从一句话，到可编辑的动画",
+          "t_tag_end": "MOTIONFLOW · STRUCTURED FLOW GENERATION"
+        },
+        "layers": [
+          {
+            "id": "outro_top",
+            "kind": "motif_band",
+            "val": 2,
+            "show": [0, 120],
+            "center": [0.5, 0.1111],
+            "size": [1.0, 0.2222],
+            "allowEdge": true,
+            "color": 2
+          },
+          {
+            "id": "outro_bot",
+            "kind": "motif_band",
+            "val": 3,
+            "show": [0, 120],
+            "center": [0.5, 0.8889],
+            "size": [1.0, 0.2222],
+            "allowEdge": true,
+            "color": 3
+          },
+          {
+            "id": "outro_statement",
+            "kind": "poster_title",
+            "slot": "t_end",
+            "subSlot": "t_tag_end",
+            "icon": "sparkles",
+            "show": [0, 120],
+            "center": [0.5, 0.50],
+            "fontPx": 106,
+            "color": 2,
+            "textColor": 1
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 60,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}

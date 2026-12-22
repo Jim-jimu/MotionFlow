@@ -42,6 +42,17 @@ import { RectLayer } from "./RectLayer";
 import { SkylineLayer } from "./SkylineLayer";
 import { TextLayer } from "./TextLayer";
 import { TrainLayer } from "./TrainLayer";
+import { BauhausLayerAdapter } from "./bauhaus/BauhausPosterLayers";
+
+const BAUHAUS_KINDS = new Set<LayerKind>([
+  "motif_band",
+  "poster_title",
+  "viewfinder",
+  "track_lanes",
+  "stopwatch_dial",
+  "timeline_editor",
+  "filmstrip_stats",
+]);
 
 const ONDA_KINDS = new Set<LayerKind>([
   "title_card",
@@ -80,12 +91,29 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
   const frame = useCurrentFrame();
   const [W, H] = scene.size;
 
+  const isBauhausScene =
+    scene.style === "bauhaus" ||
+    scene.atmo === "bauhaus" ||
+    scene.layers.some((l) => BAUHAUS_KINDS.has(l.kind));
   const isOndaScene =
-    Boolean(scene.atmo) || scene.layers.some((l) => ONDA_KINDS.has(l.kind));
+    !isBauhausScene &&
+    (Boolean(scene.atmo) || scene.layers.some((l) => ONDA_KINDS.has(l.kind)));
 
-  const bgColor = resolveColor(scene.palette, 0, isOndaScene ? "#08080A" : "#081F47");
-  const primaryColor = resolveColor(scene.palette, 1, isOndaScene ? "#D96B82" : "#408AEF");
-  const accentColor = resolveColor(scene.palette, 2, isOndaScene ? "#F2F2F4" : "#B6F7FF");
+  const bgColor = resolveColor(
+    scene.palette,
+    0,
+    isBauhausScene ? "#F7F1DF" : isOndaScene ? "#08080A" : "#081F47"
+  );
+  const primaryColor = resolveColor(
+    scene.palette,
+    1,
+    isBauhausScene ? "#11141A" : isOndaScene ? "#D96B82" : "#408AEF"
+  );
+  const accentColor = resolveColor(
+    scene.palette,
+    2,
+    isBauhausScene ? "#163FD2" : isOndaScene ? "#F2F2F4" : "#B6F7FF"
+  );
   const dimTextColor = resolveColor(scene.palette, 3, "#8E8E98");
 
   const states: Record<string, FrameLayerState> = {};
@@ -131,6 +159,9 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
             color={color}
             accentColor={accentColor}
             bgColor={bgColor}
+            isBauhaus={isBauhausScene}
+            palette={scene.palette}
+            timeSec={frame / Math.max(1, scene.fps)}
           />
         );
       case "train":
@@ -139,6 +170,8 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
             color={color}
             accentColor={primaryColor}
             darkColor={bgColor}
+            isBauhaus={isBauhausScene}
+            palette={scene.palette}
           />
         );
       case "text":
@@ -229,9 +262,10 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       style={
         {
           backgroundColor: bgColor,
-          backgroundImage: isOndaScene
-            ? undefined
-            : `radial-gradient(circle at 52% 34%, ${primaryColor}44 0%, ${bgColor} 72%)`,
+          backgroundImage:
+            isOndaScene || isBauhausScene
+              ? undefined
+              : `radial-gradient(circle at 52% 34%, ${primaryColor}44 0%, ${bgColor} 72%)`,
           overflow: "hidden",
           "--onda-bg": bgColor,
           "--onda-surface": "#0E0E12",
@@ -362,7 +396,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       )}
 
       {/* Legacy decorative beams only when non-Onda classic scene */}
-      {!isOndaScene && (
+      {!isOndaScene && !isBauhausScene && (
         <svg
           viewBox="0 0 1920 1080"
           style={{
@@ -392,6 +426,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         if (!st || !st.visible) return null;
 
         const isOnda = ONDA_KINDS.has(layer.kind);
+        const isBauhausLayer = BAUHAUS_KINDS.has(layer.kind);
         let exitBlurPx = 0;
         let exitDropPx = 0;
         let wrapperOpacity = st.opacity;
@@ -442,6 +477,22 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
                 dimTextColor={dimTextColor}
                 widthPx={st.baseWidth * W}
                 heightPx={st.baseHeight * H}
+              />
+            ) : isBauhausLayer ? (
+              <BauhausLayerAdapter
+                layer={layer}
+                scene={scene}
+                frame={frame}
+                cxNorm={st.cx}
+                cyNorm={st.cy}
+                widthPx={st.baseWidth * W}
+                heightPx={st.baseHeight * H}
+                layerColor={resolveColor(scene.palette, layer.color, primaryColor)}
+                layerTextColor={
+                  layer.textColor !== undefined
+                    ? resolveColor(scene.palette, layer.textColor, primaryColor)
+                    : undefined
+                }
               />
             ) : (
               renderLegacyLayerContent(layer, st)

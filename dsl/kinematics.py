@@ -200,6 +200,29 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         px = layer.font_px or 20
         tw, _ = estimate_text_box_norm(label, px, canvas_size)
         return (max(0.14, tw + 40.0 / w_canvas), max(46.0, px * 2.1) / h_canvas)
+    if layer.kind == "motif_band":
+        return (1.0, 240.0 / h_canvas)
+    if layer.kind == "poster_title":
+        raw_title = slots.get(layer.slot or "", layer.slot or "标题")
+        lines = [ln.strip() for ln in raw_title.split("|") if ln.strip()] or ["标题"]
+        sub = slots.get(layer.sub_slot or "", "") if layer.sub_slot else ""
+        t_px = layer.font_px or 136
+        s_px = max(24, round(t_px * 0.28))
+        max_lw = max(estimate_text_box_norm(ln, t_px, canvas_size)[0] for ln in lines)
+        sw, _ = estimate_text_box_norm(sub, s_px, canvas_size) if sub else (0.0, 0.0)
+        extra_rule = 44 if layer.shape == "rounded" else 16
+        h_px = len(lines) * (t_px * 1.18) + (s_px * 1.65 + 24 if sub else 0) + extra_rule
+        return (min(0.90, max(max_lw, sw * 1.08, 0.20)), h_px / h_canvas)
+    if layer.kind == "viewfinder":
+        return (880.0 / w_canvas, 880.0 / h_canvas)
+    if layer.kind == "track_lanes":
+        return (0.88, 0.72)
+    if layer.kind == "stopwatch_dial":
+        return (868.0 / w_canvas, 868.0 / h_canvas)
+    if layer.kind == "timeline_editor":
+        return (0.88, 0.84)
+    if layer.kind == "filmstrip_stats":
+        return (0.90, 0.86)
     if layer.kind == "skyline":
         return (1.0, 0.56)
     if layer.kind == "train":
@@ -240,6 +263,8 @@ def default_layer_center(layer: LayerSpec) -> tuple[float, float]:
         return (0.5, 0.14)
     if layer.kind == "lower_third":
         return (0.26, 0.84)
+    if layer.kind == "motif_band":
+        return (0.5, 120.0 / 1080.0)
     return (0.5, 0.5)
 
 

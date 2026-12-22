@@ -1,16 +1,51 @@
 import React from "react";
+import { BauhausSkylineGroup } from "./bauhaus/BauhausCityVectors";
+import { outCubic, resolveBauhausInks } from "./bauhaus/bauhausUtils";
 
 interface SkylineLayerProps {
   color: string;
   accentColor: string;
   bgColor: string;
+  isBauhaus?: boolean;
+  palette?: string[];
+  timeSec?: number;
 }
 
 export const SkylineLayer: React.FC<SkylineLayerProps> = ({
   color,
   accentColor,
   bgColor,
+  isBauhaus = false,
+  palette,
+  timeSec = 2,
 }) => {
+  if (isBauhaus) {
+    const inks = resolveBauhausInks(
+      palette ?? ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"]
+    );
+    const reveal = outCubic(0, 0.42, timeSec);
+    return (
+      <svg
+        viewBox="0 475 1920 605"
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "block",
+          overflow: "visible",
+        }}
+      >
+        <g transform={`translate(0, ${((1 - reveal) * 260).toFixed(1)})`}>
+          <BauhausSkylineGroup
+            timeSec={timeSec}
+            reveal={reveal}
+            inks={inks}
+            uid="main-sky"
+          />
+        </g>
+      </svg>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 1920 605"

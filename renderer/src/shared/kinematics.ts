@@ -13,7 +13,13 @@ import {
   SpringSpec,
 } from "./types";
 
-const DEFAULT_EDGE_ALLOWED = new Set<LayerKind>(["skyline", "train", "line", "cursor"]);
+const DEFAULT_EDGE_ALLOWED = new Set<LayerKind>([
+  "skyline",
+  "train",
+  "line",
+  "cursor",
+  "motif_band",
+]);
 const NARROW_CHARS = new Set(["i", "I", "l", "1", "|", ".", ",", ":", ";", "!", "'", "`"]);
 export const PERSPECTIVE_PX = 1300;
 export const Z_PLANE_PX = 90;
@@ -181,6 +187,39 @@ export function defaultLayerBaseSize(
       const [tw] = estimateTextBoxNorm(label, px, canvasSize);
       return [Math.max(0.14, tw + 40 / wCanvas), Math.max(46, px * 2.1) / hCanvas];
     }
+    case "motif_band":
+      return [1.0, 240 / hCanvas];
+    case "poster_title": {
+      const rawTitle = slots[layer.slot ?? ""] ?? layer.slot ?? "标题";
+      const lines = rawTitle
+        .split("|")
+        .map((ln) => ln.trim())
+        .filter(Boolean);
+      const safeLines = lines.length > 0 ? lines : ["标题"];
+      const sub = layer.subSlot ? slots[layer.subSlot] ?? "" : "";
+      const tPx = layer.fontPx ?? 136;
+      const sPx = Math.max(24, Math.round(tPx * 0.28));
+      const maxLw = Math.max(
+        ...safeLines.map((ln) => estimateTextBoxNorm(ln, tPx, canvasSize)[0])
+      );
+      const [sw] = sub ? estimateTextBoxNorm(sub, sPx, canvasSize) : [0];
+      const extraRule = layer.shape === "rounded" ? 44 : 16;
+      const hPx =
+        safeLines.length * (tPx * 1.18) +
+        (sub ? sPx * 1.65 + 24 : 0) +
+        extraRule;
+      return [Math.min(0.9, Math.max(maxLw, sw * 1.08, 0.2)), hPx / hCanvas];
+    }
+    case "viewfinder":
+      return [880 / wCanvas, 880 / hCanvas];
+    case "track_lanes":
+      return [0.88, 0.72];
+    case "stopwatch_dial":
+      return [868 / wCanvas, 868 / hCanvas];
+    case "timeline_editor":
+      return [0.88, 0.84];
+    case "filmstrip_stats":
+      return [0.9, 0.86];
     case "skyline":
       return [1.0, 0.56];
     case "train":
@@ -218,6 +257,7 @@ export function defaultLayerCenter(layer: LayerSpec): [number, number] {
   if (layer.kind === "train") return [0.5, 0.75];
   if (layer.kind === "badge") return [0.5, 0.14];
   if (layer.kind === "lower_third") return [0.26, 0.84];
+  if (layer.kind === "motif_band") return [0.5, 120 / 1080];
   return [0.5, 0.5];
 }
 

@@ -31,9 +31,16 @@ export type LayerKind =
   | "pie_card"
   | "cursor"
   | "callout"
-  | "shimmer_text";
+  | "shimmer_text"
+  | "motif_band"
+  | "poster_title"
+  | "viewfinder"
+  | "track_lanes"
+  | "stopwatch_dial"
+  | "timeline_editor"
+  | "filmstrip_stats";
 
-export type SceneAtmo = "none" | "mesh" | "shift" | "grid" | "stage3d";
+export type SceneAtmo = "none" | "mesh" | "shift" | "grid" | "stage3d" | "bauhaus";
 
 export type MotionProp = "opacity" | "scale" | "x" | "y";
 export type IconShape = "none" | "circle" | "hex" | "rounded" | "ring";
@@ -147,7 +154,10 @@ export type TransitionKind =
   | "cross-fade"
   | "wipe"
   | "slide"
-  | "dip-to-color";
+  | "dip-to-color"
+  | "bauhaus-curtain"
+  | "bauhaus-lanes"
+  | "iris-circle";
 
 export interface ShotSpec {
   id: string;

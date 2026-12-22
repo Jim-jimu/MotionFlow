@@ -32,6 +32,7 @@ from dsl import (  # noqa: E402
     validate_scene,
     validate_storyboard,
 )
+from scripts.score_mfdsl import synthesize_score_wav  # noqa: E402
 
 
 def main() -> int:
@@ -41,6 +42,7 @@ def main() -> int:
     parser.add_argument("--out", required=True, help="Output .mp4 or .png path")
     parser.add_argument("--still", type=int, default=None, help="Render single frame index as PNG")
     parser.add_argument("--debug", action="store_true", help="Enable safe-zone & AABB debug overlay")
+    parser.add_argument("--mute", action="store_true", help="Render silent MP4 without synthesized 120 BPM score")
     parser.add_argument(
         "--allow-invalid",
         action="store_true",
@@ -114,18 +116,59 @@ def main() -> int:
                 f"--frame={args.still}",
                 f"--props={props_path}",
             ]
+            print(f"=== Running Remotion ({comp_id}) ===")
+            subprocess.run(cmd, cwd=str(renderer_dir), check=True)
         else:
-            cmd = [
-                "npx",
-                "remotion",
-                "render",
-                "src/index.ts",
-                comp_id,
-                str(out_path),
-                f"--props={props_path}",
-            ]
-        print(f"=== Running Remotion ({comp_id}) ===")
-        subprocess.run(cmd, cwd=str(renderer_dir), check=True)
+            with_audio = not args.mute and out_path.suffix.lower() == ".mp4"
+            video_target = (
+                out_path.with_suffix(".silent_tmp.mp4") if with_audio else out_path
+            )
+            wav_target = out_path.with_suffix(".score_tmp.wav")
+            try:
+                cmd = [
+                    "npx",
+                    "remotion",
+                    "render",
+                    "src/index.ts",
+                    comp_id,
+                    str(video_target),
+                    f"--props={props_path}",
+                ]
+                print(f"=== Running Remotion ({comp_id}) ===")
+                subprocess.run(cmd, cwd=str(renderer_dir), check=True)
+
+                if with_audio:
+                    print("=== Synthesizing 120 BPM 48kHz Stereo FM Score & SFX ===")
+                    synthesize_score_wav(
+                        wav_target,
+                        scene=scene,
+                        storyboard=storyboard,
+                    )
+                    mux_cmd = [
+                        "ffmpeg",
+                        "-y",
+                        "-loglevel",
+                        "error",
+                        "-i",
+                        str(video_target),
+                        "-i",
+                        str(wav_target),
+                        "-c:v",
+                        "copy",
+                        "-c:a",
+                        "aac",
+                        "-b:a",
+                        "192k",
+                        "-ar",
+                        "48000",
+                        "-shortest",
+                        str(out_path),
+                    ]
+                    subprocess.run(mux_cmd, check=True)
+            finally:
+                if with_audio:
+                    video_target.unlink(missing_ok=True)
+                    wav_target.unlink(missing_ok=True)
     finally:
         Path(props_path).unlink(missing_ok=True)
 
