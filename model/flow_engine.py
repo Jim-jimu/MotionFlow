@@ -834,7 +834,7 @@ def guided_sample_batch(
             t_start=t_b,
         )
         branch_texts: List[str] = []
-        max_branch_bsz = 32
+        max_branch_bsz = 16
         for b_start in range(0, z_tb.shape[0], max_branch_bsz):
             b_end = min(z_tb.shape[0], b_start + max_branch_bsz)
             chunk_texts, _ = _rollout_and_decode(

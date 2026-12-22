@@ -164,6 +164,7 @@ def main() -> int:
     parser.add_argument("--warmup-steps", type=int, default=180)
     parser.add_argument("--ema-decay", type=float, default=0.995)
     parser.add_argument("--max-length", type=int, default=512)
+    parser.add_argument("--grad-ckpt", action="store_true", help="Force gradient checkpointing")
     parser.add_argument("--eval-every", type=int, default=4)
     parser.add_argument("--save-every", type=int, default=4)
     parser.add_argument("--val-samples", type=int, default=64)
@@ -199,10 +200,14 @@ def main() -> int:
 
     from transformers import AutoTokenizer
 
+    auto_grad_ckpt = args.grad_ckpt or (
+        device.type == "cuda" and (torch.cuda.get_device_properties(device).total_memory / (1024 ** 3)) < 20.0
+    )
     cfg = ELFConfig(
         max_length=args.max_length,
         ema_decay=args.ema_decay,
         use_bf16=(device.type == "cuda" and torch.cuda.is_bf16_supported()),
+        gradient_checkpointing=auto_grad_ckpt,
     )
     print(f"[init] Device={device} | Loading tokenizer & frozen encoder {cfg.encoder_model_name}...", flush=True)
     tokenizer = AutoTokenizer.from_pretrained(cfg.encoder_model_name)
