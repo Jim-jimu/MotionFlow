@@ -18,7 +18,11 @@ import argparse
 import copy
 import json
 import math
+import os
 import random
+
+os.environ.setdefault("HF_HUB_DISABLE_IMPLICIT_TOKEN", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import shutil
 import sys
 import time

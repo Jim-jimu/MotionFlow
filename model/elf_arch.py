@@ -571,6 +571,9 @@ class FrozenT5Encoder(nn.Module):
     ) -> torch.Tensor:
         self.model.eval()
         mask_arg = (attention_mask > 0.5) if attention_mask is not None else None
+        if mask_arg is not None and mask_arg.dim() == 3:
+            # transformers >= 5.0 expects 4D (B, 1, Q, KV) boolean mask for custom 2D prefix masks
+            mask_arg = mask_arg.unsqueeze(1)
         return self.model(input_ids=input_ids, attention_mask=mask_arg).last_hidden_state
 
 
