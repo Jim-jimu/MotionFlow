@@ -171,20 +171,20 @@ def main() -> int:
     )
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v3"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v4"))
     parser.add_argument(
         "--drive-dir",
         default="/content/drive/MyDrive/MotionFlow",
         help="Google Drive root for resumable & best inference checkpoints (ignored if not mounted)",
     )
-    parser.add_argument("--epochs", type=int, default=24)
+    parser.add_argument("--epochs", type=int, default=80)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--grad-accum", type=int, default=1)
     parser.add_argument("--optimizer", choices=["muon", "adamw"], default="muon")
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--warmup-steps", type=int, default=180)
     parser.add_argument("--ema-decay", type=float, default=0.995)
-    parser.add_argument("--max-length", type=int, default=576)
+    parser.add_argument("--max-length", type=int, default=672)
     parser.add_argument("--grad-ckpt", action="store_true", help="Force gradient checkpointing")
     parser.add_argument("--eval-every", type=int, default=4)
     parser.add_argument("--save-every", type=int, default=4)

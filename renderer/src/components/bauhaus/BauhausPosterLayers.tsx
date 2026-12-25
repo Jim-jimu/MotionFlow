@@ -57,12 +57,12 @@ const MotifBandLayer: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }>
 
   const computeTurns = (colIdx: number, rowIdx: number) => {
     const lag = (rowIdx ? 7 - colIdx : colIdx) * 0.035;
-    return (
-      ease(lag + 0.08, lag + 0.5, localSec) +
-      ease(lag + 1.0, lag + 1.42, localSec) +
-      ease(lag + 2.0, lag + 2.42, localSec) +
-      ease(lag + 3.0, lag + 3.42, localSec)
-    );
+    const maxBeatCycle = Math.max(4, Math.ceil(localSec) + 1);
+    let turns = 0;
+    for (let k = 0; k < maxBeatCycle; k++) {
+      turns += ease(lag + k * 1.0 + 0.08, lag + k * 1.0 + 0.5, localSec);
+    }
+    return turns;
   };
 
   if (dualMode) {
@@ -1199,6 +1199,445 @@ const FilmstripStatsLayer: React.FC<
   );
 };
 
+const BauhausMetricCard: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }> = ({
+  layer,
+  scene,
+  frame,
+  inks,
+}) => {
+  const fps = Math.max(1, scene.fps);
+  const localSec = Math.max(0, frame - layer.show[0]) / fps;
+  const beatIdx = Math.floor((frame / fps) * 2);
+  const beatPhase = ((frame / fps) * 2) % 1;
+  const beatPulse = Math.exp(-beatPhase * 5.5);
+
+  const targetVal =
+    layer.data && layer.data.length >= 2
+      ? layer.data[layer.data.length - 1]
+      : layer.val !== undefined
+        ? layer.val
+        : 98;
+  const countP = outCubic(0.05, 0.72, localSec);
+  const curVal = Math.round(lerp(0, targetVal, countP));
+
+  const rawTxt = resolveLayerText(layer, scene.slots, "").trim();
+  const cleanAffix = rawTxt
+    .replace(/\|/g, "")
+    .replace(new RegExp(`^${targetVal}\\s*`), "")
+    .replace(/^([%xXtTsShHmMgGkK])\1+$/, "$1")
+    .trim();
+  const affix = cleanAffix.length <= 6 ? cleanAffix : "";
+  const label =
+    resolveLayerSub(layer, scene.slots) ??
+    (cleanAffix.length > 6 ? cleanAffix : "CONSTRUCTIVIST METRIC");
+
+  const headerBg =
+    layer.color === 3 ? inks.red : layer.color === 4 ? inks.yellow : inks.blue;
+  const headerFg = headerBg === inks.yellow ? inks.ink : inks.paper;
+  const cardBg = inks.bg === inks.ink ? "#181C24" : inks.paper;
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        backgroundColor: cardBg,
+        border: `4px solid ${inks.fg}`,
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        overflow: "hidden",
+        boxShadow: `8px 8px 0px ${inks.fg}`,
+      }}
+    >
+      {/* Bauhaus primary-color structural header strip */}
+      <div
+        style={{
+          backgroundColor: headerBg,
+          borderBottom: `4px solid ${inks.fg}`,
+          padding: "10px 18px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <span
+          style={{
+            fontFamily: hasCjk(label) ? BAUHAUS_ZH_FONT : BAUHAUS_MONO_FONT,
+            fontSize: 16,
+            fontWeight: 800,
+            letterSpacing: "0.08em",
+            color: headerFg,
+            textTransform: "uppercase",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {label}
+        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              backgroundColor: headerFg,
+              display: "inline-block",
+              transform: `rotate(${beatIdx * 45}deg) scale(${(1 + 0.22 * beatPulse).toFixed(2)})`,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: BAUHAUS_MONO_FONT,
+              fontSize: 13,
+              fontWeight: 800,
+              color: headerFg,
+            }}
+          >
+            B{(beatIdx % 4) + 1}
+          </span>
+        </div>
+      </div>
+
+      {/* High-contrast giant geometric numeral */}
+      <div
+        style={{
+          padding: "8px 22px",
+          display: "flex",
+          alignItems: "baseline",
+          gap: 8,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: BAUHAUS_DISPLAY_FONT,
+            fontSize: Math.min(138, Math.max(68, layer.fontPx ?? 116)),
+            fontWeight: 900,
+            lineHeight: 0.92,
+            letterSpacing: "-0.05em",
+            color: inks.fg,
+          }}
+        >
+          {curVal}
+        </span>
+        {affix && (
+          <span
+            style={{
+              fontFamily: BAUHAUS_DISPLAY_FONT,
+              fontSize: Math.min(54, Math.max(28, Math.round((layer.fontPx ?? 116) * 0.42))),
+              fontWeight: 800,
+              color: inks.red,
+            }}
+          >
+            {affix}
+          </span>
+        )}
+      </div>
+
+      {/* Continuous 120 BPM caliper scan gauge */}
+      <div
+        style={{
+          borderTop: `4px solid ${inks.fg}`,
+          height: 22,
+          backgroundColor: inks.bg,
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            height: "100%",
+            width: `${Math.min(100, Math.max(18, (targetVal <= 100 ? targetVal : 88) * countP)).toFixed(1)}%`,
+            backgroundColor: inks.yellow,
+            borderRight: `4px solid ${inks.fg}`,
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${(((localSec * 38) % 100)).toFixed(1)}%`,
+            width: 6,
+            backgroundColor: inks.red,
+          }}
+        />
+      </div>
+    </div>
+  );
+};
+
+const BauhausChartCard: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }> = ({
+  layer,
+  scene,
+  frame,
+  inks,
+}) => {
+  const fps = Math.max(1, scene.fps);
+  const localSec = Math.max(0, frame - layer.show[0]) / fps;
+  const rawVals =
+    layer.data && layer.data.length >= 2 ? layer.data : [42, 64, 82, 98];
+  const vals = rawVals.map((v) => (v > 0 && v < 2 ? Math.round(v * 100) : Math.round(v)));
+  const maxV = Math.max(1, ...vals);
+  const peakIdx = vals.indexOf(Math.max(...vals));
+  const rawLabels = resolveLayerText(layer, scene.slots, "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const labels =
+    rawLabels.length >= vals.length
+      ? rawLabels.slice(0, vals.length)
+      : vals.map((_, i) => rawLabels[i] ?? `0${i + 1}`);
+  const header =
+    resolveLayerSub(layer, scene.slots) ?? "CONSTRUCTIVIST BENCHMARK";
+  const activeBeatCol = Math.floor(localSec * 2) % vals.length;
+  const barPalette = [inks.blue, inks.yellow, inks.fg, inks.red];
+  const cardBg = inks.bg === inks.ink ? "#181C24" : inks.paper;
+
+  return (
+    <svg
+      viewBox="0 0 880 500"
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "block",
+        backgroundColor: cardBg,
+        border: `4px solid ${inks.fg}`,
+        boxSizing: "border-box",
+        boxShadow: `8px 8px 0px ${inks.fg}`,
+      }}
+    >
+      <rect x={0} y={0} width={880} height={54} fill={inks.fg} />
+      <text
+        x={22}
+        y={35}
+        fill={inks.paper}
+        fontFamily={hasCjk(header) ? BAUHAUS_ZH_FONT : BAUHAUS_MONO_FONT}
+        fontSize={20}
+        fontWeight={800}
+        letterSpacing="0.08em"
+      >
+        {header.toUpperCase()}
+      </text>
+      <circle cx={844} cy={27} r={9} fill={inks.yellow} />
+
+      {/* Horizontal Bauhaus module grid lines */}
+      {[140, 235, 330].map((gy) => (
+        <line
+          key={gy}
+          x1={24}
+          y1={gy}
+          x2={856}
+          y2={gy}
+          stroke={inks.fg}
+          strokeOpacity={0.16}
+          strokeWidth={2}
+          strokeDasharray="6 6"
+        />
+      ))}
+
+      {vals.map((v, i) => {
+        const p = outCubic(0.08 + i * 0.09, 0.56 + i * 0.09, localSec);
+        const slotW = 812 / vals.length;
+        const bx = 34 + i * slotW + 10;
+        const bw = Math.max(40, slotW - 24);
+        const bh = Math.max(18, (v / maxV) * 278 * p);
+        const by = 420 - bh;
+        const fillCol =
+          i === peakIdx ? inks.red : barPalette[i % barPalette.length];
+        const isScanned = localSec > 0.65 && i === activeBeatCol;
+
+        return (
+          <g key={i}>
+            <rect
+              x={bx}
+              y={by}
+              width={bw}
+              height={bh}
+              fill={fillCol}
+              stroke={inks.fg}
+              strokeWidth={4}
+            />
+            {isScanned && (
+              <polygon
+                points={`${bx + bw / 2 - 11},${by - 42} ${bx + bw / 2 + 11},${by - 42} ${bx + bw / 2},${by - 26}`}
+                fill={inks.red}
+              />
+            )}
+            <text
+              x={bx + bw / 2}
+              y={by - 10}
+              textAnchor="middle"
+              fill={i === peakIdx || isScanned ? inks.red : inks.fg}
+              fontFamily={BAUHAUS_DISPLAY_FONT}
+              fontSize={30}
+              fontWeight={900}
+            >
+              {Math.round(v * p)}
+            </text>
+            <text
+              x={bx + bw / 2}
+              y={462}
+              textAnchor="middle"
+              fill={inks.fg}
+              fontFamily={hasCjk(labels[i]) ? BAUHAUS_ZH_FONT : BAUHAUS_MONO_FONT}
+              fontSize={19}
+              fontWeight={800}
+            >
+              {labels[i].slice(0, 11)}
+            </text>
+          </g>
+        );
+      })}
+      <line x1={24} y1={422} x2={856} y2={422} stroke={inks.fg} strokeWidth={4} />
+    </svg>
+  );
+};
+
+const BauhausSpecBlockCard: React.FC<BauhausLayerAdapterProps & { inks: BauhausInks }> = ({
+  layer,
+  scene,
+  frame,
+  heightPx,
+  inks,
+}) => {
+  const fps = Math.max(1, scene.fps);
+  const localSec = Math.max(0, frame - layer.show[0]) / fps;
+  const raw = resolveLayerText(layer, scene.slots, "MOTIONFLOW SPEC");
+  const sub = resolveLayerSub(layer, scene.slots);
+  const items = raw
+    .split("|")
+    .map((s) => s.split("::")[0].replace("*1", "").trim())
+    .filter(Boolean);
+  const activeStep = Math.floor(localSec * 2) % Math.max(1, items.length);
+
+  if (heightPx < 135 || layer.kind === "badge" || layer.kind === "pulse_pill" || layer.kind === "lower_third") {
+    const tagBg = layer.color === 2 ? inks.blue : layer.color === 3 ? inks.red : inks.yellow;
+    const tagFg = tagBg === inks.yellow ? inks.ink : inks.paper;
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          backgroundColor: tagBg,
+          border: `4px solid ${inks.fg}`,
+          boxShadow: `5px 5px 0px ${inks.fg}`,
+          boxSizing: "border-box",
+          padding: "0 20px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 14,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12, overflow: "hidden" }}>
+          <span
+            style={{
+              width: 14,
+              height: 14,
+              backgroundColor: tagFg,
+              display: "inline-block",
+              flexShrink: 0,
+              transform: `rotate(${Math.floor(localSec * 2) * 45}deg)`,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: hasCjk(items[0] ?? raw) ? BAUHAUS_ZH_FONT : BAUHAUS_MONO_FONT,
+              fontSize: Math.min(28, Math.max(17, layer.fontPx ?? 22)),
+              fontWeight: 800,
+              letterSpacing: "0.06em",
+              color: tagFg,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {(items[0] ?? raw).toUpperCase()}
+          </span>
+        </div>
+        {sub && (
+          <span
+            style={{
+              fontFamily: BAUHAUS_MONO_FONT,
+              fontSize: 15,
+              fontWeight: 800,
+              color: tagFg,
+              opacity: 0.9,
+              flexShrink: 0,
+            }}
+          >
+            {sub.toUpperCase()}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  const cells = items.length >= 2 ? items.slice(0, 4) : [raw, sub ?? "VERIFIED 0 OVERLAP"];
+  const cellBgs = [inks.yellow, inks.paper, inks.blue, inks.red];
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "grid",
+        gridTemplateColumns: cells.length >= 3 ? "1fr 1fr" : "1fr",
+        border: `4px solid ${inks.fg}`,
+        boxShadow: `8px 8px 0px ${inks.fg}`,
+        boxSizing: "border-box",
+        backgroundColor: inks.fg,
+        gap: 4,
+      }}
+    >
+      {cells.map((item, idx) => {
+        const bg = cellBgs[idx % cellBgs.length];
+        const fg = bg === inks.blue || bg === inks.red ? inks.paper : inks.ink;
+        const isHot = idx === activeStep;
+        return (
+          <div
+            key={idx}
+            style={{
+              backgroundColor: bg,
+              padding: "14px 18px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontFamily: BAUHAUS_MONO_FONT, fontSize: 15, fontWeight: 800, color: fg }}>
+                0{idx + 1}
+              </span>
+              <span
+                style={{
+                  width: 11,
+                  height: 11,
+                  borderRadius: isHot ? "50%" : 0,
+                  backgroundColor: isHot ? (bg === inks.red ? inks.yellow : inks.red) : fg,
+                }}
+              />
+            </div>
+            <div
+              style={{
+                fontFamily: hasCjk(item) ? BAUHAUS_ZH_FONT : BAUHAUS_DISPLAY_FONT,
+                fontSize: 26,
+                fontWeight: 800,
+                lineHeight: 1.12,
+                color: fg,
+              }}
+            >
+              {item}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 export const BauhausLayerAdapter: React.FC<BauhausLayerAdapterProps> = (props) => {
   const inks = resolveBauhausInks(props.scene.palette);
 
@@ -1206,6 +1645,10 @@ export const BauhausLayerAdapter: React.FC<BauhausLayerAdapterProps> = (props) =
     case "motif_band":
       return <MotifBandLayer {...props} inks={inks} />;
     case "poster_title":
+    case "title_card":
+    case "text":
+    case "blur_text":
+    case "shimmer_text":
       return <PosterTitleLayer {...props} inks={inks} />;
     case "viewfinder":
       return <ViewfinderLayer {...props} inks={inks} />;
@@ -1217,7 +1660,16 @@ export const BauhausLayerAdapter: React.FC<BauhausLayerAdapterProps> = (props) =
       return <TimelineEditorLayer {...props} inks={inks} />;
     case "filmstrip_stats":
       return <FilmstripStatsLayer {...props} inks={inks} />;
+    case "metric":
+    case "stat_card":
+    case "ring":
+    case "pie_card":
+      return <BauhausMetricCard {...props} inks={inks} />;
+    case "chart":
+    case "onda_chart":
+    case "line_chart":
+      return <BauhausChartCard {...props} inks={inks} />;
     default:
-      return null;
+      return <BauhausSpecBlockCard {...props} inks={inks} />;
   }
 };

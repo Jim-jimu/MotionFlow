@@ -14,7 +14,8 @@ from __future__ import annotations
 import difflib
 import re
 import unicodedata
-from typing import Dict, Iterable, List, Optional, Set
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from dsl import format_mfdsl, parse_mfdsl, validate_scene
 from dsl.kinematics import evaluate_scene_frames
@@ -23,9 +24,12 @@ from dsl.schema import (
     ALLOWED_ICONS,
     ALLOWED_LAYER_KINDS,
     ALLOWED_MOTION_PROPS,
+    ALLOWED_PALETTE_NAMES,
     ALLOWED_SHAPES,
     ALLOWED_STYLES,
     DEFAULT_EDGE_ALLOWED_KINDS,
+    NAMED_PALETTES,
+    STYLE_DEFAULT_PALETTE_NAMES,
 )
 
 _STMT_HEADS = ("scene", "palette", "cam", "layer", "spring", "keyframe", "check")
@@ -61,7 +65,94 @@ _LAYER_KEYS = frozenset(
 )
 _SPRING_KEYS = frozenset({"target", "prop", "from", "to", "at", "stiff", "damp", "mass"})
 _KF_KEYS = frozenset({"target", "prop", "frames", "values"})
-_CHECK_KEYS = frozenset({"readable", "no_overlap"})
+_CHECK_KEYS = frozenset({"readable", "no_overlap", "overlap"})
+
+_TECH_MG_LEXICON = frozenset(
+    {
+        "motionflow", "bauhaus", "swiss", "blueprint", "keynote", "risograph", "riso", "onda",
+        "cyanotype", "constructivist", "editorial", "modular", "typography", "kinetic", "storyboard",
+        "gaafet", "silicon", "unibody", "titanium", "aerospace", "endurance", "tolerance", "anodize",
+        "worktrees", "sandbox", "compiler", "simd", "cicd", "throughput", "latency", "incremental",
+        "microgrid", "renewable", "dispatch", "synergy", "carbon", "solar", "storage", "telemetry",
+        "xieyi", "xuan", "shanshui", "handscroll", "colophon", "cinnabar", "emptiness", "densities",
+        "planetary", "escapement", "servo", "torque", "actuator", "bionic", "interlocking", "harmonic",
+        "journalism", "longitudinal", "multiplier", "decade", "benchmark", "comparative", "verified",
+        "hypercharge", "powertrain", "inverter", "kilowatt", "autonomy", "lidar", "radar", "waypoint",
+        "quant", "orderbook", "liquidity", "submillisecond", "arbitrage", "settlement", "ledger",
+        "genomics", "sequencing", "crispr", "fold", "protein", "assay", "clinical", "biomarker",
+        "biomechanics", "cadence", "vo2max", "kinematics", "forceplate", "stride", "pavilion",
+        "cantilever", "atrium", "facade", "monolithic", "oscillator", "synth", "polyphonic", "arpeggio",
+        "1080p", "4k", "60fps", "30fps", "120bpm", "nvme", "pcie", "gpu", "tpu", "ode", "sde", "aabb",
+        "legacyci", "localcli", "cloudide", "parallelbox", "gen1", "gen2", "gen3", "ultrapro",
+        "konmari", "canvas", "studio", "reel", "frame", "frames", "every", "zero", "overlap", "engine",
+        "flow", "matching", "parallel", "continuous", "metric", "metrics", "series", "chart", "spec",
+    }
+)
+_ENGLISH_DICT_CACHE: Optional[Set[str]] = None
+
+
+def _get_english_lexicon() -> Set[str]:
+    global _ENGLISH_DICT_CACHE
+    if _ENGLISH_DICT_CACHE is not None:
+        return _ENGLISH_DICT_CACHE
+    words: Set[str] = set(_TECH_MG_LEXICON)
+    for dict_path in (Path("/usr/share/dict/words"), Path("/usr/dict/words")):
+        if dict_path.is_file():
+            try:
+                with dict_path.open("r", encoding="utf-8", errors="ignore") as fh:
+                    for line in fh:
+                        w = line.strip().lower()
+                        if len(w) >= 2 and w.isalpha():
+                            words.add(w)
+                break
+            except Exception:
+                pass
+    _ENGLISH_DICT_CACHE = words
+    return words
+
+
+def _is_valid_english_or_prompt_word(word_low: str, p_low: Dict[str, str], lexicon: Set[str]) -> bool:
+    if len(word_low) <= 3 or not word_low.isalpha():
+        return True
+    if word_low in p_low or word_low in lexicon:
+        return True
+    if len(lexicon) <= len(_TECH_MG_LEXICON) + 100:
+        # Minimal container without /usr/share/dict/words: only flag obvious mixed-case/subword artifacts
+        return True
+    for suf in ("s", "es", "ed", "ing", "er", "ers", "est", "ly", "tion", "ment", "ity", "al", "ive"):
+        if word_low.endswith(suf) and len(word_low) - len(suf) >= 3:
+            stem = word_low[: -len(suf)]
+            if stem in lexicon or (stem + "e") in lexicon:
+                return True
+    return False
+
+
+def _hex_to_rgb(h: str) -> Tuple[int, int, int]:
+    c = h.lstrip("#")
+    if len(c) != 6:
+        return (128, 128, 128)
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16))
+
+
+def _snap_palette_for_style(colors: List[str], style: Optional[str]) -> str:
+    style_key = style if style in STYLE_DEFAULT_PALETTE_NAMES else "onda"
+    cand_names = STYLE_DEFAULT_PALETTE_NAMES[style_key]
+    if not colors:
+        return cand_names[0]
+    best_name = cand_names[0]
+    best_dist = 1e18
+    in_rgbs = [_hex_to_rgb(c) for c in colors[:4]]
+    for name in cand_names:
+        ref_cols = NAMED_PALETTES[name]
+        ref_rgbs = [_hex_to_rgb(c) for c in ref_cols[: len(in_rgbs)]]
+        dist = sum(
+            (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
+            for a, b in zip(in_rgbs, ref_rgbs)
+        )
+        if dist < best_dist:
+            best_dist = dist
+            best_name = name
+    return best_name
 
 
 def _snap_enum(val: str, choices: Iterable[str], cutoff: float = 0.55) -> str:
@@ -105,17 +196,33 @@ def _repair_and_tokenize_stmt(st: str, prompt_vocab: List[str]) -> List[str]:
                 if chunk.endswith('"'):
                     chunk = chunk[:-1].strip()
                 chunk = chunk.replace('"', "'")
+                # Clean non-AR duplicate unit affixes ("28xx" -> "28x", "% 99%" -> "99%", "I. my THE" -> "I. THE")
+                chunk = re.sub(r"\b(\d+)([%xXtTsShHmMgGkK])\2+\b", r"\1\2", chunk)
+                chunk = re.sub(r"^([%xX])\1+$", r"\1", chunk)
+                chunk = re.sub(r"^%\s+(\d+%)$", r"\1", chunk)
+                chunk = re.sub(r"\bI\.\s+my\s+THE\b", "I. THE", chunk, flags=re.IGNORECASE)
+                chunk = re.sub(r"\b(Y?(?:19|20))(?:19|20)+(\d{2})\b", r"\1\2", chunk)
                 # Deduplicate adjacent stuttered words inside inline copy
                 chunk = re.sub(r"\b([A-Za-z0-9%+.-]+)(?:\s+\1\b)+", r"\1", chunk, flags=re.IGNORECASE)
-                if prompt_vocab and chunk:
-                    p_low = {w.lower(): w for w in prompt_vocab}
-                    fixed_words: List[str] = []
-                    for w in re.split(r"(\s+|\||::)", chunk):
-                        core = re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", w)
-                        if len(core) >= 4 and core.lower() not in p_low and core.isalpha():
-                            cand = difflib.get_close_matches(core.lower(), list(p_low.keys()), n=1, cutoff=0.78)
+                lexicon = _get_english_lexicon()
+                p_low = {w.lower(): w for w in prompt_vocab}
+                fixed_words: List[str] = []
+                snap_pool = list(p_low.keys()) + list(_TECH_MG_LEXICON)
+                for w in re.split(r"(\s+|\||::)", chunk):
+                    core = re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", w)
+                    if len(core) >= 4 and core.isalpha():
+                        c_low = core.lower()
+                        is_valid_word = _is_valid_english_or_prompt_word(c_low, p_low, lexicon)
+                        if c_low not in p_low:
+                            # Tight snap (0.80) for valid words close to prompt; wider snap (0.62) for gibberish non-words
+                            cand = difflib.get_close_matches(
+                                c_low,
+                                list(p_low.keys()) if is_valid_word else snap_pool,
+                                n=1,
+                                cutoff=0.80 if is_valid_word else 0.60,
+                            )
                             if cand:
-                                target_w = p_low[cand[0]]
+                                target_w = p_low.get(cand[0], cand[0])
                                 if core.isupper():
                                     rep_w = target_w.upper()
                                 elif core[0].isupper():
@@ -123,8 +230,21 @@ def _repair_and_tokenize_stmt(st: str, prompt_vocab: List[str]) -> List[str]:
                                 else:
                                     rep_w = target_w.lower()
                                 w = w.replace(core, rep_w, 1)
-                        fixed_words.append(w)
-                    chunk = "".join(fixed_words)
+                            elif not is_valid_word:
+                                w = w.replace(core, (prompt_vocab[0].upper() if prompt_vocab else "VERIFIED"), 1)
+                    fixed_words.append(w)
+                chunk = "".join(fixed_words)
+                if "|" in chunk and "::" not in chunk:
+                    parts_p = [p.strip() for p in chunk.split("|") if p.strip()]
+                    dedup_p: List[str] = []
+                    for pt in parts_p:
+                        if dedup_p and pt.lower() == dedup_p[-1].lower():
+                            ym = re.match(r"^(Y?)((?:19|20)\d{2})$", pt)
+                            if ym:
+                                dedup_p.append(f"{ym.group(1)}{int(ym.group(2)) + 1}")
+                            continue
+                        dedup_p.append(pt)
+                    chunk = "|".join(dedup_p)
                 if chunk:
                     out.append(f'{key_name}="{chunk}"')
                 i = end_pos
@@ -202,17 +322,26 @@ def canonicalize_non_ar_mfdsl(
             continue
 
         if head == "palette":
+            preset_hit: Optional[str] = None
             colors: List[str] = []
             for c in toks[1:]:
-                if c.startswith("#"):
-                    hex_digits = re.sub(r"[^0-9A-Fa-f]", "", c[1:])
+                c_clean = c.split("=", 1)[1] if "=" in c else c
+                if not c_clean.startswith("#"):
+                    snapped_p = _snap_enum(c_clean.lower(), ALLOWED_PALETTE_NAMES, cutoff=0.50)
+                    if snapped_p in NAMED_PALETTES:
+                        preset_hit = snapped_p
+                        break
+                if c_clean.startswith("#"):
+                    hex_digits = re.sub(r"[^0-9A-Fa-f]", "", c_clean[1:])
                     if len(hex_digits) >= 6:
                         colors.append("#" + hex_digits[:6].upper())
                     elif len(hex_digits) == 3:
                         colors.append("#" + "".join(ch * 2 for ch in hex_digits).upper())
                     elif len(hex_digits) in (4, 5):
                         colors.append("#" + hex_digits.ljust(6, hex_digits[-1]).upper())
-            if colors:
+            if preset_hit is not None:
+                out_stmts.append(f"palette {preset_hit}")
+            elif colors:
                 out_stmts.append("palette " + " ".join(colors))
             continue
 
@@ -376,13 +505,7 @@ def canonicalize_non_ar_mfdsl(
             if has_staggered_beats
             else min(60, max(18, scene_frames // 2))
         )
-        pairs_all = [
-            f"{fg_layer_ids[i]}/{fg_layer_ids[j]}"
-            for i in range(len(fg_layer_ids))
-            for j in range(i + 1, len(fg_layer_ids))
-        ]
-        no_ov = ",".join(pairs_all) if pairs_all else "none"
-        out_stmts.append(f"check readable={rd} no_overlap={no_ov}")
+        out_stmts.append(f"check readable={rd}")
 
     return "; ".join(out_stmts) + ";" if out_stmts else (s if s.endswith(";") else s + ";")
 
@@ -414,8 +537,19 @@ def project_mfdsl_constraints(
     f_max = scene.frames
     min_req = max(18, scene.checks.min_readable_frames)
 
-    # 1. Temporal interval & palette index clamping
+    # 0. In slot-free pure-NL mode, snap any noisy raw hex palette onto verified WCAG master palette for scene.style
+    if not slots_dict and scene.style in STYLE_DEFAULT_PALETTE_NAMES:
+        pal_tup = tuple(c.upper() for c in scene.palette)
+        if pal_tup not in {NAMED_PALETTES[n] for n in ALLOWED_PALETTE_NAMES}:
+            best_preset = _snap_palette_for_style(scene.palette, scene.style)
+            scene.palette = list(NAMED_PALETTES[best_preset])
+
+    # 1. Temporal interval, data cleaning & palette index clamping
     for lyr in scene.layers:
+        if lyr.text and lyr.sub and lyr.text.strip().lower() == lyr.sub.strip().lower():
+            lyr.sub = None
+        if lyr.data and len(lyr.data) >= 2 and max(lyr.data) >= 10:
+            lyr.data = [round(v * 100) if (0 < v < 1.5) else v for v in lyr.data]
         s0, s1 = int(lyr.show[0]), int(lyr.show[1])
         s1 = min(f_max, max(1, s1))
         s0 = max(0, min(s0, s1 - 1))
@@ -569,3 +703,19 @@ def project_mfdsl_constraints(
                     lb.center = (lb.center[0], round(lb.center[1] + 0.5 * sgn * pen_y, 4))
 
     return format_mfdsl(scene)
+
+
+def rank_validation_candidate(sc_parsed: object, rep: object) -> Tuple[int, int, int, int]:
+    """Strict lexicographic candidate ranker shared symmetrically by ELF-B and T5-Small.
+
+    Guarantees a syntactically valid scene is NEVER discarded in favor of an early-abort
+    1-issue syntax crash (`valid > syntax_ok > -issue_count > -colliding_frame_count`).
+    """
+    is_valid = 1 if (rep is not None and getattr(rep, "valid", False) and sc_parsed is not None) else 0
+    failed_cats = getattr(rep, "failed_categories", set()) if rep is not None else {"syntax"}
+    is_syntax_ok = 1 if (sc_parsed is not None and rep is not None and "syntax" not in failed_cats) else 0
+    issues = getattr(rep, "issues", None)
+    n_issues = len(issues) if issues is not None else 999
+    metrics = getattr(rep, "metrics", None) or {}
+    col_frames = int(metrics.get("collidingFrameCount", 9999)) if rep is not None else 9999
+    return (is_valid, is_syntax_ok, -n_issues, -col_frames)

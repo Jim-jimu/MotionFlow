@@ -1,13 +1,14 @@
 {
-  "version": "3.0-natural-language-slotfree",
+  "version": "4.0-compact-palette-high-motion-source-edit",
   "seed": 20261222,
-  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English natural-language generator",
+  "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English high-motion generator",
   "quarantine_check": {
     "quarantined_public_eval_tasks": 80,
     "train_eval_sample_id_overlap": 0,
     "family_id_leakage_in_condition": false,
     "pseudo_code_cond_prefix_count": 0,
-    "external_slot_dependency_count": 0
+    "external_slot_dependency_count": 0,
+    "raw_hex_palette_in_train_count": 0
   },
   "splits": {
     "train": 4800,
@@ -21,66 +22,68 @@
   },
   "diversity_metrics_train": {
     "style_distribution": {
-      "keynote": 983,
-      "onda": 957,
-      "riso": 406,
-      "swiss": 572,
-      "bauhaus": 1088,
-      "blueprint": 348,
-      "ink": 391,
-      "classic": 55
+      "keynote": 980,
+      "blueprint": 381,
+      "bauhaus": 1174,
+      "onda": 955,
+      "ink": 373,
+      "swiss": 542,
+      "classic": 40,
+      "riso": 355
     },
     "task_distribution": {
-      "compress": 960,
-      "generate": 3840
+      "generate": 3840,
+      "compress": 960
     },
     "bilingual_cjk_ratio": 0.0,
+    "explicit_motion_statement_ratio": 1.0,
+    "named_palette_preset_ratio": 1.0,
     "duration_frames_distribution": {
-      "90": 1120,
-      "120": 1120,
-      "150": 640,
-      "180": 640,
-      "210": 640,
-      "240": 640
+      "90": 1128,
+      "120": 1128,
+      "150": 648,
+      "180": 648,
+      "210": 627,
+      "240": 621
     },
     "distinct_archetypes_id": 16,
     "distinct_archetypes_ood": 4,
     "distinct_layer_kinds_covered": 34,
     "layer_kind_counts": {
-      "poster_title": 2841,
-      "metric": 983,
-      "pulse_pill": 720,
-      "chart": 688,
-      "stat_card": 594,
-      "spotlight_card": 511,
-      "ring": 509,
-      "cursor": 480,
-      "motif_band": 480,
-      "node_graph": 432,
-      "callout": 432,
-      "skyline": 432,
-      "train": 432,
-      "title_card": 250,
-      "badge": 240,
-      "icon": 240,
-      "terminal": 240,
-      "line_chart": 240,
-      "filmstrip_stats": 240,
-      "timeline_editor": 240,
-      "stopwatch_dial": 240,
-      "viewfinder": 240,
-      "studio_window": 240,
-      "progress_steps": 240,
-      "bento_grid": 240,
-      "lower_third": 240,
-      "track_lanes": 240,
-      "onda_chart": 176,
-      "shimmer_text": 163,
-      "pie_card": 163,
-      "code_block": 120,
-      "code_diff": 120,
-      "text": 55,
-      "blur_text": 51
+      "poster_title": 2752,
+      "metric": 769,
+      "pulse_pill": 710,
+      "chart": 637,
+      "cursor": 568,
+      "spotlight_card": 564,
+      "stat_card": 498,
+      "skyline": 478,
+      "train": 478,
+      "node_graph": 476,
+      "callout": 476,
+      "ring": 332,
+      "viewfinder": 286,
+      "motif_band": 286,
+      "track_lanes": 285,
+      "terminal": 284,
+      "line_chart": 284,
+      "stopwatch_dial": 284,
+      "timeline_editor": 284,
+      "filmstrip_stats": 284,
+      "bento_grid": 284,
+      "lower_third": 284,
+      "studio_window": 284,
+      "progress_steps": 284,
+      "title_card": 258,
+      "onda_chart": 173,
+      "shimmer_text": 144,
+      "pie_card": 144,
+      "badge": 142,
+      "icon": 142,
+      "code_diff": 73,
+      "code_block": 69,
+      "blur_text": 44,
+      "text": 40
     },
     "distinct_domains_train": 15,
     "distinct_domains_held_out_ood": [
@@ -88,14 +91,14 @@
       "music_synth",
       "sports_biomechanics"
     ],
-    "unique_target_mfdsl_ratio": 0.9979
+    "unique_target_mfdsl_ratio": 0.9973
   },
   "token_budget_stats_train": {
-    "min": 222,
-    "p50": 361,
-    "p95": 500,
-    "max": 537,
-    "t5_max_limit": 576,
+    "min": 241,
+    "p50": 423,
+    "p95": 571,
+    "max": 671,
+    "t5_max_limit": 672,
     "zero_unk_verified": true
   },
   "duration_compression_baseline_audit": {
@@ -108,12 +111,12 @@
     "oracle_rechoreographed_pass_rate": 1.0
   },
   "c2vc_style_distribution": {
-    "onda": 13,
-    "keynote": 16,
-    "swiss": 13,
-    "blueprint": 19,
-    "ink": 4,
-    "riso": 8,
-    "bauhaus": 7
+    "keynote": 15,
+    "onda": 15,
+    "bauhaus": 8,
+    "blueprint": 18,
+    "swiss": 15,
+    "riso": 5,
+    "ink": 4
   }
 }

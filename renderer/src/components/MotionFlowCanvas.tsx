@@ -45,6 +45,7 @@ import { SkylineLayer } from "./SkylineLayer";
 import { TextLayer } from "./TextLayer";
 import { TrainLayer } from "./TrainLayer";
 import { BauhausLayerAdapter } from "./bauhaus/BauhausPosterLayers";
+import { BAUHAUS_MONO_FONT, relativeLuminance, resolveBauhausInks } from "./bauhaus/bauhausUtils";
 import {
   BlueprintBackdrop,
   InkBackdrop,
@@ -204,7 +205,8 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
 
   const renderLegacyLayerContent = (layer: LayerSpec, st: FrameLayerState) => {
     const color = resolveColor(scene.palette, layer.color, primaryColor);
-    const textColor = resolveColor(scene.palette, layer.textColor, "#FFFFFF");
+    const defaultTextCol = relativeLuminance(bgColor) > 0.42 ? "#11141A" : "#FFFFFF";
+    const textColor = resolveColor(scene.palette, layer.textColor, defaultTextCol);
     const slotText = resolveLayerText(layer, scene.slots, "") || undefined;
     const subSlotText = resolveLayerSub(layer, scene.slots);
     const localFrame = Math.max(0, frame - layer.show[0]);
@@ -346,6 +348,72 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
       {customStyle === "keynote" && <KeynoteBackdrop scene={scene} frame={frame} />}
       {customStyle === "riso" && <RisoBackdrop scene={scene} frame={frame} />}
       {customStyle === "ink" && <InkBackdrop scene={scene} frame={frame} />}
+      {isBauhausScene && (() => {
+        const bhInks = resolveBauhausInks(scene.palette);
+        const beatNum = Math.floor((frame / Math.max(1, scene.fps)) * 2);
+        return (
+          <AbsoluteFill style={{ pointerEvents: "none" }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundImage: `linear-gradient(to right, ${bhInks.fg}14 1px, transparent 1px), linear-gradient(to bottom, ${bhInks.fg}14 1px, transparent 1px)`,
+                backgroundSize: "120px 120px",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                left: 48,
+                right: 48,
+                top: 28,
+                height: 24,
+                borderBottom: `2px solid ${bhInks.fg}`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontFamily: BAUHAUS_MONO_FONT,
+                fontSize: 13,
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                color: bhInks.fg,
+              }}
+            >
+              <span>BAUHAUS 120PX GRID // CONSTRUCTIVIST EDITION</span>
+              <span>
+                BAR 0{Math.floor(beatNum / 4) + 1} · BEAT 0{(beatNum % 4) + 1} · 120 BPM
+              </span>
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: 48,
+                right: 48,
+                bottom: 24,
+                height: 24,
+                borderTop: `2px solid ${bhInks.fg}`,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontFamily: BAUHAUS_MONO_FONT,
+                fontSize: 12,
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                color: bhInks.fg,
+                opacity: 0.82,
+              }}
+            >
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ width: 9, height: 9, backgroundColor: bhInks.red, display: "inline-block" }} />
+                <span style={{ width: 9, height: 9, backgroundColor: bhInks.blue, display: "inline-block" }} />
+                <span style={{ width: 9, height: 9, backgroundColor: bhInks.yellow, display: "inline-block" }} />
+                MOTIONFLOW VERIFIED STAGE
+              </span>
+              <span>F{String(frame).padStart(3, "0")} / {scene.frames} · 30FPS</span>
+            </div>
+          </AbsoluteFill>
+        );
+      })()}
 
       {/* Onda atmospheric canvas backdrop */}
       {!customStyle && scene.atmo === "mesh" && (
@@ -497,8 +565,16 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
           Boolean(customStyle) &&
           !useOndaInKeynote &&
           !LEGACY_PRIMITIVE_KINDS.has(layer.kind);
-        const isOnda = !useCustomStyleLayer && ONDA_KINDS.has(layer.kind);
-        const isBauhausLayer = !useCustomStyleLayer && BAUHAUS_KINDS.has(layer.kind);
+        const isBauhausLayer =
+          !useCustomStyleLayer &&
+          (BAUHAUS_KINDS.has(layer.kind) ||
+            (isBauhausScene &&
+              !LEGACY_PRIMITIVE_KINDS.has(layer.kind) &&
+              layer.kind !== "skyline" &&
+              layer.kind !== "train" &&
+              layer.kind !== "cursor"));
+        const isOnda =
+          !useCustomStyleLayer && !isBauhausLayer && ONDA_KINDS.has(layer.kind);
         let exitBlurPx = 0;
         let exitDropPx = 0;
         let wrapperOpacity = st.opacity;

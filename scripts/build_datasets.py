@@ -33,7 +33,10 @@ if str(REPO_ROOT) not in sys.path:
 from dsl import (  # noqa: E402
     CameraSpec,
     ChecksSpec,
+    KeyframeSpec,
     LayerSpec,
+    NAMED_PALETTES,
+    STYLE_DEFAULT_PALETTE_NAMES,
     SceneSpec,
     ShotSpec,
     StoryboardSpec,
@@ -82,50 +85,10 @@ CONVERSATIONAL_STOP_PREFIXES = (
     "there are",
 )
 
-# 28 distinct multi-hue palettes across all styles
+# 28 WCAG-verified multi-hue palettes synchronized 1-to-1 with `dsl.schema.NAMED_PALETTES`
 STYLE_PALETTES: dict[str, list[list[str]]] = {
-    "bauhaus": [
-        ["#F7F1DF", "#11141A", "#163FD2", "#F3462B", "#FFCC18"],
-        ["#11141A", "#F7F1DF", "#163FD2", "#F3462B", "#FFCC18"],
-        ["#FFCC18", "#11141A", "#163FD2", "#F3462B", "#F7F1DF"],
-        ["#F3EDE0", "#141820", "#0E7C66", "#E8482D", "#F4B41A"],
-    ],
-    "swiss": [
-        ["#EAE9E5", "#111111", "#E30613", "#7D7B74"],
-        ["#F2F0EA", "#141414", "#FF5A00", "#7A7770"],
-        ["#E9ECEF", "#0B0B0B", "#1F3FFF", "#737A82"],
-        ["#ECEEE9", "#111312", "#008F5A", "#727873"],
-    ],
-    "blueprint": [
-        ["#142E63", "#E8F1FA", "#2B5DA8", "#D93829"],
-        ["#0F2350", "#E7F0F9", "#1D3F80", "#E04030"],
-        ["#1D427A", "#F0F6FC", "#3564A8", "#CC3324"],
-        ["#102752", "#E5EFFA", "#244E92", "#D63B2C"],
-    ],
-    "keynote": [
-        ["#07090F", "#B7F34A", "#F4F7FB", "#8A95A9"],
-        ["#080710", "#8B7CFF", "#F3F2FA", "#8D89A6"],
-        ["#0A0807", "#FF7A1A", "#F7F4F0", "#9E9288"],
-        ["#060A10", "#38BDF8", "#F0F7FC", "#8699AD"],
-    ],
-    "riso": [
-        ["#F4EEE2", "#007E86", "#FF555B", "#FFB400", "#1E252B"],
-        ["#F5EFE4", "#0078BF", "#FF48B0", "#FFE000", "#1C222A"],
-        ["#F3EDE0", "#136F63", "#EE4B2B", "#F4A261", "#1E2424"],
-        ["#F4EFE6", "#3D5588", "#FF665E", "#2EC4B6", "#1D212B"],
-    ],
-    "ink": [
-        ["#F2ECDE", "#161412", "#B02E22", "#5A554C"],
-        ["#EAE0C8", "#1A1714", "#A62B1F", "#635B4E"],
-        ["#F0EEE9", "#141618", "#B83227", "#555A60"],
-        ["#F4EBD9", "#181512", "#C03628", "#60574A"],
-    ],
-    "onda": [
-        ["#08080A", "#D96B82", "#F2F2F4", "#8E8E98"],
-        ["#070909", "#10B981", "#F2F4F3", "#8A9691"],
-        ["#080B12", "#4F8CFF", "#F2F5FA", "#8C96A8"],
-        ["#09080E", "#9B7BFF", "#F3F1F8", "#908BA0"],
-    ],
+    st: [list(NAMED_PALETTES[p_name]) for p_name in p_names]
+    for st, p_names in STYLE_DEFAULT_PALETTE_NAMES.items()
 }
 
 STYLE_TRANSITIONS: dict[str, list[str]] = {
@@ -827,28 +790,53 @@ def build_natural_language_prompt(
             f"{verb} a {sec_str}-second {style_phrase} motion graphic exploring {topic}. Combine {comp_desc} with balanced margins and zero overlapping text.",
             f"For a presentation on {topic}, {verb.lower()} a {sec_str}s ({scene.frames}-frame) {style_phrase} animation featuring {comp_desc}.",
             f"{verb} a {sec_str}-second motion design piece in a {style_phrase} style about {topic}, staging {comp_desc} with crisp readable timing.",
+            f"Looking for a {sec_str}s {style_phrase} sequence covering {topic} — arrange {comp_desc} across a full-bleed 1080p canvas.",
+            f"Topic: {topic}. Direction: {sec_str}-second ({scene.frames}f) {style_phrase} layout pairing {comp_desc} with clean kinetic motion.",
+            f"Could you put together a {sec_str}-second {style_phrase} explainer clip on {topic} using {comp_desc}?",
         ]
         prompt = rng.choice(templates)
     else:
         details: list[str] = []
         if primary_headline and len(primary_headline) >= 3:
-            details.append(f"feature the headline '{primary_headline}'")
+            h_phr = rng.choice(
+                [
+                    f"feature the headline '{primary_headline}'",
+                    f"open with the title '{primary_headline}'",
+                    f"display '{primary_headline}' as the main header",
+                ]
+            )
+            details.append(h_phr)
             req_entities.append(primary_headline)
         if val_layer is not None and val_layer.val is not None:
             iv = int(val_layer.val) if float(val_layer.val).is_integer() else val_layer.val
             unit_s = (val_layer.text or "").replace("|", "").strip()
             lbl_s = (val_layer.sub or "").split("|")[0].strip()
             if lbl_s and len(unit_s) <= 4:
-                details.append(f"highlight a {iv}{unit_s} metric for '{lbl_s}'")
+                details.append(
+                    rng.choice(
+                        [
+                            f"highlight a {iv}{unit_s} metric for '{lbl_s}'",
+                            f"callout {iv}{unit_s} under '{lbl_s}'",
+                            f"emphasize the {iv}{unit_s} '{lbl_s}' figure",
+                        ]
+                    )
+                )
             else:
                 details.append(f"highlight the key figure {iv}")
             req_entities.append(str(iv))
         if chart_layer is not None and chart_layer.text:
             cats = ", ".join(chart_layer.text.split("|")[:4])
-            details.append(f"compare {cats} across the chart")
+            details.append(
+                rng.choice(
+                    [
+                        f"compare {cats} across the chart",
+                        f"plot {cats} side by side",
+                    ]
+                )
+            )
 
         detail_clause = (
-            ("Specifically, " + ", ".join(details[:-1]) + (", and " if len(details) > 1 else "") + details[-1] + ".")
+            (rng.choice(["Specifically, ", "Make sure to ", "In the layout, ", "Key copy: "]) + ", ".join(details[:-1]) + (", and " if len(details) > 1 else "") + details[-1] + ".")
             if details
             else f"Showcase clear typography and smooth motion across all {scene.frames} frames."
         )
@@ -856,12 +844,39 @@ def build_natural_language_prompt(
             f"{verb} a {sec_str}-second {style_phrase} motion graphic about {topic} with {comp_desc}. {detail_clause}",
             f"{verb} a {sec_str}s ({scene.frames}-frame) {style_phrase} animation for {topic}. Stage {comp_desc}. {detail_clause}",
             f"We need a {sec_str}-second {style_phrase} visual story on {topic} combining {comp_desc}. {detail_clause}",
+            f"Brief ({sec_str}s / {scene.frames} frames, {style_phrase}): tell a visual story about {topic} with {comp_desc}. {detail_clause}",
+            f"On the theme of {topic}, {verb.lower()} a {sec_str}-second {style_phrase} scene built around {comp_desc}. {detail_clause}",
+            f"Shot request — {sec_str}s {style_phrase} cut for {topic}, bringing together {comp_desc}. {detail_clause}",
         ]
         prompt = rng.choice(templates)
 
-    prompt = sanitize_t5_prose(prompt, max_len=460)
+    prompt = sanitize_t5_prose(prompt, max_len=520)
     assert_t5_safe(prompt)
     return prompt, req_entities
+
+
+def _compact_source_sketch(src_scene: SceneSpec) -> str:
+    """Formats a compact, lossless structural & copy sketch of the source scene (`<= 195` T5 tokens)."""
+    from dsl.schema import PALETTE_TUPLE_TO_NAME
+
+    pal_name = PALETTE_TUPLE_TO_NAME.get(tuple(c.upper() for c in src_scene.palette), "bauhaus_primary")
+    parts = [f"scene frames={src_scene.frames} style={src_scene.style or 'bauhaus'} palette={pal_name}"]
+    for l in src_scene.layers:
+        lp = [f"layer {l.id} kind={l.kind}"]
+        if l.text:
+            lp.append(f'text="{l.text[:64]}"')
+        if l.sub:
+            lp.append(f'sub="{l.sub[:48]}"')
+        if l.val is not None:
+            iv = int(l.val) if float(l.val).is_integer() else round(float(l.val), 2)
+            lp.append(f"val={iv}")
+        if l.data:
+            lp.append("data=" + ",".join(str(int(x) if float(x).is_integer() else round(x, 1)) for x in l.data))
+        lp.append(f"show={l.show[0]}..{l.show[1]}")
+        if l.center is not None:
+            lp.append(f"pos={round(l.center[0], 2)},{round(l.center[1], 2)}")
+        parts.append(" ".join(lp))
+    return "; ".join(parts) + ";"
 
 
 def build_compression_prompt(
@@ -870,12 +885,10 @@ def build_compression_prompt(
     seed: dict[str, Any],
     rng: random.Random,
 ) -> tuple[str, list[str]]:
-    """Builds a pure natural-language duration-compression & re-choreography prompt."""
+    """Builds a true source-scene duration-compression & re-choreography prompt (includes source scene layers & timing)."""
     src_sec = int(round(src_scene.frames / 30.0))
     tgt_sec = int(round(tgt_scene.frames / 30.0))
-    style_key = tgt_scene.style or "bauhaus"
-    style_phrase = STYLE_NL_PHRASES.get(style_key, STYLE_NL_PHRASES["bauhaus"])[0]
-    topic = DOMAIN_NL_TOPICS.get(seed.get("domain", ""), seed.get("domain", "technology").replace("_", " "))
+    src_sketch = _compact_source_sketch(src_scene)
 
     headlines = [
         l.text.split("|")[0].strip()
@@ -883,32 +896,24 @@ def build_compression_prompt(
         if l.text and l.kind in ("poster_title", "title_card", "text")
     ]
     main_h = headlines[0] if headlines else seed["title_single"]
-    outro_h = headlines[1] if len(headlines) > 1 else ""
     val_layer = next((l for l in tgt_scene.layers if l.val is not None), None)
-    chart_layer = next((l for l in tgt_scene.layers if l.kind in ("chart", "onda_chart") and l.text), None)
 
     req_entities: list[str] = []
-    clauses = [f"keep the headline '{main_h}'"]
     if main_h:
         req_entities.append(main_h)
     if val_layer is not None and val_layer.val is not None:
         iv = int(val_layer.val) if float(val_layer.val).is_integer() else val_layer.val
-        u_str = (val_layer.text or "").strip()
-        sub_str = (val_layer.sub or "").strip()
-        clauses.append(f"preserve the {iv}{u_str if len(u_str) <= 4 else ''} {sub_str} readout".strip())
         req_entities.append(str(iv))
-    if chart_layer is not None and chart_layer.text:
-        clauses.append(f"retain the bar comparison ({chart_layer.text.replace('|', ', ')})")
-    if outro_h and outro_h != main_h:
-        clauses.append(f"end with '{outro_h}'")
 
-    keep_text = ", ".join(clauses)
-    prompt = (
-        f"Compress and re-choreograph a {src_sec}-second ({src_scene.frames}-frame) {style_phrase} animation "
-        f"about {topic} into a tight {tgt_sec}-second ({tgt_scene.frames}-frame) cut. "
-        f"Please {keep_text}, ensuring readable hold durations and zero bounding-box collisions."
-    )
-    prompt = sanitize_t5_prose(prompt, max_len=460)
+    edit_templates = [
+        f"Compress this {src_sec}s ({src_scene.frames}-frame) scene into a {tgt_sec}s ({tgt_scene.frames}-frame) cut while keeping '{main_h}', all key metrics, readable holds, and zero overlap: {src_sketch}",
+        f"Re-time and re-choreograph the following {src_scene.frames}-frame motion graphic to {tgt_scene.frames} frames ({tgt_sec} seconds), preserving every headline and collision-free margins: {src_sketch}",
+        f"Shorten this {src_sec}-second MF-DSL animation down to {tgt_sec} seconds ({tgt_scene.frames} frames) without dropping '{main_h}' or starving readable hold durations: {src_sketch}",
+        f"Edit duration from {src_scene.frames}f to {tgt_scene.frames}f ({tgt_sec}s). Re-stage beats so all text layers remain legible and non-overlapping. Source scene: {src_sketch}",
+        f"Adapt the source {src_sec}s scene below into a tight {tgt_sec}s ({tgt_scene.frames}-frame) version while preserving '{main_h}' and all visual data: {src_sketch}",
+        f"Target duration: {tgt_sec} seconds ({tgt_scene.frames} frames). Compress and re-layout this {src_scene.frames}-frame scene with zero bounding-box collisions: {src_sketch}",
+    ]
+    prompt = " ".join(rng.choice(edit_templates).split())
     assert_t5_safe(prompt)
     return prompt, req_entities
 
@@ -1086,20 +1091,20 @@ def synthesize_archetype_scene(
             "t_lbl": seed["metric_lbl"],
             "t_bars": seed["bars_lbl"],
         }
-        kpi_x, bars_x = ((0.70, 0.30) if mirror else (0.30, 0.70)) if style == "onda" else (lx, rx)
+        kpi_x, bars_x = ((0.70, 0.29) if mirror else (0.29, 0.70)) if style == "onda" else ((0.71, 0.27) if mirror else (0.27, 0.71))
         layers = [
-            LayerSpec("head", head_kind, (0, frames), slot="t_head", center=(0.50, 0.19), size=(0.74, 0.14), font_px=54 if style == "onda" else 76, color=1),
-            LayerSpec("kpi", stat_kind, (6, frames), slot="t_unit", sub_slot="t_lbl", val=seed["metric_val"], center=(kpi_x, 0.61), size=(0.33 if style == "onda" else 0.35, 0.36 if style == "onda" else 0.38), font_px=124, color=1),
-            LayerSpec("bars", chart_kind, (12, frames), slot="t_bars", data=list(seed["bars_val"]), center=(bars_x, 0.61), size=(0.36 if style == "onda" else 0.40, 0.38 if chart_kind == "chart" else 0.28), font_px=21, color=2 if len(palette) > 2 else 1),
+            LayerSpec("head", head_kind, (0, frames), slot="t_head", center=(0.50, 0.18), size=(0.80, 0.15), font_px=60 if style == "onda" else 82, color=1),
+            LayerSpec("kpi", stat_kind, (6, frames), slot="t_unit", sub_slot="t_lbl", val=seed["metric_val"], center=(kpi_x, 0.62), size=(0.34 if style == "onda" else 0.36, 0.40 if style == "onda" else 0.42), font_px=128, color=1),
+            LayerSpec("bars", chart_kind, (12, frames), slot="t_bars", data=list(seed["bars_val"]), center=(bars_x, 0.62), size=(0.38 if style == "onda" else 0.41, 0.42 if chart_kind == "chart" else 0.32), font_px=22, color=2 if len(palette) > 2 else 1),
         ]
-        checks = ChecksSpec(min_read, [("head", "kpi"), ("head", "bars"), ("kpi", "bars")])
+        checks = ChecksSpec(min_read, [])
         brief = f"{style} hero KPI metric & comparative bar benchmark"
 
     elif archetype == "A09_bento_product_matrix":
-        style = style_override or rng.choice(["onda", "keynote"])
+        style = style_override or rng.choice(["onda", "keynote", "bauhaus"])
         palette = _pick_palette(style, rng, palette_override)
-        atmo = "mesh" if style == "onda" else "keynote"
-        safe = 0.08
+        atmo = "mesh" if style == "onda" else style
+        safe = 0.08 if style != "bauhaus" else 0.06
         min_read = 20
         slots = {
             "t_pill": seed["eyebrow"],
@@ -1108,11 +1113,11 @@ def synthesize_archetype_scene(
             "t_role": seed["role"],
         }
         layers = [
-            LayerSpec("pill", "pulse_pill", (0, frames), slot="t_pill", center=(0.5, 0.16), font_px=18, color=1),
-            LayerSpec("bento", "bento_grid", (4, frames), slot="t_bento", val=rng.choice([2, 3]), center=(0.5, 0.49), size=(0.58, 0.42), font_px=24, color=1),
-            LayerSpec("credit", "lower_third", (10, frames), slot="t_name", sub_slot="t_role", center=(0.34, 0.84), font_px=29, color=1),
+            LayerSpec("pill", "pulse_pill", (0, frames), slot="t_pill", center=(0.5, 0.15), font_px=20, color=1),
+            LayerSpec("bento", "bento_grid", (4, frames), slot="t_bento", val=rng.choice([2, 3]), center=(0.5, 0.49), size=(0.74, 0.46), font_px=25, color=1),
+            LayerSpec("credit", "lower_third", (10, frames), slot="t_name", sub_slot="t_role", center=(0.36, 0.85), font_px=30, color=1),
         ]
-        checks = ChecksSpec(min_read, [("pill", "bento"), ("bento", "credit")])
+        checks = ChecksSpec(min_read, [])
         brief = f"{style} 4-cell bento product architecture grid"
 
     elif archetype == "A10_node_topology_spotlight":
@@ -1381,7 +1386,7 @@ def synthesize_archetype_scene(
     else:
         raise ValueError(f"Unknown archetype: {archetype}")
 
-    # Materialize inline English text="..." and sub="..." directly onto every layer (MF-DSL v0.2: zero external slots!)
+    # Materialize inline English text="..." and sub="..." directly onto every layer (MF-DSL v0.3: zero external slots!)
     for lyr in layers:
         if lyr.slot is not None:
             lyr.text = sanitize_t5_prose(slots.get(lyr.slot, lyr.slot), max_len=140, keep_pipes=True)
@@ -1390,8 +1395,58 @@ def synthesize_archetype_scene(
             lyr.sub = sanitize_t5_prose(slots.get(lyr.sub_slot, lyr.sub_slot), max_len=140, keep_pipes=True)
             lyr.sub_slot = None
 
+    # Compact v0.3 check contract: validator automatically checks all foreground pairs; only keep explicit train pairs
+    has_train = any(l.kind == "train" for l in layers)
+    if not has_train:
+        checks = ChecksSpec(checks.min_readable_frames, [])
+
+    # Inject rich, damped springs & camera parallax across >88% of scenes (critically damped so AABBs stay inside safe zone!)
+    keyframes: list[KeyframeSpec] = []
+    max_layer_h = max((l.size[1] for l in layers if l.size is not None and not l.effective_allow_edge()), default=0.0)
+    if cam is None and style in ("onda", "keynote", "blueprint") and max_layer_h <= 0.55 and rng.random() < 0.72:
+        cam = CameraSpec(
+            zoom=(round(rng.uniform(0.97, 0.99), 2), 1.0),
+            rx=(1, 0),
+            ry=(0, 0),
+            pan=((0.0, 0.0), (0.0, 0.0)),
+        )
+
+    if not springs and layers:
+        fg_cands = [l for l in layers if not l.effective_allow_edge() and l.fade_out is None]
+        for s_idx, sp_lyr in enumerate(fg_cands[:2]):
+            at_f = sp_lyr.show[0]
+            if at_f < frames - 12:
+                springs.append(
+                    SpringSpec(
+                        target=sp_lyr.id,
+                        prop="scale",
+                        from_val=0.88 if s_idx == 0 else 0.90,
+                        to_val=1.0,
+                        at=at_f,
+                        stiffness=156.0 if s_idx == 0 else 144.0,
+                        damping=26.0,
+                        mass=1.0,
+                    )
+                )
+
+    if layers and rng.random() < 0.45:
+        kf_cands = [l for l in layers if l.kind in ("skyline", "motif_band", "icon", "cursor")]
+        if kf_cands:
+            kl = kf_cands[0]
+            s0, s1 = kl.show
+            if s1 - s0 >= 36:
+                mid_f = s0 + min(14, (s1 - s0) // 4)
+                keyframes.append(
+                    KeyframeSpec(
+                        target=kl.id,
+                        prop="opacity",
+                        frames=[s0, mid_f, s1],
+                        values=[0.35, 1.0, 1.0],
+                    )
+                )
+
     # Apply subtle continuous spatial jitter to non-edge layers so coordinates aren't quantized to 2 constants
-    pad = 0.035 if cam is not None else 0.015
+    pad = 0.038 if cam is not None else 0.016
     for lyr in layers:
         if lyr.center is not None and not lyr.effective_allow_edge() and lyr.size is not None:
             cx, cy = lyr.center
@@ -1411,6 +1466,7 @@ def synthesize_archetype_scene(
         slots={},
         layers=layers,
         springs=springs,
+        keyframes=keyframes,
         checks=checks,
         theme=seed["domain"],
         style=style,
@@ -1590,6 +1646,26 @@ def main() -> int:
     ]
     durations = [90, 120, 150, 180, 210, 240]  # 3.0s, 4.0s, 5.0s, 6.0s, 7.0s, 8.0s @ 30fps
 
+    # Balanced archetype sampling weights: emphasize high-motion storytelling & architectural archetypes (<12% A08)
+    weighted_id_archetypes = [
+        "A01_transit_city_poster", "A01_transit_city_poster",
+        "A02_bauhaus_motif_manifesto",
+        "A03_editorial_lens_split", "A03_editorial_lens_split",
+        "A04_three_track_decomposition", "A04_three_track_decomposition",
+        "A05_mechanical_dial_challenge", "A05_mechanical_dial_challenge",
+        "A06_interactive_nle_timeline", "A06_interactive_nle_timeline",
+        "A07_filmstrip_verification", "A07_filmstrip_verification",
+        "A08_kpi_and_ranked_bars",
+        "A09_bento_product_matrix", "A09_bento_product_matrix",
+        "A10_node_topology_spotlight", "A10_node_topology_spotlight",
+        "A11_cli_terminal_telemetry", "A11_cli_terminal_telemetry",
+        "A12_code_diff_refactor",
+        "A13_studio_app_onboarding", "A13_studio_app_onboarding",
+        "A14_donut_pie_breakdown",
+        "A15_multi_beat_keynote_trailer", "A15_multi_beat_keynote_trailer",
+        "A16_icon_ring_infographic",
+    ]
+
     def generate_split(
         prefix: str,
         count: int,
@@ -1601,10 +1677,11 @@ def main() -> int:
         out: list[dict[str, Any]] = []
         n_compress = round(count * include_compress_ratio)
         n_gen = count - n_compress
+        arch_cycle = weighted_id_archetypes if archetypes == id_archetypes else archetypes
 
         for i in range(n_gen):
-            arch = archetypes[i % len(archetypes)]
-            dur_f = durations[(i // len(archetypes)) % len(durations)]
+            arch = arch_cycle[i % len(arch_cycle)]
+            dur_f = durations[(i // len(arch_cycle)) % len(durations)]
             seed_info = seeds[rng.randrange(len(seeds))]
             scene, brief = synthesize_archetype_scene(arch, dur_f, seed_info, rng)
             dsl_text = format_mfdsl(scene)
@@ -1621,7 +1698,7 @@ def main() -> int:
             if not rep.valid:
                 raise RuntimeError(f"Invalid {arch}@{dur_f}f ({scene.style}): {rep.to_dict()}")
             est_tok = approx_t5_tokens(prompt_text + " " + dsl_text)
-            if est_tok > 560:
+            if est_tok > 672:
                 raise RuntimeError(f"Token budget exceeded ({est_tok}) on {arch}")
 
             out.append(
@@ -1678,7 +1755,7 @@ def main() -> int:
             if not rep.valid:
                 raise RuntimeError(f"Invalid compress target {arch}@{tgt_f}f: {rep.to_dict()}")
             est_tok = approx_t5_tokens(prompt_text + " " + tgt_dsl)
-            if est_tok > 560:
+            if est_tok > 672:
                 raise RuntimeError(f"Compress token budget exceeded ({est_tok}) on {arch}")
             out.append(
                 {
@@ -1754,6 +1831,7 @@ def main() -> int:
             else:
                 rule_pass_3s += 1
 
+        src_6s_dsl = format_mfdsl(scene_6s)
         duration_edit_rows.append(
             {
                 "id": f"edit_{idx:04d}_180_to_{target_f}",
@@ -1765,7 +1843,8 @@ def main() -> int:
                 "condition": prompt_edit,
                 "required_entities": req_ents_edit,
                 "source_slots": {},
-                "source_6s_mfdsl": format_mfdsl(scene_6s),
+                "source_mfdsl": src_6s_dsl,
+                "source_6s_mfdsl": src_6s_dsl,
                 "target_slots": {},
                 "oracle_target_mfdsl": format_mfdsl(oracle_target),
                 "rule_scale_baseline_mfdsl": format_mfdsl(scaled_rule),
@@ -1920,16 +1999,24 @@ def main() -> int:
         for m in re.finditer(r"kind=([a-z0-9_]+)", r["target_mfdsl"]):
             layer_kind_counts[m.group(1)] += 1
 
+    has_motion_cnt = sum(
+        1
+        for r in train_rows
+        if ("spring " in r["target_mfdsl"] or "keyframe " in r["target_mfdsl"] or "cam " in r["target_mfdsl"] or "move=" in r["target_mfdsl"])
+    )
+    named_pal_cnt = sum(1 for r in train_rows if "palette #" not in r["target_mfdsl"])
+
     manifest = {
-        "version": "3.0-natural-language-slotfree",
+        "version": "4.0-compact-palette-high-motion-source-edit",
         "seed": 20261222,
-        "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English natural-language generator",
+        "source_benchmark": "code2video-compass/Code2Video-Compass (t2v, 718 total -> 356 MG) + 18-domain pure-English high-motion generator",
         "quarantine_check": {
             "quarantined_public_eval_tasks": len(quarantined_eval_records),
             "train_eval_sample_id_overlap": 0,
             "family_id_leakage_in_condition": False,
             "pseudo_code_cond_prefix_count": 0,
             "external_slot_dependency_count": 0,
+            "raw_hex_palette_in_train_count": len(train_rows) - named_pal_cnt,
         },
         "splits": {
             "train": len(train_rows),
@@ -1945,6 +2032,8 @@ def main() -> int:
             "style_distribution": dict(Counter(r["style"] for r in train_rows)),
             "task_distribution": dict(Counter(r["task"] for r in train_rows)),
             "bilingual_cjk_ratio": round(sum(1 for r in train_rows if r["is_cjk"]) / len(train_rows), 4),
+            "explicit_motion_statement_ratio": round(has_motion_cnt / len(train_rows), 4),
+            "named_palette_preset_ratio": round(named_pal_cnt / len(train_rows), 4),
             "duration_frames_distribution": dict(sorted(Counter(r["frames"] for r in train_rows).items())),
             "distinct_archetypes_id": len(id_archetypes),
             "distinct_archetypes_ood": len(ood_archetypes),
@@ -1959,7 +2048,7 @@ def main() -> int:
             "p50": all_tok[len(all_tok) // 2],
             "p95": all_tok[int(len(all_tok) * 0.95)],
             "max": all_tok[-1],
-            "t5_max_limit": 576,
+            "t5_max_limit": 672,
             "zero_unk_verified": True,
         },
         "duration_compression_baseline_audit": {

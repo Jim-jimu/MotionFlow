@@ -11,7 +11,9 @@ import {
   KeyframeSpec,
   LayerKind,
   LayerSpec,
+  lookupNamedPalette,
   MotionProp,
+  resolveNamedPalette,
   SceneAtmo,
   SceneSpec,
   SpringSpec,
@@ -169,7 +171,12 @@ export function formatMfdsl(scene: SceneSpec, multiline = false): string {
   stmts.push(sceneParts.join(" "));
 
   if (scene.palette.length > 0) {
-    stmts.push(`palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`);
+    const preset = lookupNamedPalette(scene.palette);
+    stmts.push(
+      preset
+        ? `palette ${preset}`
+        : `palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`
+    );
   }
 
   if (scene.cam) {
@@ -374,10 +381,14 @@ export function parseMfdsl(
       atmo = kv.atmo as SceneAtmo | undefined;
     } else if (head === "palette") {
       for (const c of tokens.slice(1)) {
-        if (!HEX_COLOR_RE.test(c)) {
-          throw new Error(`调色板颜色格式错误: ${c}（需为 #RRGGBB）`);
+        const named = resolveNamedPalette(c);
+        if (named) {
+          palette.push(...named);
+        } else if (HEX_COLOR_RE.test(c)) {
+          palette.push(c.toUpperCase());
+        } else {
+          throw new Error(`调色板预设名或颜色格式错误: ${c}（需为预设名或 #RRGGBB）`);
         }
-        palette.push(c.toUpperCase());
       }
     } else if (head === "cam") {
       const kv = parseKvTokens(tokens.slice(1));
@@ -462,7 +473,10 @@ export function parseMfdsl(
         ? Number.parseInt(kv.readable, 10)
         : 60;
       const noOverlap: [string, string][] = [];
-      if (kv.no_overlap && kv.no_overlap.toLowerCase() !== "none") {
+      if (
+        kv.no_overlap &&
+        !["none", "0", "auto"].includes(kv.no_overlap.toLowerCase())
+      ) {
         for (const item of kv.no_overlap.split(",")) {
           const [a, b] = item.split("/");
           if (a && b) noOverlap.push([a, b]);

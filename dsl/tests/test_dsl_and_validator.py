@@ -370,13 +370,15 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         manifest_path = REPO_ROOT / "data" / "datasets" / "manifest.json"
         self.assertTrue(manifest_path.exists(), "Missing data/datasets/manifest.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "3.0-natural-language-slotfree")
+        self.assertEqual(manifest["version"], "4.0-compact-palette-high-motion-source-edit")
         self.assertEqual(manifest["quarantine_check"]["train_eval_sample_id_overlap"], 0)
         self.assertFalse(manifest["quarantine_check"]["family_id_leakage_in_condition"])
         self.assertEqual(manifest["quarantine_check"]["pseudo_code_cond_prefix_count"], 0)
         self.assertEqual(manifest["quarantine_check"]["external_slot_dependency_count"], 0)
+        self.assertEqual(manifest["quarantine_check"]["raw_hex_palette_in_train_count"], 0)
+        self.assertGreaterEqual(manifest["diversity_metrics_train"]["explicit_motion_statement_ratio"], 0.85)
         self.assertGreaterEqual(manifest["diversity_metrics_train"]["distinct_layer_kinds_covered"], 33)
-        self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 576)
+        self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 672)
 
         for st in ("bauhaus", "swiss", "blueprint", "keynote", "riso", "ink", "onda"):
             self.assertGreater(
@@ -502,6 +504,52 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         sc, rep = validate_mfdsl(proj, required_entities={"SIX AXIS SERVO", "49"})
         self.assertIsNotNone(sc)
         self.assertTrue(rep.valid, msg=f"Slot-free v0.2 projection failed: {rep.to_dict()}")
+
+    def test_v4_named_palettes_lexicon_sanitization_and_candidate_ranking(self) -> None:
+        from model import canonicalize_non_ar_mfdsl, project_mfdsl_constraints, rank_validation_candidate
+
+        prompt = (
+            "Design a 4-second Bauhaus geometric poster about Six-Axis Torque Loop. "
+            "Feature the headline 'SIX-AXIS TORQUE LOOP' and highlight a 52T metric."
+        )
+        raw_dsl = (
+            "scene fps=30 frames=120 size=1920x1080 safe=0.06 style=bauhaus atmo=bauhaus; "
+            "palette bauhaus_primry; "
+            'layer hero kind=poster_title text="I. my THE SIX-AXIS TORQUE LOOP" show=0..120 pos=0.5,0.22 size=0.78,0.16 px=72 color=1; '
+            'layer kpi kind=metric text="52xx" sub="Sassiquet RECENCE" val=52 show=6..120 pos=0.28,0.62 size=0.35,0.38 px=116 color=2; '
+            'layer bars kind=chart text="Worm|Belt|Belt|Planetary" data=58,0.677,96 show=10..120 pos=0.71,0.62 size=0.38,0.38 color=3; '
+            "check readable=30 overlap=0;"
+        )
+        proj = project_mfdsl_constraints(
+            raw_dsl,
+            target_frames=120,
+            required_entities={"SIX-AXIS TORQUE LOOP", "52"},
+            prompt_text=prompt,
+        )
+        self.assertIn("palette bauhaus_primary;", proj)
+        self.assertNotIn("Sassiquet", proj)
+        self.assertNotIn("RECENCE", proj)
+        self.assertNotIn("52xx", proj)
+        self.assertIn("data=58,68,96", proj)
+
+        sc_ok, rep_ok = validate_mfdsl(proj, required_entities={"SIX-AXIS TORQUE LOOP", "52"})
+        self.assertIsNotNone(sc_ok)
+        self.assertTrue(rep_ok.valid, msg=f"v4 projection failed: {rep_ok.to_dict()}")
+
+        # Verify candidate ranker strictly prefers syntactically valid 2-issue scene over 1-issue syntax crash
+        sc_crash, rep_crash = validate_mfdsl("scene fps=30 frames=120; palette #12345;")
+        self.assertIsNone(sc_crash)
+        self.assertEqual(len(rep_crash.issues), 1)
+        sc_minor, rep_minor = validate_mfdsl(
+            proj,
+            required_entities={"MISSING_ENTITY_A", "MISSING_ENTITY_B"},
+        )
+        self.assertIsNotNone(sc_minor)
+        self.assertEqual(len(rep_minor.issues), 2)
+        self.assertGreater(
+            rank_validation_candidate(sc_minor, rep_minor),
+            rank_validation_candidate(sc_crash, rep_crash),
+        )
 
 
 if __name__ == "__main__":

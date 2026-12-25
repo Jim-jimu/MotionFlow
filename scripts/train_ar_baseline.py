@@ -64,10 +64,12 @@ def main() -> int:
     parser.add_argument("--model-name", default="google-t5/t5-small")
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v3"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v4"))
     parser.add_argument("--drive-dir", default="/content/drive/MyDrive/MotionFlow")
-    parser.add_argument("--epochs", type=int, default=16)
+    parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--max-input-length", type=int, default=304)
+    parser.add_argument("--max-target-length", type=int, default=384)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--eval-every", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
@@ -105,14 +107,14 @@ def main() -> int:
             [b["condition"] for b in batch],
             padding=True,
             truncation=True,
-            max_length=192,
+            max_length=args.max_input_length,
             return_tensors="pt",
         )
         dec = tokenizer(
             [b["target_mfdsl"] for b in batch],
             padding=True,
             truncation=True,
-            max_length=384,
+            max_length=args.max_target_length,
             return_tensors="pt",
         )
         labels = dec["input_ids"].clone()
@@ -174,13 +176,13 @@ def main() -> int:
                         [r["condition"] for r in chunk],
                         padding=True,
                         truncation=True,
-                        max_length=192,
+                        max_length=args.max_input_length,
                         return_tensors="pt",
                     ).to(device)
                     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
                         gen_ids = model.generate(
                             **enc,
-                            max_new_tokens=384,
+                            max_new_tokens=args.max_target_length,
                             do_sample=False,
                             num_beams=1,
                         )

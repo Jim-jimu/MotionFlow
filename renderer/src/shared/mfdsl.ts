@@ -9,7 +9,9 @@ import {
   KeyframeSpec,
   LayerKind,
   LayerSpec,
+  lookupNamedPalette,
   MotionProp,
+  resolveNamedPalette,
   SceneAtmo,
   SceneSpec,
   SpringSpec,
@@ -70,7 +72,12 @@ export function formatMfDsl(scene: SceneSpec): string {
   stmts.push(sceneParts.join(" "));
 
   if (scene.palette.length > 0) {
-    stmts.push(`palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`);
+    const preset = lookupNamedPalette(scene.palette);
+    stmts.push(
+      preset
+        ? `palette ${preset}`
+        : `palette ${scene.palette.map((c) => c.toUpperCase()).join(" ")}`
+    );
   }
 
   if (scene.cam) {
@@ -224,7 +231,11 @@ export function parseMfDsl(
         else if (k === "atmo") atmo = v as SceneAtmo;
       }
     } else if (head === "palette") {
-      for (const c of tokens.slice(1)) palette.push(c.toUpperCase());
+      for (const c of tokens.slice(1)) {
+        const named = resolveNamedPalette(c);
+        if (named) palette.push(...named);
+        else palette.push(c.toUpperCase());
+      }
     } else if (head === "cam") {
       const kv: Record<string, string> = {};
       for (const tok of tokens.slice(1)) {
@@ -321,12 +332,13 @@ export function parseMfDsl(
       }
       checks = {
         minReadableFrames: kv.readable !== undefined ? parseInt(kv.readable, 10) : 60,
-        noOverlap: kv.no_overlap
-          ? kv.no_overlap.split(",").map((pair) => {
-              const [a, b] = pair.split("/");
-              return [a, b];
-            })
-          : [],
+        noOverlap:
+          kv.no_overlap && !["none", "0", "auto"].includes(kv.no_overlap.toLowerCase())
+            ? kv.no_overlap.split(",").map((pair) => {
+                const [a, b] = pair.split("/");
+                return [a, b];
+              })
+            : [],
       };
     }
   }

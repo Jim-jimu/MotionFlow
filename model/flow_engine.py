@@ -40,23 +40,25 @@ from dsl import (
     validate_storyboard,
 )
 from .elf_arch import ELF, ELFConfig, FrozenT5Encoder
-from .projection import project_mfdsl_constraints
+from .projection import project_mfdsl_constraints, rank_validation_candidate
 
 
 @dataclass
 class SamplingSpec:
-    """Sampling & guidance hyperparameters (supports clean single-variable ablation)."""
+    """Sampling & guidance hyperparameters (supports clean single-variable & equal-budget ablation)."""
 
-    mode: str = "full"  # "base" | "post_repair" | "flow_resample" | "full"
+    mode: str = "full"  # "base" | "post_repair" | "parallel_raw" | "parallel_proj" | "flow_resample" | "full"
     num_steps: int = 32
     cfg_scale: float = 1.0
     self_cond_cfg_scale: float = 1.0
     time_schedule: str = "logit_normal"  # "logit_normal" | "uniform"
     sampling_method: str = "ode"  # "ode" | "sde"
     sde_gamma: float = 0.0
-    branch_t: float = 0.45
+    parallel_particles: int = 1
+    branch_t: float = 0.55
     branch_candidates: int = 4
-    branch_sde_gamma: float = 1.2
+    branch_sde_gamma: float = 1.1
+    edit_warmstart_t: float = 0.0
 
 
 # ============================================================================
@@ -91,7 +93,7 @@ class MFDSLFlowDataset(Dataset):
         self,
         jsonl_path: str | Path,
         tokenizer,
-        max_input_length: int = 192,
+        max_input_length: int = 304,
         limit: Optional[int] = None,
     ):
         self.rows: List[Dict[str, Any]] = []
@@ -115,6 +117,7 @@ class MFDSLFlowDataset(Dataset):
                         "id": raw.get("id") or raw.get("task_id") or f"row_{idx:04d}",
                         "condition": cond_str,
                         "target_mfdsl": tgt_str,
+                        "source_mfdsl": raw.get("source_mfdsl") or "",
                         "slots": raw.get("slots") or raw.get("target_slots") or {},
                         "required_entities": list(raw.get("required_entities") or []),
                         "frames": int(raw.get("frames") or raw.get("target_frames") or 180),
@@ -133,7 +136,7 @@ class MFDSLFlowDataset(Dataset):
 
 def collate_mfdsl_batch(
     batch_list: Sequence[Dict[str, Any]],
-    max_seq_length: int = 576,
+    max_seq_length: int = 672,
     pad_token_id: int = 1,
     include_target: bool = True,
 ) -> Dict[str, Any]:
@@ -485,7 +488,15 @@ def elf_train_step(
     l2_per_tok = ((v_pred.float() - v_final_target.float()) ** 2).mean(dim=-1)
 
     loss_mask_f = loss_mask.float()
-    ce_mask = loss_mask_f * dec_mask_2d.float()
+    anchor_w = getattr(cfg, "anchor_ce_weight", 0.0)
+    anchor_min_t = getattr(cfg, "anchor_min_t", 0.30)
+    if anchor_w > 0.0:
+        t_f = t.float().view(-1, 1)
+        anchor_gate = (t_f >= anchor_min_t).to(torch.float32) * (t_f ** 2) * float(anchor_w)
+    else:
+        anchor_gate = torch.zeros_like(dec_mask_2d.float())
+
+    ce_mask = loss_mask_f * (dec_mask_2d.float() + (1.0 - dec_mask_2d.float()) * anchor_gate)
     l2_mask = loss_mask_f * (1.0 - dec_mask_2d.float())
 
     loss = ((ce_per_tok * ce_mask).sum() + (l2_per_tok * l2_mask).sum()) / torch.clamp(
@@ -733,14 +744,17 @@ def guided_sample_batch(
     spec: Optional[SamplingSpec] = None,
     target_frames_list: Optional[Sequence[int]] = None,
     required_entities_list: Optional[Sequence[Sequence[str]]] = None,
+    source_mfdsls_list: Optional[Sequence[str]] = None,
     seed: int = 42,
 ) -> List[Dict[str, Any]]:
-    """Evaluates any of the 4 controlled modes (`base`, `post_repair`, `flow_resample`, `full`) with timing."""
+    """Evaluates controlled sampling modes (`base`, `post_repair`, `parallel_raw`, `parallel_proj`, `flow_resample`, `full`)."""
     cfg = cfg or ELFConfig()
     spec = spec or SamplingSpec(mode="full")
     device = next(model.parameters()).device
     dtype = next(model.parameters()).dtype
     bsz = len(conditions)
+    use_proj = spec.mode in ("post_repair", "parallel_proj", "full")
+    k_particles = max(1, int(spec.parallel_particles)) if spec.mode in ("parallel_raw", "parallel_proj") else 1
 
     t0 = time.perf_counter()
     batch = prepare_inference_conditions(conditions, tokenizer, cfg, slots_list, target_frames_list)
@@ -750,68 +764,172 @@ def guided_sample_batch(
     cond_lens = batch["cond_lens"].to(device)
     cond_seq = encode_text(input_ids, enc_attn, encoder, cfg).to(dtype)
 
+    # Optional Latent Flow Editing warm-start (`z_t0 = t_w * x_src + (1 - t_w) * eps`) for source-scene editing
+    t_w = float(spec.edit_warmstart_t) if (spec.edit_warmstart_t > 0.0 and source_mfdsls_list is not None) else 0.0
+    src_latents: Optional[torch.Tensor] = None
+    if t_w > 0.0 and source_mfdsls_list is not None and any(bool(s) for s in source_mfdsls_list):
+        pad_id = get_pad_token_id(tokenizer, cfg.pad_token)
+        eos_id = int(tokenizer.eos_token_id or 1)
+        src_items = []
+        for idx_s, (cond_s, src_s) in enumerate(zip(conditions, source_mfdsls_list)):
+            c_ids = tokenizer(cond_s, add_special_tokens=False)["input_ids"][: cfg.max_input_length]
+            t_ids = (tokenizer(src_s, add_special_tokens=False)["input_ids"] + [eos_id]) if src_s else [eos_id]
+            src_items.append(
+                {
+                    "id": f"src_{idx_s:04d}",
+                    "condition": cond_s,
+                    "target_mfdsl": src_s,
+                    "condition_input_ids": np.asarray(c_ids, dtype=np.int64),
+                    "target_input_ids": np.asarray(t_ids, dtype=np.int64),
+                }
+            )
+        src_batch = collate_mfdsl_batch(src_items, max_seq_length=cfg.max_length, pad_token_id=pad_id, include_target=True)
+        src_latents = encode_text(
+            src_batch["input_ids"].to(device).long(),
+            src_batch["encoder_attention_mask"].to(device).float(),
+            encoder,
+            cfg,
+        ).to(dtype)
+
+    if k_particles > 1:
+        exp_cond = cond_seq.repeat_interleave(k_particles, dim=0)
+        exp_mask = cond_mask.repeat_interleave(k_particles, dim=0)
+        exp_lens = cond_lens.repeat_interleave(k_particles, dim=0)
+        exp_src = src_latents.repeat_interleave(k_particles, dim=0) if src_latents is not None else None
+    else:
+        exp_cond, exp_mask, exp_lens, exp_src = cond_seq, cond_mask, cond_lens, src_latents
+
     gen = torch.Generator(device="cpu").manual_seed(seed)
-    z0 = (
-        torch.randn((bsz, cfg.max_length, model.text_encoder_dim), generator=gen, dtype=torch.float32)
+    eps0 = (
+        torch.randn((bsz * k_particles, cfg.max_length, model.text_encoder_dim), generator=gen, dtype=torch.float32)
         * cfg.denoiser_noise_scale
     ).to(device=device, dtype=dtype)
 
-    t_steps = get_sampling_steps(
-        spec.num_steps,
-        spec.time_schedule,
-        cfg.denoiser_p_mean,
-        cfg.denoiser_p_std,
-        device=device,
-        dtype=dtype,
-    )
-    first_texts, x_hat_0 = _rollout_and_decode(
-        model=model,
-        z_init=z0,
-        t_steps=t_steps,
-        cond_seq=cond_seq,
-        cond_seq_mask=cond_mask,
-        cond_lens=cond_lens,
-        tokenizer=tokenizer,
-        cfg=cfg,
-        spec=spec,
-        use_sde=(spec.sampling_method == "sde"),
-        sde_gamma=spec.sde_gamma,
-    )
+    if exp_src is not None and t_w > 0.0:
+        z0 = restore_cond(t_w * exp_src + (1.0 - t_w) * eps0, exp_cond, exp_mask)
+        t_steps = get_sampling_steps(
+            max(8, round(spec.num_steps * (1.0 - t_w))),
+            spec.time_schedule,
+            cfg.denoiser_p_mean,
+            cfg.denoiser_p_std,
+            device=device,
+            dtype=dtype,
+            t_start=t_w,
+        )
+    else:
+        z0 = eps0
+        t_steps = get_sampling_steps(
+            spec.num_steps,
+            spec.time_schedule,
+            cfg.denoiser_p_mean,
+            cfg.denoiser_p_std,
+            device=device,
+            dtype=dtype,
+        )
+
+    first_texts: List[str] = []
+    x_hat_chunks: List[torch.Tensor] = []
+    max_fwd_bsz = 32
+    for chunk_s in range(0, z0.shape[0], max_fwd_bsz):
+        chunk_e = min(z0.shape[0], chunk_s + max_fwd_bsz)
+        c_texts, c_xhat = _rollout_and_decode(
+            model=model,
+            z_init=z0[chunk_s:chunk_e],
+            t_steps=t_steps,
+            cond_seq=exp_cond[chunk_s:chunk_e],
+            cond_seq_mask=exp_mask[chunk_s:chunk_e],
+            cond_lens=exp_lens[chunk_s:chunk_e],
+            tokenizer=tokenizer,
+            cfg=cfg,
+            spec=spec,
+            use_sde=(spec.sampling_method == "sde"),
+            sde_gamma=spec.sde_gamma,
+        )
+        first_texts.extend(c_texts)
+        x_hat_chunks.append(c_xhat)
+    x_hat_0 = torch.cat(x_hat_chunks, dim=0)
     pass1_sec = time.perf_counter() - t0
+
+    def _eval_candidate_text(
+        raw_text: str,
+        slots: Dict[str, str],
+        req_slots: Set[str],
+        req_ents: Optional[Set[str]],
+        tgt_f: Optional[int],
+        prompt_str: str,
+        apply_projection: bool,
+    ) -> Tuple[str, bool, Any, Tuple[int, int, int, int]]:
+        cand_dsl = raw_text
+        if apply_projection:
+            cand_dsl = project_mfdsl_constraints(
+                cand_dsl, slots, req_slots, tgt_f, required_entities=req_ents, prompt_text=prompt_str
+            )
+        sc_p, rep = validate_mfdsl(cand_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
+        if tgt_f is not None and sc_p is not None and sc_p.frames != tgt_f:
+            if apply_projection:
+                sc_p.frames = tgt_f
+                cand_dsl = project_mfdsl_constraints(
+                    format_mfdsl(sc_p),
+                    slots,
+                    req_slots,
+                    tgt_f,
+                    required_entities=req_ents,
+                    prompt_text=prompt_str,
+                )
+                sc_p, rep = validate_mfdsl(
+                    cand_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents
+                )
+            if sc_p is None or sc_p.frames != tgt_f:
+                rep.valid = False
+        rk = rank_validation_candidate(sc_p, rep)
+        return cand_dsl, bool(rep.valid and sc_p is not None), rep, rk
 
     results: List[Dict[str, Any]] = []
     failed_indices: List[int] = []
+    pass1_xhat_selected: List[torch.Tensor] = []
 
     for i in range(bsz):
-        cand_dsl = first_texts[i]
         slots = slots_list[i] if slots_list is not None else {}
         req_slots = set(slots.keys())
         req_ents = set(required_entities_list[i]) if required_entities_list is not None else None
         prompt_str = conditions[i]
         tgt_f = int(target_frames_list[i]) if target_frames_list is not None else None
 
-        if spec.mode == "post_repair":
-            cand_dsl = project_mfdsl_constraints(
-                cand_dsl, slots, req_slots, tgt_f, required_entities=req_ents, prompt_text=prompt_str
+        best_cand = ""
+        best_valid = False
+        best_rep = None
+        best_rk = (-1, -1, -9999, -99999)
+        best_p_idx = 0
+
+        for p_idx in range(k_particles):
+            flat_idx = i * k_particles + p_idx
+            c_dsl, c_val, c_rep, c_rk = _eval_candidate_text(
+                first_texts[flat_idx],
+                slots,
+                req_slots,
+                req_ents,
+                tgt_f,
+                prompt_str,
+                apply_projection=use_proj,
             )
+            if c_rk > best_rk:
+                best_cand, best_valid, best_rep, best_rk, best_p_idx = c_dsl, c_val, c_rep, c_rk, p_idx
+            if best_valid:
+                break
 
-        _, rep = validate_mfdsl(cand_dsl, slots=slots, required_slots=req_slots, required_entities=req_ents)
-        if tgt_f is not None and rep.valid:
-            sc_chk = parse_mfdsl(cand_dsl, slots=slots)
-            if sc_chk.frames != tgt_f:
-                rep.valid = False
-
+        pass1_xhat_selected.append(x_hat_0[i * k_particles + best_p_idx])
         results.append(
             {
-                "mfdsl": cand_dsl,
-                "valid": rep.valid,
-                "report": rep,
-                "resampled": False,
-                "nfe": spec.num_steps * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1),
+                "mfdsl": best_cand,
+                "valid": best_valid,
+                "report": best_rep,
+                "rank": best_rk,
+                "resampled": (k_particles > 1 and best_p_idx > 0),
+                "nfe": (len(t_steps) - 1) * k_particles * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1),
                 "latency_sec": pass1_sec / max(1, bsz),
             }
         )
-        if not rep.valid and spec.mode in ("flow_resample", "full"):
+        if not best_valid and spec.mode in ("flow_resample", "full"):
             failed_indices.append(i)
 
     # Mid-trajectory parallel flow branching (`t_b -> 1.0` across `M` parallel candidates!)
@@ -821,7 +939,8 @@ def guided_sample_batch(
         t_b = float(spec.branch_t)
         rem_steps = max(8, round(spec.num_steps * (1.0 - t_b)))
 
-        sub_x0 = x_hat_0[failed_indices].repeat_interleave(m_cand, dim=0)
+        sel_xhat = torch.stack(pass1_xhat_selected, dim=0)
+        sub_x0 = sel_xhat[failed_indices].repeat_interleave(m_cand, dim=0)
         sub_cond = cond_seq[failed_indices].repeat_interleave(m_cand, dim=0)
         sub_mask = cond_mask[failed_indices].repeat_interleave(m_cand, dim=0)
         sub_lens = cond_lens[failed_indices].repeat_interleave(m_cand, dim=0)
@@ -860,7 +979,7 @@ def guided_sample_batch(
             )
             branch_texts.extend(chunk_texts)
         rs_sec_each = (time.perf_counter() - t_rs0) / max(1, len(failed_indices))
-        extra_nfe = rem_steps * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1)
+        extra_nfe = rem_steps * m_cand * (2 if abs(spec.cfg_scale - 1.0) > 1e-6 else 1)
 
         for local_k, orig_i in enumerate(failed_indices):
             slots = slots_list[orig_i] if slots_list is not None else {}
@@ -868,76 +987,36 @@ def guided_sample_batch(
             req_ents = set(required_entities_list[orig_i]) if required_entities_list is not None else None
             prompt_str = conditions[orig_i]
             tgt_f = int(target_frames_list[orig_i]) if target_frames_list is not None else None
-            best_entry = results[orig_i]
-            best_issues = len(best_entry["report"].issues) if best_entry["report"] else 999
+            best_entry = dict(results[orig_i])
+            best_rk = best_entry["rank"]
 
             for c_idx in range(m_cand):
-                cand = branch_texts[local_k * m_cand + c_idx]
-                if spec.mode == "full":
-                    cand = project_mfdsl_constraints(
-                        cand, slots, req_slots, tgt_f, required_entities=req_ents, prompt_text=prompt_str
-                    )
-                sc_parsed, rep_c = validate_mfdsl(
-                    cand, slots=slots, required_slots=req_slots, required_entities=req_ents
-                )
-                if tgt_f is not None and sc_parsed is not None and sc_parsed.frames != tgt_f:
-                    if spec.mode == "full":
-                        sc_parsed.frames = tgt_f
-                        cand = project_mfdsl_constraints(
-                            format_mfdsl(sc_parsed),
-                            slots,
-                            req_slots,
-                            tgt_f,
-                            required_entities=req_ents,
-                            prompt_text=prompt_str,
-                        )
-                        _, rep_c = validate_mfdsl(
-                            cand, slots=slots, required_slots=req_slots, required_entities=req_ents
-                        )
-
-                if rep_c.valid:
-                    best_entry = {
-                        "mfdsl": cand,
-                        "valid": True,
-                        "report": rep_c,
-                        "resampled": True,
-                        "nfe": results[orig_i]["nfe"] + extra_nfe,
-                        "latency_sec": results[orig_i]["latency_sec"] + rs_sec_each,
-                    }
-                    break
-                if len(rep_c.issues) < best_issues:
-                    best_issues = len(rep_c.issues)
-                    best_entry = {
-                        "mfdsl": cand,
-                        "valid": False,
-                        "report": rep_c,
-                        "resampled": True,
-                        "nfe": results[orig_i]["nfe"] + extra_nfe,
-                        "latency_sec": results[orig_i]["latency_sec"] + rs_sec_each,
-                    }
-
-            # If still invalid in `full` mode, apply projection to original pass-1 candidate as fallback
-            if not best_entry["valid"] and spec.mode == "full":
-                repaired_p1 = project_mfdsl_constraints(
-                    results[orig_i]["mfdsl"],
+                raw_cand = branch_texts[local_k * m_cand + c_idx]
+                c_dsl, c_val, c_rep, c_rk = _eval_candidate_text(
+                    raw_cand,
                     slots,
                     req_slots,
+                    req_ents,
                     tgt_f,
-                    required_entities=req_ents,
-                    prompt_text=prompt_str,
+                    prompt_str,
+                    apply_projection=use_proj,
                 )
-                _, rep_p1 = validate_mfdsl(
-                    repaired_p1, slots=slots, required_slots=req_slots, required_entities=req_ents
-                )
-                if rep_p1.valid or len(rep_p1.issues) < best_issues:
-                    best_entry["mfdsl"] = repaired_p1
-                    best_entry["valid"] = rep_p1.valid
-                    best_entry["report"] = rep_p1
+                if c_rk > best_rk:
+                    best_rk = c_rk
+                    best_entry["mfdsl"] = c_dsl
+                    best_entry["valid"] = c_val
+                    best_entry["report"] = c_rep
+                    best_entry["rank"] = c_rk
+                if best_entry["valid"]:
+                    break
 
             best_entry["resampled"] = True
+            best_entry["nfe"] = results[orig_i]["nfe"] + extra_nfe
             best_entry["latency_sec"] = results[orig_i]["latency_sec"] + rs_sec_each
             results[orig_i] = best_entry
 
+    for entry in results:
+        entry.pop("rank", None)
     return results
 
 

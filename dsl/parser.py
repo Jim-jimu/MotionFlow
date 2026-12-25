@@ -11,7 +11,16 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .schema import CameraSpec, ChecksSpec, KeyframeSpec, LayerSpec, SceneSpec, SpringSpec
+from .schema import (
+    CameraSpec,
+    ChecksSpec,
+    KeyframeSpec,
+    LayerSpec,
+    NAMED_PALETTES,
+    PALETTE_TUPLE_TO_NAME,
+    SceneSpec,
+    SpringSpec,
+)
 
 T5_FORBIDDEN_CHARS = frozenset("{}<>\\~^`")
 HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
@@ -96,9 +105,14 @@ def format_mfdsl(scene: SceneSpec) -> str:
         scene_parts.append(f"atmo={scene.atmo}")
     stmts.append(" ".join(scene_parts))
 
-    # 2. palette
+    # 2. palette (compact named master preset in v0.3, fallback to explicit #RRGGBB)
     if scene.palette:
-        stmts.append("palette " + " ".join(c.upper() for c in scene.palette))
+        pal_key = tuple(c.upper() for c in scene.palette)
+        preset_name = PALETTE_TUPLE_TO_NAME.get(pal_key)
+        if preset_name is not None:
+            stmts.append(f"palette {preset_name}")
+        else:
+            stmts.append("palette " + " ".join(pal_key))
 
     # 2b. optional 2.5D virtual camera rig
     if scene.cam is not None:
@@ -336,11 +350,20 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
 
         elif head == "palette":
             if len(tokens) < 2:
-                raise DSLSyntaxError("Palette statement requires at least one #RRGGBB color", idx, stmt)
+                raise DSLSyntaxError("Palette statement requires a named preset or #RRGGBB colors", idx, stmt)
             for c in tokens[1:]:
-                if not HEX_COLOR_RE.match(c):
-                    raise DSLSyntaxError(f"Invalid hex color {c!r} (expected #RRGGBB)", idx, stmt)
-                palette.append(c.upper())
+                cand = c.split("=", 1)[1] if "=" in c and c.split("=", 1)[0] in ("preset", "name") else c
+                preset_cols = NAMED_PALETTES.get(cand.lower())
+                if preset_cols is not None:
+                    palette.extend(preset_cols)
+                elif HEX_COLOR_RE.match(c):
+                    palette.append(c.upper())
+                else:
+                    raise DSLSyntaxError(
+                        f"Invalid palette preset or hex color {c!r} (expected named preset or #RRGGBB)",
+                        idx,
+                        stmt,
+                    )
 
         elif head == "cam":
             kv = _parse_kv_tokens(tokens[1:], {"zoom", "rx", "ry", "pan"}, idx, stmt)
@@ -478,10 +501,12 @@ def parse_mfdsl(dsl_text: str, slots: dict[str, str] | None = None) -> SceneSpec
             keyframes.append(KeyframeSpec(target=kv["target"], prop=kv["prop"], frames=f_list, values=v_list))
 
         elif head == "check":
-            kv = _parse_kv_tokens(tokens[1:], {"readable", "no_overlap"}, idx, stmt)
+            kv = _parse_kv_tokens(tokens[1:], {"readable", "no_overlap", "overlap"}, idx, stmt)
             min_read = _parse_int(kv["readable"], "readable", idx, stmt) if "readable" in kv else 60
             pairs: list[tuple[str, str]] = []
-            if "no_overlap" in kv and kv["no_overlap"].lower() != "none":
+            if "overlap" in kv and kv["overlap"].lower() not in ("0", "none", "auto", "false"):
+                raise DSLSyntaxError(f"Expected overlap=0 in check, got {kv['overlap']!r}", idx, stmt)
+            if "no_overlap" in kv and kv["no_overlap"].lower() not in ("none", "0", "auto"):
                 for item in kv["no_overlap"].split(","):
                     if "/" not in item:
                         raise DSLSyntaxError(f"Expected 'layerA/layerB' in no_overlap, got {item!r}", idx, stmt)

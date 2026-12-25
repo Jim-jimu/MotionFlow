@@ -175,8 +175,13 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     // Stepped modular count ("one module at a time")
     const stepped = Math.round(lerp(startVal, targetVal, Math.floor(stepP * 8) / 8));
     const rawTxt = resolveLayerText(layer, scene.slots, "");
-    const affix = rawTxt.replace("|", "");
-    const label = sub ?? (rawTxt || "MODULE SPEC");
+    const affix = rawTxt
+      .replace(/\|/g, "")
+      .replace(new RegExp(`^${targetVal}\\s*`), "")
+      .replace(/^([%xXtTsShHmMgGkK])\1+$/, "$1")
+      .trim();
+    const label = sub ?? (rawTxt.length > 5 ? rawTxt : "MODULE SPEC");
+    const beatPulse = Math.exp(-(((localSec * 2) % 1) * 5.0));
 
     return (
       <div
@@ -206,7 +211,7 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
           }}
         >
           <span>{label}</span>
-          <span style={{ color: tk.signal }}>● ON-GRID</span>
+          <span style={{ color: tk.signal, opacity: 0.65 + 0.35 * beatPulse }}>● ON-GRID</span>
         </div>
 
         <div
@@ -232,6 +237,7 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
             width: "100%",
             backgroundColor: "#E2DFD7",
             position: "relative",
+            overflow: "hidden",
           }}
         >
           <div
@@ -239,6 +245,17 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
               height: "100%",
               width: `${(swissSnap(0.1, 0.9, localSec) * 100).toFixed(1)}%`,
               backgroundColor: tk.signal,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: `${((localSec * 42) % 100).toFixed(1)}%`,
+              width: 10,
+              backgroundColor: tk.ink,
+              opacity: 0.45,
             }}
           />
         </div>
@@ -253,9 +270,11 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     layer.kind === "track_lanes" ||
     layer.kind === "bento_grid"
   ) {
-    const vals = layer.data && layer.data.length >= 2 ? layer.data : [32, 54, 72, 96];
+    const rawVals = layer.data && layer.data.length >= 2 ? layer.data : [32, 54, 72, 96];
+    const vals = rawVals.map((v) => (v > 0 && v < 2 ? Math.round(v * 100) : v));
     const maxV = Math.max(1, ...vals);
     const maxIdx = vals.indexOf(Math.max(...vals));
+    const activeBeatIdx = Math.floor(localSec * 2) % vals.length;
     const labels = lines.length >= vals.length ? lines : vals.map((_, i) => `M.0${i + 1}`);
     const header =
       sub ??
@@ -317,6 +336,15 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
                 height={Math.max(0, barH)}
                 fill={isException ? tk.signal : tk.ink}
               />
+              {localSec > 0.7 && i === activeBeatIdx && (
+                <rect
+                  x={bx}
+                  y={448}
+                  width={colW - 5}
+                  height={4}
+                  fill={tk.signal}
+                />
+              )}
               <text
                 x={bx}
                 y={430 - barH}
@@ -1547,12 +1575,13 @@ const RisoLayerView: React.FC<StyleLayerRendererProps> = ({
   }
 
   // L40 Data Storytelling Chart / Metric with Red-Blue Editorial Pencil & Un-closed Hand Ring!
-  const vals =
+  const rawVals =
     layer.data && layer.data.length >= 2
       ? layer.data
       : layer.val !== undefined
         ? [layer.val * 0.45, layer.val * 0.68, layer.val * 0.82, layer.val]
         : [24, 42, 68, 94];
+  const vals = rawVals.map((v) => (v > 0 && v < 2 ? Math.round(v * 100) : v));
   const maxV = Math.max(1, ...vals);
   const peakIdx = vals.indexOf(Math.max(...vals));
   const title =
@@ -1563,12 +1592,19 @@ const RisoLayerView: React.FC<StyleLayerRendererProps> = ({
         : "EDITORIAL DATA SERIES"
       : lines[0]);
 
-  // Track newest drawn mark with the physical Red-Blue editorial pencil
-  const activeFloat = lim(localSec / 1.35) * (vals.length - 1);
-  const pencilIdx = Math.min(vals.length - 1, Math.floor(activeFloat));
+  // Track newest drawn mark with the physical Red-Blue editorial pencil + subtle post-draw circling
+  const baseActive = lim(localSec / 1.35) * (vals.length - 1);
+  const activeFloat =
+    localSec > 1.35
+      ? Math.max(0, Math.min(vals.length - 0.85, baseActive + Math.sin(localSec * 4.2) * 0.06))
+      : baseActive;
+  const pencilIdx = Math.min(vals.length - 1, Math.floor(baseActive));
   const colSpan = 740 / vals.length;
   const tipX = 110 + activeFloat * colSpan + colSpan * 0.36;
-  const tipY = 410 - (vals[pencilIdx] / maxV) * 265;
+  const tipY =
+    410 -
+    (vals[pencilIdx] / maxV) * 265 +
+    (localSec > 1.35 ? Math.cos(localSec * 4.2) * 5.0 : 0);
 
   return (
     <svg viewBox="0 0 940 520" style={{ width: "100%", height: "100%", overflow: "visible" }}>
@@ -2029,7 +2065,7 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           strokeLinecap="round"
           transform="rotate(-110)"
         />
-        {/* Dry flying-white bristle tail */}
+        {/* Dry flying-white bristle tail with gentle meditative rotation */}
         <circle
           cx={0}
           cy={0}
@@ -2039,6 +2075,7 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           strokeWidth={4}
           strokeDasharray="24 14 18 22"
           opacity={strokeP}
+          transform={`rotate(${(localSec * 8.5).toFixed(2)})`}
         />
 
         <text

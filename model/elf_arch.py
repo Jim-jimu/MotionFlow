@@ -31,8 +31,8 @@ class ELFConfig:
 
     model_variant: str = "ELF-B"
     encoder_model_name: str = "google-t5/t5-small"
-    max_length: int = 576
-    max_input_length: int = 192
+    max_length: int = 672
+    max_input_length: int = 304
     pad_token: str = "eos"
     latent_mean: float = 0.0
     latent_std: float = 0.2
@@ -45,17 +45,21 @@ class ELFConfig:
     proj_dropout: float = 0.0
     vocab_size: int = 32100
 
-    # Flow-matching denoiser & discrete decoder branch hyperparameters
-    denoiser_p_mean: float = -1.5
-    denoiser_p_std: float = 0.8
+    # Balanced flow-matching schedule (covers both macro layout t<0.45 and fine token crystallization t>0.5)
+    denoiser_p_mean: float = -0.35
+    denoiser_p_std: float = 1.15
     denoiser_noise_scale: float = 2.0
     t_eps: float = 0.05
     time_schedule: str = "logit_normal"
 
-    decoder_prob: float = 0.22
+    decoder_prob: float = 0.30
     decoder_noise_scale: float = 1.0
     decoder_p_mean: float = 0.8
     decoder_p_std: float = 0.8
+
+    # End-of-flow discrete token anchor cross-entropy supervision on denoiser steps (t >= anchor_min_t)
+    anchor_ce_weight: float = 0.35
+    anchor_min_t: float = 0.30
 
     label_drop_prob: float = 0.10
     self_cond_prob: float = 0.50
