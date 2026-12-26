@@ -1,0 +1,1049 @@
+{
+  "protocol": "symmetric_zero_double_standard_v4",
+  "device": "cuda",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "elf_checkpoint": {
+    "source": "/content/MotionFlow/outputs/elf_mfdsl_v4/best_elf_mfdsl_ema_fp16.pt",
+    "step": 8400,
+    "epoch": 56,
+    "vocab_size": 32100
+  },
+  "track_a1_test_id": {
+    "elf_zeroshot_unadapted": {
+      "count": 64,
+      "syntax_valid_rate": 0.0,
+      "semantic_slot_rate": 0.0,
+      "spatial_safe_no_overlap_rate": 0.0,
+      "temporal_readable_rate": 0.0,
+      "all_constraints_pass_rate": 0.0,
+      "pass_count": 0,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 64
+      },
+      "latency_p50_sec": 0.0401,
+      "latency_p95_sec": 0.0401
+    },
+    "ar_t5_greedy_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.9625,
+      "semantic_slot_rate": 0.9625,
+      "spatial_safe_no_overlap_rate": 0.9187,
+      "temporal_readable_rate": 0.9469,
+      "all_constraints_pass_rate": 0.9156,
+      "pass_count": 293,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 12,
+        "spatial": 14,
+        "temporal": 5
+      },
+      "latency_p50_sec": 0.0211,
+      "latency_p95_sec": 0.0278
+    },
+    "ar_t5_greedy_proj": {
+      "count": 320,
+      "syntax_valid_rate": 0.9594,
+      "semantic_slot_rate": 0.9594,
+      "spatial_safe_no_overlap_rate": 0.9344,
+      "temporal_readable_rate": 0.9406,
+      "all_constraints_pass_rate": 0.9313,
+      "pass_count": 298,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 13,
+        "spatial": 8,
+        "temporal": 6
+      },
+      "latency_p50_sec": 0.0233,
+      "latency_p95_sec": 0.0466
+    },
+    "ar_t5_sample_k4_raw": {
+      "count": 320,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 1.0,
+      "spatial_safe_no_overlap_rate": 0.9844,
+      "temporal_readable_rate": 0.9844,
+      "all_constraints_pass_rate": 0.9781,
+      "pass_count": 313,
+      "resample_trigger_rate": 0.0969,
+      "failed_category_counts": {
+        "spatial": 5,
+        "temporal": 5
+      },
+      "latency_p50_sec": 0.0887,
+      "latency_p95_sec": 0.0936
+    },
+    "ar_t5_sample_k4_proj": {
+      "count": 320,
+      "syntax_valid_rate": 0.9625,
+      "semantic_slot_rate": 0.9625,
+      "spatial_safe_no_overlap_rate": 0.9594,
+      "temporal_readable_rate": 0.9625,
+      "all_constraints_pass_rate": 0.9594,
+      "pass_count": 307,
+      "resample_trigger_rate": 0.0563,
+      "failed_category_counts": {
+        "syntax": 12,
+        "spatial": 1
+      },
+      "latency_p50_sec": 0.0917,
+      "latency_p95_sec": 0.1666
+    },
+    "elf_ode8_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.2219,
+      "semantic_slot_rate": 0.1844,
+      "spatial_safe_no_overlap_rate": 0.2,
+      "temporal_readable_rate": 0.2031,
+      "all_constraints_pass_rate": 0.1688,
+      "pass_count": 54,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 249,
+        "semantic": 18,
+        "spatial": 12,
+        "temporal": 9
+      },
+      "latency_p50_sec": 0.0122,
+      "latency_p95_sec": 0.0122
+    },
+    "elf_ode16_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.3563,
+      "semantic_slot_rate": 0.2969,
+      "spatial_safe_no_overlap_rate": 0.3438,
+      "temporal_readable_rate": 0.3438,
+      "all_constraints_pass_rate": 0.2781,
+      "pass_count": 89,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 206,
+        "semantic": 28,
+        "temporal": 15,
+        "spatial": 16
+      },
+      "latency_p50_sec": 0.0203,
+      "latency_p95_sec": 0.0204
+    },
+    "elf_ode32_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.4813,
+      "semantic_slot_rate": 0.4094,
+      "spatial_safe_no_overlap_rate": 0.4562,
+      "temporal_readable_rate": 0.4594,
+      "all_constraints_pass_rate": 0.3812,
+      "pass_count": 122,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 166,
+        "semantic": 32,
+        "temporal": 15,
+        "spatial": 20
+      },
+      "latency_p50_sec": 0.0372,
+      "latency_p95_sec": 0.0372
+    },
+    "elf_ode32_proj": {
+      "count": 320,
+      "syntax_valid_rate": 0.8094,
+      "semantic_slot_rate": 0.7375,
+      "spatial_safe_no_overlap_rate": 0.7781,
+      "temporal_readable_rate": 0.7406,
+      "all_constraints_pass_rate": 0.6813,
+      "pass_count": 218,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "semantic": 29,
+        "syntax": 61,
+        "temporal": 23,
+        "spatial": 13
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373
+    },
+    "elf_parallel_k4_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.775,
+      "semantic_slot_rate": 0.6906,
+      "spatial_safe_no_overlap_rate": 0.7219,
+      "temporal_readable_rate": 0.7406,
+      "all_constraints_pass_rate": 0.65,
+      "pass_count": 208,
+      "resample_trigger_rate": 0.4344,
+      "failed_category_counts": {
+        "syntax": 72,
+        "semantic": 27,
+        "temporal": 11,
+        "spatial": 17
+      },
+      "latency_p50_sec": 0.1477,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_parallel_k4_proj": {
+      "count": 320,
+      "syntax_valid_rate": 0.9688,
+      "semantic_slot_rate": 0.9313,
+      "spatial_safe_no_overlap_rate": 0.9531,
+      "temporal_readable_rate": 0.9313,
+      "all_constraints_pass_rate": 0.8969,
+      "pass_count": 287,
+      "resample_trigger_rate": 0.3094,
+      "failed_category_counts": {
+        "temporal": 12,
+        "spatial": 5,
+        "semantic": 12,
+        "syntax": 10
+      },
+      "latency_p50_sec": 0.1477,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_branch_k4_raw": {
+      "count": 320,
+      "syntax_valid_rate": 0.5062,
+      "semantic_slot_rate": 0.425,
+      "spatial_safe_no_overlap_rate": 0.475,
+      "temporal_readable_rate": 0.4813,
+      "all_constraints_pass_rate": 0.3969,
+      "pass_count": 127,
+      "resample_trigger_rate": 0.6188,
+      "failed_category_counts": {
+        "syntax": 158,
+        "semantic": 35,
+        "temporal": 13,
+        "spatial": 20
+      },
+      "latency_p50_sec": 0.1065,
+      "latency_p95_sec": 0.1071
+    },
+    "motionflow_full_32steps": {
+      "count": 320,
+      "syntax_valid_rate": 0.8438,
+      "semantic_slot_rate": 0.7719,
+      "spatial_safe_no_overlap_rate": 0.8187,
+      "temporal_readable_rate": 0.7906,
+      "all_constraints_pass_rate": 0.7219,
+      "pass_count": 231,
+      "resample_trigger_rate": 0.3187,
+      "failed_category_counts": {
+        "semantic": 27,
+        "syntax": 50,
+        "temporal": 18,
+        "spatial": 10
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.1079
+    }
+  },
+  "track_a1_test_ood": {
+    "ar_t5_greedy_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.7562,
+      "semantic_slot_rate": 0.7562,
+      "spatial_safe_no_overlap_rate": 0.2562,
+      "temporal_readable_rate": 0.4813,
+      "all_constraints_pass_rate": 0.2562,
+      "pass_count": 41,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "spatial": 80,
+        "temporal": 44,
+        "syntax": 39
+      },
+      "latency_p50_sec": 0.0211,
+      "latency_p95_sec": 0.0403
+    },
+    "ar_t5_greedy_proj": {
+      "count": 160,
+      "syntax_valid_rate": 0.8187,
+      "semantic_slot_rate": 0.8187,
+      "spatial_safe_no_overlap_rate": 0.5062,
+      "temporal_readable_rate": 0.7125,
+      "all_constraints_pass_rate": 0.5062,
+      "pass_count": 81,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "spatial": 52,
+        "temporal": 19,
+        "syntax": 29
+      },
+      "latency_p50_sec": 0.0423,
+      "latency_p95_sec": 0.0903
+    },
+    "ar_t5_sample_k4_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.8063,
+      "semantic_slot_rate": 0.8063,
+      "spatial_safe_no_overlap_rate": 0.5062,
+      "temporal_readable_rate": 0.7438,
+      "all_constraints_pass_rate": 0.5,
+      "pass_count": 80,
+      "resample_trigger_rate": 0.3937,
+      "failed_category_counts": {
+        "temporal": 10,
+        "spatial": 48,
+        "syntax": 31
+      },
+      "latency_p50_sec": 0.09,
+      "latency_p95_sec": 0.1021
+    },
+    "ar_t5_sample_k4_proj": {
+      "count": 160,
+      "syntax_valid_rate": 0.8875,
+      "semantic_slot_rate": 0.8875,
+      "spatial_safe_no_overlap_rate": 0.6375,
+      "temporal_readable_rate": 0.8688,
+      "all_constraints_pass_rate": 0.6375,
+      "pass_count": 102,
+      "resample_trigger_rate": 0.4125,
+      "failed_category_counts": {
+        "spatial": 40,
+        "syntax": 18,
+        "temporal": 3
+      },
+      "latency_p50_sec": 0.1418,
+      "latency_p95_sec": 0.3361
+    },
+    "elf_ode8_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.025,
+      "semantic_slot_rate": 0.0063,
+      "spatial_safe_no_overlap_rate": 0.0063,
+      "temporal_readable_rate": 0.0187,
+      "all_constraints_pass_rate": 0.0,
+      "pass_count": 0,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 156,
+        "spatial": 11,
+        "semantic": 15,
+        "temporal": 8
+      },
+      "latency_p50_sec": 0.012,
+      "latency_p95_sec": 0.0121
+    },
+    "elf_ode16_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.0813,
+      "semantic_slot_rate": 0.0437,
+      "spatial_safe_no_overlap_rate": 0.0375,
+      "temporal_readable_rate": 0.0563,
+      "all_constraints_pass_rate": 0.025,
+      "pass_count": 4,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 147,
+        "semantic": 28,
+        "spatial": 22,
+        "temporal": 8
+      },
+      "latency_p50_sec": 0.0203,
+      "latency_p95_sec": 0.0204
+    },
+    "elf_ode32_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.125,
+      "semantic_slot_rate": 0.0813,
+      "spatial_safe_no_overlap_rate": 0.0813,
+      "temporal_readable_rate": 0.1,
+      "all_constraints_pass_rate": 0.0563,
+      "pass_count": 9,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 140,
+        "semantic": 41,
+        "spatial": 31,
+        "temporal": 11
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373
+    },
+    "elf_ode32_proj": {
+      "count": 160,
+      "syntax_valid_rate": 0.3187,
+      "semantic_slot_rate": 0.2812,
+      "spatial_safe_no_overlap_rate": 0.275,
+      "temporal_readable_rate": 0.2812,
+      "all_constraints_pass_rate": 0.2375,
+      "pass_count": 38,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 109,
+        "temporal": 18,
+        "semantic": 15,
+        "spatial": 20
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373
+    },
+    "elf_parallel_k4_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.275,
+      "semantic_slot_rate": 0.1812,
+      "spatial_safe_no_overlap_rate": 0.2125,
+      "temporal_readable_rate": 0.2437,
+      "all_constraints_pass_rate": 0.1437,
+      "pass_count": 23,
+      "resample_trigger_rate": 0.5813,
+      "failed_category_counts": {
+        "syntax": 116,
+        "semantic": 22,
+        "temporal": 5,
+        "spatial": 10
+      },
+      "latency_p50_sec": 0.1478,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_parallel_k4_proj": {
+      "count": 160,
+      "syntax_valid_rate": 0.6562,
+      "semantic_slot_rate": 0.625,
+      "spatial_safe_no_overlap_rate": 0.6438,
+      "temporal_readable_rate": 0.6375,
+      "all_constraints_pass_rate": 0.6062,
+      "pass_count": 97,
+      "resample_trigger_rate": 0.5375,
+      "failed_category_counts": {
+        "syntax": 55,
+        "semantic": 5,
+        "temporal": 3,
+        "spatial": 2
+      },
+      "latency_p50_sec": 0.1477,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_branch_k4_raw": {
+      "count": 160,
+      "syntax_valid_rate": 0.15,
+      "semantic_slot_rate": 0.0938,
+      "spatial_safe_no_overlap_rate": 0.1,
+      "temporal_readable_rate": 0.125,
+      "all_constraints_pass_rate": 0.0625,
+      "pass_count": 10,
+      "resample_trigger_rate": 0.9437,
+      "failed_category_counts": {
+        "syntax": 136,
+        "semantic": 38,
+        "spatial": 27,
+        "temporal": 10
+      },
+      "latency_p50_sec": 0.1068,
+      "latency_p95_sec": 0.1073
+    },
+    "motionflow_full_32steps": {
+      "count": 160,
+      "syntax_valid_rate": 0.3312,
+      "semantic_slot_rate": 0.3,
+      "spatial_safe_no_overlap_rate": 0.2938,
+      "temporal_readable_rate": 0.3,
+      "all_constraints_pass_rate": 0.2625,
+      "pass_count": 42,
+      "resample_trigger_rate": 0.7625,
+      "failed_category_counts": {
+        "syntax": 107,
+        "temporal": 14,
+        "semantic": 13,
+        "spatial": 18
+      },
+      "latency_p50_sec": 0.1065,
+      "latency_p95_sec": 0.1071
+    }
+  },
+  "track_a2_duration_compression": {
+    "rule_linear_scale": {
+      "count": 180,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 1.0,
+      "spatial_safe_no_overlap_rate": 1.0,
+      "temporal_readable_rate": 0.5833,
+      "all_constraints_pass_rate": 0.5833,
+      "pass_count": 105,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "temporal": 75
+      },
+      "latency_p50_sec": 0.0005,
+      "latency_p95_sec": 0.0005,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 75,
+          "total": 90,
+          "rate": 0.8333
+        },
+        "90": {
+          "pass": 30,
+          "total": 90,
+          "rate": 0.3333
+        }
+      }
+    },
+    "ar_t5_greedy_raw": {
+      "count": 180,
+      "syntax_valid_rate": 0.9722,
+      "semantic_slot_rate": 0.9722,
+      "spatial_safe_no_overlap_rate": 0.9389,
+      "temporal_readable_rate": 0.9389,
+      "all_constraints_pass_rate": 0.9056,
+      "pass_count": 163,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 5,
+        "temporal": 6,
+        "spatial": 6
+      },
+      "latency_p50_sec": 0.0205,
+      "latency_p95_sec": 0.0245,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 79,
+          "total": 90,
+          "rate": 0.8778
+        },
+        "90": {
+          "pass": 84,
+          "total": 90,
+          "rate": 0.9333
+        }
+      }
+    },
+    "ar_t5_greedy_proj": {
+      "count": 180,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 1.0,
+      "spatial_safe_no_overlap_rate": 1.0,
+      "temporal_readable_rate": 1.0,
+      "all_constraints_pass_rate": 1.0,
+      "pass_count": 180,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {},
+      "latency_p50_sec": 0.0227,
+      "latency_p95_sec": 0.0272,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 90,
+          "total": 90,
+          "rate": 1.0
+        },
+        "90": {
+          "pass": 90,
+          "total": 90,
+          "rate": 1.0
+        }
+      }
+    },
+    "ar_t5_sample_k4_raw": {
+      "count": 180,
+      "syntax_valid_rate": 0.9833,
+      "semantic_slot_rate": 0.9833,
+      "spatial_safe_no_overlap_rate": 0.9611,
+      "temporal_readable_rate": 0.9444,
+      "all_constraints_pass_rate": 0.9222,
+      "pass_count": 166,
+      "resample_trigger_rate": 0.0333,
+      "failed_category_counts": {
+        "syntax": 3,
+        "temporal": 7,
+        "spatial": 4
+      },
+      "latency_p50_sec": 0.0883,
+      "latency_p95_sec": 0.0948,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 80,
+          "total": 90,
+          "rate": 0.8889
+        },
+        "90": {
+          "pass": 86,
+          "total": 90,
+          "rate": 0.9556
+        }
+      }
+    },
+    "ar_t5_sample_k4_proj": {
+      "count": 180,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 1.0,
+      "spatial_safe_no_overlap_rate": 1.0,
+      "temporal_readable_rate": 1.0,
+      "all_constraints_pass_rate": 1.0,
+      "pass_count": 180,
+      "resample_trigger_rate": 0.0056,
+      "failed_category_counts": {},
+      "latency_p50_sec": 0.0897,
+      "latency_p95_sec": 0.1082,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 90,
+          "total": 90,
+          "rate": 1.0
+        },
+        "90": {
+          "pass": 90,
+          "total": 90,
+          "rate": 1.0
+        }
+      }
+    },
+    "elf_ode32_raw": {
+      "count": 180,
+      "syntax_valid_rate": 0.1278,
+      "semantic_slot_rate": 0.0778,
+      "spatial_safe_no_overlap_rate": 0.0944,
+      "temporal_readable_rate": 0.1111,
+      "all_constraints_pass_rate": 0.0611,
+      "pass_count": 11,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 157,
+        "temporal": 7,
+        "semantic": 13,
+        "spatial": 8
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 4,
+          "total": 90,
+          "rate": 0.0444
+        },
+        "90": {
+          "pass": 7,
+          "total": 90,
+          "rate": 0.0778
+        }
+      }
+    },
+    "elf_ode32_proj": {
+      "count": 180,
+      "syntax_valid_rate": 0.65,
+      "semantic_slot_rate": 0.6222,
+      "spatial_safe_no_overlap_rate": 0.6111,
+      "temporal_readable_rate": 0.5,
+      "all_constraints_pass_rate": 0.4611,
+      "pass_count": 83,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 63,
+        "spatial": 10,
+        "temporal": 33,
+        "semantic": 8
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 45,
+          "total": 90,
+          "rate": 0.5
+        },
+        "90": {
+          "pass": 38,
+          "total": 90,
+          "rate": 0.4222
+        }
+      }
+    },
+    "elf_parallel_k4_raw": {
+      "count": 180,
+      "syntax_valid_rate": 0.3556,
+      "semantic_slot_rate": 0.2444,
+      "spatial_safe_no_overlap_rate": 0.2611,
+      "temporal_readable_rate": 0.2389,
+      "all_constraints_pass_rate": 0.1278,
+      "pass_count": 23,
+      "resample_trigger_rate": 0.2667,
+      "failed_category_counts": {
+        "syntax": 116,
+        "semantic": 20,
+        "temporal": 21,
+        "spatial": 17
+      },
+      "latency_p50_sec": 0.1478,
+      "latency_p95_sec": 0.148,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 11,
+          "total": 90,
+          "rate": 0.1222
+        },
+        "90": {
+          "pass": 12,
+          "total": 90,
+          "rate": 0.1333
+        }
+      }
+    },
+    "elf_parallel_k4_proj": {
+      "count": 180,
+      "syntax_valid_rate": 0.9944,
+      "semantic_slot_rate": 0.9444,
+      "spatial_safe_no_overlap_rate": 0.9667,
+      "temporal_readable_rate": 0.8667,
+      "all_constraints_pass_rate": 0.8111,
+      "pass_count": 146,
+      "resample_trigger_rate": 0.5444,
+      "failed_category_counts": {
+        "semantic": 9,
+        "temporal": 23,
+        "spatial": 5,
+        "syntax": 1
+      },
+      "latency_p50_sec": 0.1478,
+      "latency_p95_sec": 0.1478,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 74,
+          "total": 90,
+          "rate": 0.8222
+        },
+        "90": {
+          "pass": 72,
+          "total": 90,
+          "rate": 0.8
+        }
+      }
+    },
+    "elf_branch_k4_raw": {
+      "count": 180,
+      "syntax_valid_rate": 0.1556,
+      "semantic_slot_rate": 0.1,
+      "spatial_safe_no_overlap_rate": 0.1222,
+      "temporal_readable_rate": 0.1333,
+      "all_constraints_pass_rate": 0.0778,
+      "pass_count": 14,
+      "resample_trigger_rate": 0.9389,
+      "failed_category_counts": {
+        "syntax": 152,
+        "temporal": 5,
+        "semantic": 12,
+        "spatial": 7
+      },
+      "latency_p50_sec": 0.1067,
+      "latency_p95_sec": 0.1069,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 6,
+          "total": 90,
+          "rate": 0.0667
+        },
+        "90": {
+          "pass": 8,
+          "total": 90,
+          "rate": 0.0889
+        }
+      }
+    },
+    "motionflow_full_32steps": {
+      "count": 180,
+      "syntax_valid_rate": 0.7167,
+      "semantic_slot_rate": 0.6833,
+      "spatial_safe_no_overlap_rate": 0.6778,
+      "temporal_readable_rate": 0.5556,
+      "all_constraints_pass_rate": 0.5111,
+      "pass_count": 92,
+      "resample_trigger_rate": 0.5389,
+      "failed_category_counts": {
+        "syntax": 51,
+        "spatial": 9,
+        "temporal": 33,
+        "semantic": 8
+      },
+      "latency_p50_sec": 0.1065,
+      "latency_p95_sec": 0.1068,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 49,
+          "total": 90,
+          "rate": 0.5444
+        },
+        "90": {
+          "pass": 43,
+          "total": 90,
+          "rate": 0.4778
+        }
+      }
+    },
+    "elf_flow_edit_warmstart_raw": {
+      "count": 180,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 0.9278,
+      "spatial_safe_no_overlap_rate": 0.6778,
+      "temporal_readable_rate": 0.3333,
+      "all_constraints_pass_rate": 0.2944,
+      "pass_count": 53,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "temporal": 120,
+        "spatial": 58,
+        "semantic": 13
+      },
+      "latency_p50_sec": 0.0306,
+      "latency_p95_sec": 0.0307,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 23,
+          "total": 90,
+          "rate": 0.2556
+        },
+        "90": {
+          "pass": 30,
+          "total": 90,
+          "rate": 0.3333
+        }
+      }
+    },
+    "elf_flow_edit_warmstart_proj": {
+      "count": 180,
+      "syntax_valid_rate": 1.0,
+      "semantic_slot_rate": 0.9556,
+      "spatial_safe_no_overlap_rate": 0.9889,
+      "temporal_readable_rate": 0.3444,
+      "all_constraints_pass_rate": 0.3167,
+      "pass_count": 57,
+      "resample_trigger_rate": 0.6833,
+      "failed_category_counts": {
+        "temporal": 118,
+        "semantic": 8,
+        "spatial": 2
+      },
+      "latency_p50_sec": 0.0997,
+      "latency_p95_sec": 0.1001,
+      "pass_rate_by_target_frames": {
+        "120": {
+          "pass": 27,
+          "total": 90,
+          "rate": 0.3
+        },
+        "90": {
+          "pass": 30,
+          "total": 90,
+          "rate": 0.3333
+        }
+      }
+    }
+  },
+  "track_b_c2vc_single": {
+    "ar_t5_greedy_raw": {
+      "count": 80,
+      "syntax_valid_rate": 0.0,
+      "semantic_slot_rate": 0.0,
+      "spatial_safe_no_overlap_rate": 0.0,
+      "temporal_readable_rate": 0.0,
+      "all_constraints_pass_rate": 0.0,
+      "pass_count": 0,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 80,
+        "spatial": 24,
+        "temporal": 8
+      },
+      "latency_p50_sec": 0.021,
+      "latency_p95_sec": 0.0784
+    },
+    "ar_t5_greedy_proj": {
+      "count": 80,
+      "syntax_valid_rate": 0.075,
+      "semantic_slot_rate": 0.075,
+      "spatial_safe_no_overlap_rate": 0.05,
+      "temporal_readable_rate": 0.075,
+      "all_constraints_pass_rate": 0.05,
+      "pass_count": 4,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 74,
+        "temporal": 15,
+        "spatial": 17
+      },
+      "latency_p50_sec": 0.0463,
+      "latency_p95_sec": 0.1055
+    },
+    "ar_t5_sample_k4_raw": {
+      "count": 80,
+      "syntax_valid_rate": 0.075,
+      "semantic_slot_rate": 0.075,
+      "spatial_safe_no_overlap_rate": 0.0125,
+      "temporal_readable_rate": 0.0625,
+      "all_constraints_pass_rate": 0.0125,
+      "pass_count": 1,
+      "resample_trigger_rate": 0.5375,
+      "failed_category_counts": {
+        "syntax": 74,
+        "spatial": 15,
+        "temporal": 3
+      },
+      "latency_p50_sec": 0.0921,
+      "latency_p95_sec": 0.0976
+    },
+    "ar_t5_sample_k4_proj": {
+      "count": 80,
+      "syntax_valid_rate": 0.225,
+      "semantic_slot_rate": 0.225,
+      "spatial_safe_no_overlap_rate": 0.1875,
+      "temporal_readable_rate": 0.1875,
+      "all_constraints_pass_rate": 0.1875,
+      "pass_count": 15,
+      "resample_trigger_rate": 0.625,
+      "failed_category_counts": {
+        "syntax": 62,
+        "temporal": 5,
+        "spatial": 6
+      },
+      "latency_p50_sec": 0.1761,
+      "latency_p95_sec": 0.3035
+    },
+    "elf_ode32_raw": {
+      "count": 80,
+      "syntax_valid_rate": 0.0125,
+      "semantic_slot_rate": 0.0125,
+      "spatial_safe_no_overlap_rate": 0.0125,
+      "temporal_readable_rate": 0.0125,
+      "all_constraints_pass_rate": 0.0125,
+      "pass_count": 1,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 79,
+        "spatial": 9,
+        "temporal": 6,
+        "semantic": 1
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373
+    },
+    "elf_ode32_proj": {
+      "count": 80,
+      "syntax_valid_rate": 0.1625,
+      "semantic_slot_rate": 0.1625,
+      "spatial_safe_no_overlap_rate": 0.1375,
+      "temporal_readable_rate": 0.1625,
+      "all_constraints_pass_rate": 0.1375,
+      "pass_count": 11,
+      "resample_trigger_rate": 0.0,
+      "failed_category_counts": {
+        "syntax": 67,
+        "spatial": 13,
+        "temporal": 11
+      },
+      "latency_p50_sec": 0.0373,
+      "latency_p95_sec": 0.0373
+    },
+    "elf_parallel_k4_raw": {
+      "count": 80,
+      "syntax_valid_rate": 0.075,
+      "semantic_slot_rate": 0.075,
+      "spatial_safe_no_overlap_rate": 0.0375,
+      "temporal_readable_rate": 0.05,
+      "all_constraints_pass_rate": 0.0375,
+      "pass_count": 3,
+      "resample_trigger_rate": 0.3625,
+      "failed_category_counts": {
+        "syntax": 74,
+        "temporal": 2,
+        "spatial": 3
+      },
+      "latency_p50_sec": 0.1478,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_parallel_k4_proj": {
+      "count": 80,
+      "syntax_valid_rate": 0.5375,
+      "semantic_slot_rate": 0.5375,
+      "spatial_safe_no_overlap_rate": 0.4625,
+      "temporal_readable_rate": 0.4625,
+      "all_constraints_pass_rate": 0.45,
+      "pass_count": 36,
+      "resample_trigger_rate": 0.5625,
+      "failed_category_counts": {
+        "syntax": 37,
+        "temporal": 6,
+        "spatial": 6
+      },
+      "latency_p50_sec": 0.1477,
+      "latency_p95_sec": 0.1478
+    },
+    "elf_branch_k4_raw": {
+      "count": 80,
+      "syntax_valid_rate": 0.0125,
+      "semantic_slot_rate": 0.0125,
+      "spatial_safe_no_overlap_rate": 0.0125,
+      "temporal_readable_rate": 0.0125,
+      "all_constraints_pass_rate": 0.0125,
+      "pass_count": 1,
+      "resample_trigger_rate": 0.9875,
+      "failed_category_counts": {
+        "syntax": 79,
+        "spatial": 5,
+        "semantic": 1,
+        "temporal": 2
+      },
+      "latency_p50_sec": 0.1065,
+      "latency_p95_sec": 0.1065
+    },
+    "motionflow_full_32steps": {
+      "count": 80,
+      "syntax_valid_rate": 0.1875,
+      "semantic_slot_rate": 0.1875,
+      "spatial_safe_no_overlap_rate": 0.1625,
+      "temporal_readable_rate": 0.1875,
+      "all_constraints_pass_rate": 0.1625,
+      "pass_count": 13,
+      "resample_trigger_rate": 0.8625,
+      "failed_category_counts": {
+        "syntax": 65,
+        "spatial": 7,
+        "temporal": 4
+      },
+      "latency_p50_sec": 0.1067,
+      "latency_p95_sec": 0.1073
+    }
+  },
+  "track_b_c2vc_30s_storyboard": {
+    "ar_t5_sequential_6shots_raw": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.0,
+      "full_30s_storyboard_pass_rate": 0.0,
+      "latency_p50_sec": 4.0453,
+      "latency_p95_sec": 4.7829
+    },
+    "ar_t5_sequential_6shots_proj": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.0458,
+      "full_30s_storyboard_pass_rate": 0.0,
+      "latency_p50_sec": 4.1475,
+      "latency_p95_sec": 4.9226
+    },
+    "elf_parallel_batch6_raw": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.0042,
+      "full_30s_storyboard_pass_rate": 0.0,
+      "localized_resampled_shots_total": 0,
+      "latency_p50_sec": 0.2604,
+      "latency_p95_sec": 0.2634
+    },
+    "elf_parallel_batch6_proj": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.3167,
+      "full_30s_storyboard_pass_rate": 0.0,
+      "localized_resampled_shots_total": 0,
+      "latency_p50_sec": 0.3064,
+      "latency_p95_sec": 0.3487
+    },
+    "motionflow_full_parallel_batch6": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.4125,
+      "full_30s_storyboard_pass_rate": 0.0,
+      "localized_resampled_shots_total": 164,
+      "latency_p50_sec": 0.7537,
+      "latency_p95_sec": 1.0921
+    },
+    "elf_parallel_k4_proj_batch6": {
+      "storyboard_count": 40,
+      "shot_pass_rate": 0.7042,
+      "full_30s_storyboard_pass_rate": 0.15,
+      "localized_resampled_shots_total": 124,
+      "latency_p50_sec": 1.0277,
+      "latency_p95_sec": 1.9478
+    }
+  }
+}
