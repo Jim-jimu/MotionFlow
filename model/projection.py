@@ -107,6 +107,17 @@ def _get_english_lexicon() -> Set[str]:
                 break
             except Exception:
                 pass
+    if len(words) <= len(_TECH_MG_LEXICON) + 100:
+        try:
+            from transformers import AutoTokenizer
+
+            sp_vocab = AutoTokenizer.from_pretrained("google-t5/t5-small").get_vocab()
+            for tok in sp_vocab:
+                clean = tok.lstrip("▁").lower()
+                if tok.startswith("▁") and len(clean) >= 2 and clean.isalpha():
+                    words.add(clean)
+        except Exception:
+            pass
     _ENGLISH_DICT_CACHE = words
     return words
 
