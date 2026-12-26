@@ -24,9 +24,10 @@ import {
   SWISS_SANS_FONT,
   swissSnap,
 } from "./styleTokens";
+import { NarrativeV5SkinView } from "./NarrativeV5Skins";
 
 export interface StyleLayerRendererProps {
-  styleName: "swiss" | "blueprint" | "keynote" | "riso" | "ink";
+  styleName: "bauhaus" | "swiss" | "blueprint" | "keynote" | "riso" | "ink";
   layer: LayerSpec;
   scene: SceneSpec;
   frame: number;
@@ -432,28 +433,32 @@ const SwissLayerView: React.FC<StyleLayerRendererProps> = ({
     );
   }
 
-  // Fallback Swiss editorial badge / viewfinder / box
+  // Fallback Swiss editorial badge / callout / box
   const badgeLabel = lines.join(" · ");
   return (
     <div
       style={{
-        width: "100%",
+        minWidth: "100%",
+        width: "max-content",
+        flexShrink: 0,
         height: "100%",
         border: `2px solid ${tk.ink}`,
         backgroundColor: tk.paper,
-        display: "flex",
+        display: "inline-flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 22px",
+        gap: 12,
+        padding: "0 18px",
         boxSizing: "border-box",
         fontFamily: hasCjk(badgeLabel) ? SWISS_SANS_FONT : SWISS_MONO_FONT,
-        fontSize: layer.fontPx ?? 24,
+        fontSize: layer.fontPx ?? 22,
         fontWeight: 700,
         color: tk.ink,
+        whiteSpace: "nowrap",
       }}
     >
       <span>{badgeLabel}</span>
-      <span style={{ width: 12, height: 12, backgroundColor: tk.signal }} />
+      <span style={{ width: 10, height: 10, backgroundColor: tk.signal, flexShrink: 0 }} />
     </div>
   );
 };
@@ -480,26 +485,77 @@ const BlueprintLayerView: React.FC<StyleLayerRendererProps> = ({
   const pStamp = outCubic(totalSec * 0.55, totalSec * 0.68, localSec);
 
   if (
+    layer.kind === "badge" ||
+    layer.kind === "callout" ||
+    layer.kind === "pulse_pill" ||
+    layer.kind === "lower_third"
+  ) {
+    const px = layer.fontPx ?? 21;
+    const writeP = blueprintStroke(0.04, 0.55, localSec);
+    return (
+      <div
+        style={{
+          minWidth: "100%",
+          width: "max-content",
+          flexShrink: 0,
+          height: "100%",
+          backgroundColor: "rgba(15, 36, 78, 0.88)",
+          border: `1.8px solid ${tk.line}`,
+          padding: "0 18px",
+          boxSizing: "border-box",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          opacity: lim(writeP * 1.4),
+          whiteSpace: "nowrap",
+        }}
+      >
+        <span
+          style={{
+            width: 8,
+            height: 8,
+            backgroundColor: layer.color === 2 ? tk.stamp : tk.line,
+            display: "inline-block",
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: BLUEPRINT_LETTER_FONT,
+            fontSize: px,
+            fontWeight: 700,
+            color: tk.line,
+            letterSpacing: "0.05em",
+          }}
+        >
+          {lines.join(" · ")}
+        </span>
+      </div>
+    );
+  }
+
+  if (
     layer.kind === "poster_title" ||
     layer.kind === "title_card" ||
     layer.kind === "text" ||
-    layer.kind === "callout" ||
-    layer.kind === "badge" ||
-    layer.kind === "pulse_pill"
+    layer.kind === "blur_text" ||
+    layer.kind === "shimmer_text"
   ) {
-    const fontPx = layer.fontPx ?? (layer.kind === "badge" || layer.kind === "pulse_pill" ? 24 : 84);
+    const fontPx = layer.fontPx ?? 84;
     const writeP = blueprintStroke(0.08, 0.72, localSec);
 
     return (
       <div
         style={{
-          width: "100%",
+          minWidth: "100%",
+          width: "max-content",
+          flexShrink: 0,
           height: "100%",
-          backgroundColor: "rgba(15, 36, 78, 0.76)",
+          backgroundColor: "rgba(15, 36, 78, 0.78)",
           border: `2px solid ${tk.line}`,
           outline: `1px solid ${tk.lineDim}`,
           outlineOffset: "-6px",
-          padding: "16px 26px",
+          padding: "14px 28px",
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
@@ -947,6 +1003,58 @@ const KeynoteLayerView: React.FC<StyleLayerRendererProps> = ({
   const sub = getLayerSub(scene, layer);
   const enterP = keynoteSnap(0, 0.55, localSec);
   const glintPos = -40 + keynoteSnap(0.05, 1.15, localSec) * 180;
+
+  if (
+    layer.kind === "badge" ||
+    layer.kind === "callout" ||
+    layer.kind === "pulse_pill" ||
+    layer.kind === "lower_third"
+  ) {
+    const px = layer.fontPx ?? 20;
+    return (
+      <div
+        style={{
+          minWidth: "100%",
+          width: "max-content",
+          flexShrink: 0,
+          height: "100%",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "0 20px",
+          borderRadius: 999,
+          backgroundColor: "rgba(19, 26, 42, 0.86)",
+          border: `1px solid ${tk.accent}66`,
+          boxShadow: `inset 0 1px 0 ${tk.specular}, 0 8px 24px rgba(0,0,0,0.45)`,
+          boxSizing: "border-box",
+          transform: `translateY(${((1 - enterP) * 8).toFixed(1)}px)`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        <span
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            backgroundColor: tk.accent,
+            boxShadow: `0 0 10px ${tk.accent}`,
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            fontFamily: KEYNOTE_UI_FONT,
+            fontSize: px,
+            fontWeight: 700,
+            color: tk.text,
+            letterSpacing: "0.04em",
+          }}
+        >
+          {lines.join(" · ")}
+        </span>
+      </div>
+    );
+  }
 
   if (
     layer.kind === "poster_title" ||
@@ -3437,12 +3545,18 @@ const V5_NARRATIVE_ONLY_KINDS = new Set([
 ]);
 
 export const StyleLayerRenderer: React.FC<StyleLayerRendererProps> = (props) => {
-  // If any non-ink style invokes a v5 narrative primitive before per-style skins are customized,
-  // route kinetic_flip/process_flow/layer_explode/split_vs/handscroll_stage cleanly.
   if (props.styleName !== "ink" && V5_NARRATIVE_ONLY_KINDS.has(props.layer.kind)) {
-    return <InkLayerView {...props} />;
+    return (
+      <NarrativeV5SkinView
+        styleName={props.styleName}
+        layer={props.layer}
+        scene={props.scene}
+        frame={props.frame}
+      />
+    );
   }
   switch (props.styleName) {
+    case "bauhaus":
     case "swiss":
       return <SwissLayerView {...props} />;
     case "blueprint":

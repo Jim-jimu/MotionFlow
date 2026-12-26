@@ -395,12 +395,12 @@ def write_jsonl(path: Path, rows: List[Dict[str, Any]]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Symmetric Equal-Budget Benchmark Evaluator for MotionFlow v4")
+    parser = argparse.ArgumentParser(description="Symmetric Equal-Budget Benchmark Evaluator for MotionFlow v5")
     parser.add_argument("--elf-ckpt", required=True, help="Path to fine-tuned ELF-B checkpoint (.pt)")
     parser.add_argument("--ar-ckpt", default=None, help="Optional path to fine-tuned T5-Small AR best_model dir")
     parser.add_argument("--include-zeroshot", action="store_true", help="Evaluate unadapted ELF-B-xsum-torch diagnostic")
     parser.add_argument("--datasets-dir", default=str(REPO_ROOT / "data" / "datasets"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "results" / "experiments" / "v4_benchmark"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "results" / "experiments" / "v5_benchmark"))
     parser.add_argument("--drive-dir", default="/content/drive/MyDrive/MotionFlow")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--limit", type=int, default=None, help="Optional cap per split for smoke test")
@@ -436,7 +436,7 @@ def main() -> int:
     elf_model_cfg.use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
 
     report: Dict[str, Any] = {
-        "protocol": "symmetric_zero_double_standard_v4",
+        "protocol": "symmetric_zero_double_standard_v5",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(0) if device.type == "cuda" else str(device),
         "elf_checkpoint": elf_meta,

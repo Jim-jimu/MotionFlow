@@ -25,9 +25,30 @@ if str(REPO_ROOT) not in sys.path:
 from dsl import SceneSpec, format_mfdsl, parse_mfdsl, scale_scene_duration, validate_mfdsl, validate_scene  # noqa: E402
 from model.projection import project_mfdsl_constraints  # noqa: E402
 
-CKPT_PATH = REPO_ROOT / "checkpoints" / "best_elf_mfdsl_v4_ema_fp16.pt"
-EVAL_SUMMARY_PATH = REPO_ROOT / "results" / "experiments" / "v4_benchmark" / "eval_summary.json"
+CKPT_CANDIDATES = (
+    REPO_ROOT / "checkpoints" / "best_elf_mfdsl_v5_ema_fp16.pt",
+    REPO_ROOT / "checkpoints" / "best_elf_mfdsl_v4_ema_fp16.pt",
+    REPO_ROOT / "checkpoints" / "best_elf_mfdsl_ema_fp16.pt",
+)
+EVAL_CANDIDATES = (
+    REPO_ROOT / "results" / "experiments" / "v5_benchmark" / "eval_summary.json",
+    REPO_ROOT / "results" / "experiments" / "v4_benchmark" / "eval_summary.json",
+)
 MANIFEST_PATH = REPO_ROOT / "data" / "datasets" / "manifest.json"
+
+
+def _resolve_ckpt_path() -> Path:
+    for p in CKPT_CANDIDATES:
+        if p.exists():
+            return p
+    return CKPT_CANDIDATES[0]
+
+
+def _resolve_eval_summary_path() -> Path:
+    for p in EVAL_CANDIDATES:
+        if p.exists():
+            return p
+    return EVAL_CANDIDATES[0]
 
 
 def _has_torch() -> bool:
@@ -55,9 +76,11 @@ class StudioBridgeHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path.startswith("/api/status"):
+            ckpt_path = _resolve_ckpt_path()
+            eval_path = _resolve_eval_summary_path()
             eval_summary = (
-                json.loads(EVAL_SUMMARY_PATH.read_text(encoding="utf-8"))
-                if EVAL_SUMMARY_PATH.exists()
+                json.loads(eval_path.read_text(encoding="utf-8"))
+                if eval_path.exists()
                 else None
             )
             manifest = (
@@ -69,8 +92,9 @@ class StudioBridgeHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "bridgeOnline": True,
-                    "elfCheckpointReady": CKPT_PATH.exists(),
-                    "elfCheckpointMb": round(CKPT_PATH.stat().st_size / (1024 ** 2), 1) if CKPT_PATH.exists() else 0.0,
+                    "elfCheckpointReady": ckpt_path.exists(),
+                    "elfCheckpointName": ckpt_path.name if ckpt_path.exists() else None,
+                    "elfCheckpointMb": round(ckpt_path.stat().st_size / (1024 ** 2), 1) if ckpt_path.exists() else 0.0,
                     "torchAvailable": _has_torch(),
                     "evalSummary": eval_summary,
                     "datasetManifest": manifest,

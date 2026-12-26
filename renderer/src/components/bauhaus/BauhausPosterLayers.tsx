@@ -1518,20 +1518,22 @@ const BauhausSpecBlockCard: React.FC<BauhausLayerAdapterProps & { inks: BauhausI
     return (
       <div
         style={{
-          width: "100%",
+          minWidth: "100%",
+          width: "max-content",
+          flexShrink: 0,
           height: "100%",
           backgroundColor: tagBg,
-          border: `4px solid ${inks.fg}`,
+          border: `3.5px solid ${inks.fg}`,
           boxShadow: `5px 5px 0px ${inks.fg}`,
           boxSizing: "border-box",
-          padding: "0 20px",
-          display: "flex",
+          padding: "0 18px",
+          display: "inline-flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 14,
+          gap: 12,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, overflow: "hidden" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span
             style={{
               width: 14,
@@ -1547,11 +1549,9 @@ const BauhausSpecBlockCard: React.FC<BauhausLayerAdapterProps & { inks: BauhausI
               fontFamily: hasCjk(items[0] ?? raw) ? BAUHAUS_ZH_FONT : BAUHAUS_MONO_FONT,
               fontSize: Math.min(28, Math.max(17, layer.fontPx ?? 22)),
               fontWeight: 800,
-              letterSpacing: "0.06em",
+              letterSpacing: "0.05em",
               color: tagFg,
               whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
             }}
           >
             {(items[0] ?? raw).toUpperCase()}

@@ -64,7 +64,7 @@ def main() -> int:
     parser.add_argument("--model-name", default="google-t5/t5-small")
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v4"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "ar_t5_small_v5"))
     parser.add_argument("--drive-dir", default="/content/drive/MyDrive/MotionFlow")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=32)

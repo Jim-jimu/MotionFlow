@@ -370,14 +370,13 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
         manifest_path = REPO_ROOT / "data" / "datasets" / "manifest.json"
         self.assertTrue(manifest_path.exists(), "Missing data/datasets/manifest.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(manifest["version"], "4.0-compact-palette-high-motion-source-edit")
+        self.assertEqual(manifest["version"], "5.0-semantic-director-slot-decoupled-multibeat-narrative")
         self.assertEqual(manifest["quarantine_check"]["train_eval_sample_id_overlap"], 0)
         self.assertFalse(manifest["quarantine_check"]["family_id_leakage_in_condition"])
-        self.assertEqual(manifest["quarantine_check"]["pseudo_code_cond_prefix_count"], 0)
-        self.assertEqual(manifest["quarantine_check"]["external_slot_dependency_count"], 0)
         self.assertEqual(manifest["quarantine_check"]["raw_hex_palette_in_train_count"], 0)
-        self.assertGreaterEqual(manifest["diversity_metrics_train"]["explicit_motion_statement_ratio"], 0.85)
-        self.assertGreaterEqual(manifest["diversity_metrics_train"]["distinct_layer_kinds_covered"], 33)
+        self.assertGreaterEqual(manifest["diversity_metrics_train"]["explicit_motion_statement_ratio"], 0.95)
+        self.assertGreaterEqual(manifest["diversity_metrics_train"]["multi_beat_keyframe_docking_ratio"], 0.65)
+        self.assertGreaterEqual(manifest["diversity_metrics_train"]["distinct_layer_kinds_covered"], 34)
         self.assertLessEqual(manifest["token_budget_stats_train"]["max"], 672)
 
         for st in ("bauhaus", "swiss", "blueprint", "keynote", "riso", "ink", "onda"):
@@ -399,14 +398,13 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                         self.assertNotIn("fam=", row["condition"])
                         self.assertNotIn("archetype=", row["condition"])
                         self.assertNotIn("cond task=", row["condition"])
-                        self.assertNotIn("slot=", row["target_mfdsl"])
-                        self.assertNotIn("sub_slot=", row["target_mfdsl"])
-                        self.assertEqual(row["slots"], {})
+                        self.assertTrue(bool(row["slots"]))
                         assert_t5_safe(row["condition"])
                         assert_t5_safe(row["target_mfdsl"])
                         sc, rep = validate_mfdsl(
                             row["target_mfdsl"],
-                            required_entities=set(row.get("required_entities") or []),
+                            slots=row["slots"],
+                            required_slots=set(row["slots"].keys()),
                         )
                         self.assertIsNotNone(sc)
                         self.assertTrue(rep.valid, msg=f"Train sample {row['id']} invalid: {rep.to_dict()}")
@@ -417,13 +415,41 @@ class TestMotionFlowDSLAndValidator(unittest.TestCase):
                     self.assertNotIn(row["domain"], train_domains_seen)
                     if idx < 25:
                         self.assertNotIn("cond task=", row["condition"])
-                        self.assertNotIn("slot=", row["target_mfdsl"])
+                        self.assertTrue(bool(row["slots"]))
                         sc, rep = validate_mfdsl(
                             row["target_mfdsl"],
-                            required_entities=set(row.get("required_entities") or []),
+                            slots=row["slots"],
+                            required_slots=set(row["slots"].keys()),
                         )
                         self.assertIsNotNone(sc)
                         self.assertTrue(rep.valid, msg=f"OOD sample {row['id']} invalid: {rep.to_dict()}")
+
+    def test_v5_narrative_primitives_and_keyframe_projection(self) -> None:
+        from model import project_mfdsl_constraints
+
+        slots = {
+            "s_tag": "卷二 · 破局",
+            "s_head": "解耦语义与时空",
+            "s_stage": "旧法：逐词串行|新法：并行流生",
+            "s_take": "全帧零重叠成片",
+        }
+        # Deliberately place keyframe y out of safe bounds (0.01) so keyframe-aware projection must repair kf.values
+        bad_v5_dsl = (
+            "scene fps=30 frames=108 size=1920x1080 safe=0.045 style=ink atmo=ink; "
+            "palette ink_xuan_seal; "
+            "layer b_tag kind=badge slot=s_tag show=0..108 pos=0.18,0.09 px=20 color=2; "
+            "layer h_main kind=poster_title slot=s_head show=0..108 pos=0.5,0.44 px=60 color=1; "
+            "layer v_stage kind=kinetic_flip slot=s_stage show=22..108 fade=22..34 pos=0.5,0.54 size=0.76,0.42 color=2; "
+            "layer c_foot kind=callout slot=s_take show=60..108 fade=60..70 pos=0.5,0.87 px=21 color=2; "
+            "keyframe target=h_main prop=y frames=0,15,27,108 values=0.44,0.44,0.01,0.01; "
+            "check readable=22;"
+        )
+        _, bad_rep = validate_mfdsl(bad_v5_dsl, slots=slots, required_slots=set(slots.keys()))
+        self.assertFalse(bad_rep.valid)
+
+        fixed_dsl = project_mfdsl_constraints(bad_v5_dsl, slots=slots, required_slots=set(slots.keys()), target_frames=108)
+        _, fixed_rep = validate_mfdsl(fixed_dsl, slots=slots, required_slots=set(slots.keys()))
+        self.assertTrue(fixed_rep.valid, msg=f"Keyframe projection failed: {fixed_rep.to_dict()}")
 
     def test_post_decode_constraint_projection_and_notebook_json(self) -> None:
         from model import project_mfdsl_constraints

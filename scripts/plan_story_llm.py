@@ -48,14 +48,23 @@ from dsl import (  # noqa: E402
 DEFAULT_BASE_URL = "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 DEFAULT_MODEL = "qwen3.8-flash"
 
-INK_PALETTE_CYCLE = (
-    "ink_xuan_seal",
-    "ink_warm_cinnabar",
-    "ink_aged_scroll",
-    "ink_xuan_seal",
-    "ink_warm_cinnabar",
-    "ink_xuan_seal",
-)
+STYLE_PALETTE_CYCLES: dict[str, tuple[str, ...]] = {
+    "ink": ("ink_xuan_seal", "ink_warm_cinnabar", "ink_aged_scroll", "ink_xuan_seal", "ink_warm_cinnabar", "ink_xuan_seal"),
+    "bauhaus": ("bauhaus_primary", "bauhaus_atelier", "bauhaus_primary", "bauhaus_amber", "bauhaus_primary", "bauhaus_night"),
+    "swiss": ("swiss_vermilion", "swiss_cobalt", "swiss_vermilion", "swiss_orange", "swiss_vermilion", "swiss_emerald"),
+    "blueprint": ("blueprint_navy", "blueprint_deep", "blueprint_royal", "blueprint_indigo", "blueprint_navy", "blueprint_deep"),
+    "keynote": ("keynote_lime", "keynote_cyan", "keynote_violet", "keynote_lime", "keynote_amber", "keynote_cyan"),
+    "riso": ("riso_teal_coral", "riso_blue_pink", "riso_pine_flame", "riso_navy_mint", "riso_teal_coral", "riso_blue_pink"),
+}
+
+STYLE_SIGNATURE_TRANSITION: dict[str, str] = {
+    "ink": "ink-bloom",
+    "bauhaus": "bauhaus-curtain",
+    "swiss": "swiss-knife",
+    "blueprint": "blueprint-fig",
+    "keynote": "keynote-expand",
+    "riso": "riso-roller",
+}
 
 DIRECTOR_SYSTEM_PROMPT = """你是一位顶尖的动态图形（Motion Graphics）叙事导演与信息可视化设计师，擅长东方水墨写意（Oriental Ink-Wash）与现代动态字排结合的科普/概念短片。
 用户会给你一个短片主题。请你规划一部逻辑严密、层层递进、观众一眼就能看懂来龙去脉的 **6幕（约20秒）水墨动态叙事短片脚本**。
@@ -174,6 +183,7 @@ def compile_act_to_scene(
     act_idx: int,
     fps: int = 30,
     shot_frames: int = 108,
+    style: str = "ink",
 ) -> ShotSpec:
     """Compiles one semantic act into a 3-beat continuous-motion MF-DSL v5 ShotSpec."""
     expected_archetypes = (
@@ -188,7 +198,8 @@ def compile_act_to_scene(
     if archetype not in expected_archetypes:
         archetype = expected_archetypes[act_idx % 6]
 
-    palette_name = INK_PALETTE_CYCLE[act_idx % len(INK_PALETTE_CYCLE)]
+    pal_cycle = STYLE_PALETTE_CYCLES.get(style, STYLE_PALETTE_CYCLES["ink"])
+    palette_name = pal_cycle[act_idx % len(pal_cycle)]
     palette = list(NAMED_PALETTES[palette_name])
 
     # Gentle alternating handscroll camera drift so every frame has subtle spatial breathing
@@ -327,17 +338,18 @@ def compile_act_to_scene(
             min_readable_frames=22,
             no_overlap=[("b_tag", "h_main"), ("h_main", "v_stage"), ("v_stage", "c_foot")],
         ),
-        theme="ink_flow_narrative_v5",
-        style="ink",
-        atmo="ink",
+        theme=f"{style}_flow_narrative_v5",
+        style=style,
+        atmo=style,
         cam=cam,
     )
 
     is_last = act_idx == 5
+    sig_trans = STYLE_SIGNATURE_TRANSITION.get(style, "ink-bloom")
     return ShotSpec(
         id=str(act.get("act_id") or f"act{act_idx + 1}"),
         title=f"{slots['s_tag']} | {slots['s_head']}",
-        transition="none" if is_last else "ink-bloom",
+        transition="none" if is_last else sig_trans,
         transition_frames=0 if is_last else 15,
         scene=scene,
     )
@@ -347,18 +359,20 @@ def build_storyboard_from_plan(
     plan: dict[str, Any],
     fps: int = 30,
     shot_frames: int = 108,
+    style: str = "ink",
 ) -> StoryboardSpec:
     acts = list(plan.get("acts") or [])
     if len(acts) != 6:
         raise ValueError(f"Expected 6 acts from Semantic Story Director, got {len(acts)}")
-    shots = [compile_act_to_scene(act, idx, fps=fps, shot_frames=shot_frames) for idx, act in enumerate(acts)]
+    shots = [compile_act_to_scene(act, idx, fps=fps, shot_frames=shot_frames, style=style) for idx, act in enumerate(acts)]
+    pal_cycle = STYLE_PALETTE_CYCLES.get(style, STYLE_PALETTE_CYCLES["ink"])
     return StoryboardSpec(
         fps=fps,
         size=(1920, 1080),
-        title=str(plan.get("film_title") or "一笔流生：面向时空约束的水墨并行动效"),
-        theme="ink_flow_narrative_v5",
-        style="ink",
-        palette=list(NAMED_PALETTES["ink_xuan_seal"]),
+        title=str(plan.get("film_title") or "一笔流生：面向时空约束的并行动效"),
+        theme=f"{style}_flow_narrative_v5",
+        style=style,
+        palette=list(NAMED_PALETTES[pal_cycle[0]]),
         shots=shots,
     )
 
@@ -381,9 +395,20 @@ def main() -> int:
     )
     parser.add_argument("--shot-frames", type=int, default=108, help="Frames per act at 30fps (108f = 3.6s)")
     parser.add_argument(
+        "--style",
+        default="ink",
+        choices=("ink", "bauhaus", "swiss", "blueprint", "keynote", "riso"),
+        help="Target visual style system for compiling the 6-act storyboard",
+    )
+    parser.add_argument(
         "--plan-json",
         default=None,
         help="Optional existing story_plan.json path to re-compile without calling LLM",
+    )
+    parser.add_argument(
+        "--elf-ckpt",
+        default=None,
+        help="Optional fine-tuned ELF-B v5 checkpoint (.pt) to choreograph all 6 acts via parallel Flow ODE",
     )
     args = parser.parse_args()
 
@@ -427,7 +452,70 @@ def main() -> int:
     print(f"Film Title : {plan.get('film_title')}")
     print(f"Logline    : {plan.get('logline')}")
 
-    storyboard = build_storyboard_from_plan(plan, fps=30, shot_frames=args.shot_frames)
+    storyboard = build_storyboard_from_plan(plan, fps=30, shot_frames=args.shot_frames, style=args.style)
+    if args.elf_ckpt:
+        import torch
+        from transformers import AutoTokenizer
+        from model import ELFConfig, FrozenT5Encoder, SamplingSpec, guided_sample_storyboard, load_elf_weights
+        from scripts.build_datasets import build_v5_condition_prompt
+
+        device = torch.device(
+            "cuda"
+            if torch.cuda.is_available()
+            else ("mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else "cpu")
+        )
+        cfg = ELFConfig(use_bf16=(device.type == "cuda" and torch.cuda.is_bf16_supported()))
+        tokenizer = AutoTokenizer.from_pretrained(cfg.encoder_model_name)
+        cfg.vocab_size = len(tokenizer)
+        encoder = FrozenT5Encoder(cfg.encoder_model_name).to(device)
+        elf_model, elf_meta = load_elf_weights(args.elf_ckpt, cfg, device=device, prefer_ema=True)
+        cfg = ELFConfig.from_dict(elf_meta.get("cfg") or cfg.to_dict())
+        elf_model.eval()
+
+        rng_cond = __import__("random").Random(20261226)
+        shot_batch = []
+        for idx_s, sh in enumerate(storyboard.shots):
+            cond_s = build_v5_condition_prompt(
+                sh.scene,
+                {"domain": "ai_flow_engine"},
+                rng_cond,
+                raw_user_brief=f"Act {idx_s + 1} of 6 ({sh.scene.layers[2].kind}): {plan['acts'][idx_s].get('sub_headline', '')}",
+            )
+            shot_batch.append(
+                {
+                    "shot_id": sh.id,
+                    "style": args.style,
+                    "frames": args.shot_frames,
+                    "transition": sh.transition,
+                    "prompt": cond_s,
+                    "condition": cond_s,
+                    "slots": dict(sh.scene.slots),
+                    "required_entities": [],
+                }
+            )
+        sb_row = {
+            "task_id": str(plan.get("film_title") or "v5_elf_film"),
+            "style": args.style,
+            "palette": storyboard.palette,
+            "shot_batch": shot_batch,
+        }
+        print(f"=== Running Parallel Batch=6 ELF-B v5 Flow Choreography ({args.elf_ckpt}) ===")
+        sb_out = guided_sample_storyboard(
+            elf_model,
+            encoder,
+            tokenizer,
+            sb_row,
+            cfg,
+            SamplingSpec(mode="full", num_steps=32, branch_t=0.55, branch_candidates=4),
+            seed=2026,
+        )
+        for sh, gen_sh in zip(storyboard.shots, sb_out["shots"]):
+            from dsl import parse_mfdsl
+
+            sh.scene = parse_mfdsl(gen_sh["mfdsl"], slots=sh.scene.slots)
+            sh.scene.frames = args.shot_frames
+        print(f"ELF-B v5 parallel choreography latency: {sb_out['wall_clock_sec']:.3f}s | valid={sb_out['storyboard_valid']}")
+
     report = validate_storyboard(storyboard)
     print("=== 4D Storyboard Spatiotemporal Validation ===")
     print(json.dumps(report.to_dict(), indent=2, ensure_ascii=False))
@@ -435,7 +523,7 @@ def main() -> int:
         print("ERROR: Storyboard failed 4D validation!", file=sys.stderr)
         return 1
 
-    sb_path = out_dir / "ink_narrative_v5_storyboard.json"
+    sb_path = out_dir / f"{args.style}_narrative_v5_storyboard.json"
     sb_path.write_text(json.dumps(storyboard.to_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Saved validated StoryboardSpec ({storyboard.duration_sec}s, {storyboard.total_frames}f) -> {sb_path}")
 

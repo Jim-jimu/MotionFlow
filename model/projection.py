@@ -581,12 +581,51 @@ def project_mfdsl_constraints(
             lyr.color = max(0, min(int(lyr.color), len(scene.palette) - 1))
         if lyr.text_color is not None and scene.palette:
             lyr.text_color = max(0, min(int(lyr.text_color), len(scene.palette) - 1))
+        if lyr.kind == "ring" and lyr.val is not None:
+            lyr.val = max(0.0, min(100.0, float(lyr.val)))
+
+    # 1b. Clamp springs & monotonic keyframes to [0, f_max] and valid layer targets
+    valid_ids = [l.id for l in scene.layers]
+    valid_id_set = set(valid_ids)
+    cleaned_springs = []
+    for sp in scene.springs:
+        if sp.target not in valid_id_set and valid_ids:
+            sp.target = _snap_enum(sp.target, valid_ids, cutoff=0.45)
+        if sp.target in valid_id_set:
+            sp.at = max(0, min(f_max - 1, int(sp.at)))
+            cleaned_springs.append(sp)
+    scene.springs = cleaned_springs
+
+    cleaned_kfs = []
+    for kf in scene.keyframes:
+        if kf.target not in valid_id_set and valid_ids:
+            kf.target = _snap_enum(kf.target, valid_ids, cutoff=0.45)
+        if kf.target in valid_id_set and len(kf.frames) >= 2 and len(kf.frames) == len(kf.values):
+            clamped_f = [max(0, min(f_max, int(fr))) for fr in kf.frames]
+            for i in range(1, len(clamped_f)):
+                if clamped_f[i] < clamped_f[i - 1]:
+                    clamped_f[i] = clamped_f[i - 1]
+            kf.frames = clamped_f
+            cleaned_kfs.append(kf)
+    scene.keyframes = cleaned_kfs
 
     # 2. Bind any accidentally dropped required slot or prompt entity
     req = set(required_slots) if required_slots is not None else set(slots_dict.keys())
     used = {l.slot for l in scene.layers if l.slot} | {l.sub_slot for l in scene.layers if l.sub_slot}
     missing = [k for k in slots_dict.keys() if k in req and k not in used]
     for miss_k in missing:
+        bound = False
+        for lyr in scene.layers:
+            if (
+                lyr.slot is None
+                and not (lyr.text and lyr.text.strip())
+                and lyr.kind not in ("skyline", "train", "rect", "line", "icon", "cursor", "motif_band")
+            ):
+                lyr.slot = miss_k
+                bound = True
+                break
+        if bound:
+            continue
         for lyr in scene.layers:
             if lyr.sub_slot is None and lyr.slot is not None and lyr.slot != miss_k and lyr.kind in (
                 "poster_title",
@@ -597,6 +636,8 @@ def project_mfdsl_constraints(
                 "lower_third",
                 "spotlight_card",
                 "track_lanes",
+                "callout",
+                "badge",
                 "kinetic_flip",
                 "process_flow",
                 "layer_explode",
@@ -641,16 +682,39 @@ def project_mfdsl_constraints(
     safe_lo = scene.safe + 0.004
     safe_hi = 1.0 - scene.safe - 0.004
 
-    for _ in range(4):
+    def _translate_layer(lyr_obj, dx: float, dy: float) -> None:
+        if lyr_obj.center is not None:
+            lyr_obj.center = (
+                round(max(0.08, min(0.92, lyr_obj.center[0] + dx)), 4),
+                round(max(0.08, min(0.92, lyr_obj.center[1] + dy)), 4),
+            )
+        if abs(dx) > 1e-5:
+            for kf in scene.keyframes:
+                if kf.target == lyr_obj.id and kf.prop == "x":
+                    kf.values = [round(max(0.08, min(0.92, v + dx)), 4) for v in kf.values]
+            for sp in scene.springs:
+                if sp.target == lyr_obj.id and sp.prop == "x":
+                    sp.from_val = round(max(0.08, min(0.92, sp.from_val + dx)), 4)
+                    sp.to_val = round(max(0.08, min(0.92, sp.to_val + dx)), 4)
+        if abs(dy) > 1e-5:
+            for kf in scene.keyframes:
+                if kf.target == lyr_obj.id and kf.prop == "y":
+                    kf.values = [round(max(0.08, min(0.92, v + dy)), 4) for v in kf.values]
+            for sp in scene.springs:
+                if sp.target == lyr_obj.id and sp.prop == "y":
+                    sp.from_val = round(max(0.08, min(0.92, sp.from_val + dy)), 4)
+                    sp.to_val = round(max(0.08, min(0.92, sp.to_val + dy)), 4)
+
+    for _ in range(5):
         rep = validate_scene(scene, required_slots=req, required_entities=required_entities)
         if rep.valid:
             break
 
         timeline = evaluate_scene_frames(scene)
 
-        # 3a. Exact safe-area correction across all visible frames
+        # 3a. Exact safe-area correction across all visible frames (including moving keyframes/springs)
         for lyr in scene.layers:
-            if lyr.effective_allow_edge() or lyr.center is None:
+            if lyr.effective_allow_edge():
                 continue
             vis_boxes = [
                 timeline[f][lyr.id].bbox
@@ -664,7 +728,7 @@ def project_mfdsl_constraints(
             min_y = min(b.y_min for b in vis_boxes)
             max_y = max(b.y_max for b in vis_boxes)
 
-            # Shrink explicit size slightly if wider/taller than safe canvas
+            # Shrink explicit size or scale keyframes slightly if wider/taller than safe canvas
             if (max_x - min_x) > (safe_hi - safe_lo) and lyr.size is not None:
                 scale_w = (safe_hi - safe_lo - 0.02) / max(1e-4, max_x - min_x)
                 lyr.size = (round(lyr.size[0] * scale_w, 4), lyr.size[1])
@@ -685,10 +749,7 @@ def project_mfdsl_constraints(
                 shift_y = safe_hi - max_y
 
             if abs(shift_x) > 1e-5 or abs(shift_y) > 1e-5:
-                lyr.center = (
-                    round(max(0.08, min(0.92, lyr.center[0] + shift_x)), 4),
-                    round(max(0.08, min(0.92, lyr.center[1] + shift_y)), 4),
-                )
+                _translate_layer(lyr, shift_x, shift_y)
 
         # 3b. Exact minimum-translation separation for any remaining colliding pair
         rep_after_safe = validate_scene(scene, required_slots=req, required_entities=required_entities)
@@ -703,20 +764,22 @@ def project_mfdsl_constraints(
             f_col = min(scene.frames - 1, max(0, ov_issue.first_frame))
             ba = timeline2[f_col][ov_issue.layers[0]].bbox
             bb = timeline2[f_col][ov_issue.layers[1]].bbox
+            ca_x, ca_y = timeline2[f_col][ov_issue.layers[0]].cx, timeline2[f_col][ov_issue.layers[0]].cy
+            cb_x, cb_y = timeline2[f_col][ov_issue.layers[1]].cx, timeline2[f_col][ov_issue.layers[1]].cy
             inter = ba.intersection(bb)
             la = next((l for l in scene.layers if l.id == ov_issue.layers[0]), None)
             lb = next((l for l in scene.layers if l.id == ov_issue.layers[1]), None)
-            if inter is not None and la is not None and lb is not None and la.center is not None and lb.center is not None:
-                pen_x = inter.width + 0.014
-                pen_y = inter.height + 0.014
+            if inter is not None and la is not None and lb is not None:
+                pen_x = inter.width + 0.016
+                pen_y = inter.height + 0.016
                 if pen_x <= pen_y:
-                    sgn = 1.0 if lb.center[0] >= la.center[0] else -1.0
-                    la.center = (round(la.center[0] - 0.5 * sgn * pen_x, 4), la.center[1])
-                    lb.center = (round(lb.center[0] + 0.5 * sgn * pen_x, 4), lb.center[1])
+                    sgn = 1.0 if cb_x >= ca_x else -1.0
+                    _translate_layer(la, -0.5 * sgn * pen_x, 0.0)
+                    _translate_layer(lb, 0.5 * sgn * pen_x, 0.0)
                 else:
-                    sgn = 1.0 if lb.center[1] >= la.center[1] else -1.0
-                    la.center = (la.center[0], round(la.center[1] - 0.5 * sgn * pen_y, 4))
-                    lb.center = (lb.center[0], round(lb.center[1] + 0.5 * sgn * pen_y, 4))
+                    sgn = 1.0 if cb_y >= ca_y else -1.0
+                    _translate_layer(la, 0.0, -0.5 * sgn * pen_y)
+                    _translate_layer(lb, 0.0, 0.5 * sgn * pen_y)
 
     return format_mfdsl(scene)
 

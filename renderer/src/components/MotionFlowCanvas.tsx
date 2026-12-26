@@ -570,6 +570,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
         const useOndaInKeynote =
           customStyle === "keynote" && KEYNOTE_NATIVE_ONDA.has(layer.kind);
         const effectiveCustomStyle:
+          | "bauhaus"
           | "swiss"
           | "blueprint"
           | "keynote"
@@ -579,7 +580,7 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
           customStyle ??
           (NARRATIVE_V5_KINDS.has(layer.kind)
             ? isBauhausScene
-              ? "swiss"
+              ? "bauhaus"
               : "keynote"
             : null);
         const useCustomStyleLayer =

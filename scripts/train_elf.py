@@ -171,7 +171,7 @@ def main() -> int:
     )
     parser.add_argument("--train-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "train.jsonl"))
     parser.add_argument("--val-jsonl", default=str(REPO_ROOT / "data" / "datasets" / "val.jsonl"))
-    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v4"))
+    parser.add_argument("--output-dir", default=str(REPO_ROOT / "outputs" / "elf_mfdsl_v5"))
     parser.add_argument(
         "--drive-dir",
         default="/content/drive/MyDrive/MotionFlow",
