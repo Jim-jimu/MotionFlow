@@ -1,0 +1,1364 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "MotionFlow《一笔流生》",
+  "theme": "ink_flow_narrative_v5",
+  "style": "ink",
+  "palette": [
+    "#F2ECDE",
+    "#161412",
+    "#B02E22",
+    "#5A554C"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "卷一 · 设问 | 动画生成何以卡顿？",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1,
+            1.045
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.004
+            ],
+            [
+              0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#F2ECDE",
+          "#161412",
+          "#B02E22",
+          "#5A554C"
+        ],
+        "slots": {
+          "s_tag": "卷一 · 设问",
+          "s_head": "动画生成何以卡顿？",
+          "s_sub": "传统逐帧生成如挤牙膏般静止越界",
+          "s_stage": "起点::单帧孤立|中段::时序断裂|终点::画面重叠",
+          "s_take": "离散生成导致时空连贯性崩塌"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "handscroll_stage",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              0,
+              50,
+              100
+            ],
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.81,
+              0.45
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "卷二 · 破局 | 解耦语义与时空",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1.045,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.004
+            ],
+            [
+              -0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "卷二 · 破局",
+          "s_head": "解耦语义与时空",
+          "s_sub": "摒弃串行等待转向并行流生机制",
+          "s_stage": "旧法：逐词串行易越界|新法：并行流生零冲突",
+          "s_take": "大模型导演与流匹配解耦是核心",
+          "s_stage_sub": "传统方式症结|并行流生突破"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "卷三 · 机制 | 三步构建连续流",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1,
+            1.045
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.004
+            ],
+            [
+              0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#EAE0C8",
+          "#1A1714",
+          "#A62B1F",
+          "#635B4E"
+        ],
+        "slots": {
+          "s_tag": "卷三 · 机制",
+          "s_head": "三步构建连续流",
+          "s_sub": "从意图解析到流场映射再到校验",
+          "s_stage": "第一步::语义意图解析|第二步::连续流场映射|第三步::几何时空校验",
+          "s_take": "因果递进确保每一帧逻辑自洽"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "卷四 · 解构 | 三层协同架构",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1.045,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.004
+            ],
+            [
+              -0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#F2ECDE",
+          "#161412",
+          "#B02E22",
+          "#5A554C"
+        ],
+        "slots": {
+          "s_tag": "卷四 · 解构",
+          "s_head": "三层协同架构",
+          "s_sub": "意境引导并行计算底层兜底",
+          "s_stage": "顶层::意境层导方向|中层::并行流算轨迹|底层::几何层保边界",
+          "s_take": "分层剥离清晰展现系统鲁棒性"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.78,
+              0.45
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "卷五 · 实证 | 2.4倍通过率跃升",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1,
+            1.045
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.004
+            ],
+            [
+              0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "卷五 · 实证",
+          "s_head": "2.4倍通过率跃升",
+          "s_sub": "Code2Video-Compass基准对比",
+          "s_stage": "传统串行基线|并行流生新法",
+          "s_take": "量化数据证实效率与质量双优",
+          "s_stage_sub": "逐词等待·易重叠越界|一步并行·全帧零冲突"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              19,
+              45
+            ],
+            "val": 2.4,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "卷六 · 定音 | 全帧零重叠成片",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "ink_flow_narrative_v5",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1.045,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.004
+            ],
+            [
+              -0.01,
+              -0.004
+            ]
+          ]
+        },
+        "palette": [
+          "#F2ECDE",
+          "#161412",
+          "#B02E22",
+          "#5A554C"
+        ],
+        "slots": {
+          "s_tag": "卷六 · 定音",
+          "s_head": "全帧零重叠成片",
+          "s_sub": "MotionFlow定义动态叙事新标准",
+          "s_stage": "100%",
+          "s_take": "一笔流生，重塑视觉生成秩序",
+          "s_stage_sub": "全帧零重叠时空校验"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.18,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "ring",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.31,
+              0.42
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              62,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              62,
+              72
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 22,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.13,
+            "to": 0.18,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 150,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 62,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.08,
+              1.08,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": [
+            [
+              "b_tag",
+              "h_main"
+            ],
+            [
+              "h_main",
+              "v_stage"
+            ],
+            [
+              "v_stage",
+              "c_foot"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

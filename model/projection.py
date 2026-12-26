@@ -597,6 +597,11 @@ def project_mfdsl_constraints(
                 "lower_third",
                 "spotlight_card",
                 "track_lanes",
+                "kinetic_flip",
+                "process_flow",
+                "layer_explode",
+                "split_vs",
+                "handscroll_stage",
             ):
                 lyr.sub_slot = miss_k
                 break

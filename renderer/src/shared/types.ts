@@ -38,7 +38,12 @@ export type LayerKind =
   | "track_lanes"
   | "stopwatch_dial"
   | "timeline_editor"
-  | "filmstrip_stats";
+  | "filmstrip_stats"
+  | "kinetic_flip"
+  | "process_flow"
+  | "layer_explode"
+  | "split_vs"
+  | "handscroll_stage";
 
 export type SceneStyle =
   | "classic"

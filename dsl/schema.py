@@ -42,6 +42,11 @@ ALLOWED_LAYER_KINDS = (
     "stopwatch_dial",
     "timeline_editor",
     "filmstrip_stats",
+    "kinetic_flip",
+    "process_flow",
+    "layer_explode",
+    "split_vs",
+    "handscroll_stage",
 )
 ALLOWED_STYLES = (
     "classic",

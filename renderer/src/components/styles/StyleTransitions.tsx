@@ -327,13 +327,28 @@ const InkBloomComponent: React.FC<
 > = ({ children, presentationDirection, presentationProgress }) => {
   const p = presentationProgress;
   if (presentationDirection === "exiting") {
-    return <AbsoluteFill style={{ zIndex: 0 }}>{children}</AbsoluteFill>;
+    const fadeOut = 1 - ease(0.35, 1.0, p) * 0.28;
+    const scaleOut = 1 + ease(0, 1, p) * 0.025;
+    return (
+      <AbsoluteFill
+        style={{
+          zIndex: 0,
+          opacity: fadeOut,
+          transform: `scale(${scaleOut.toFixed(4)})`,
+        }}
+      >
+        {children}
+      </AbsoluteFill>
+    );
   }
   if (p >= 0.999) {
     return <AbsoluteFill style={{ zIndex: 1 }}>{children}</AbsoluteFill>;
   }
 
-  const rPct = inkStrokeEase(0, 1, p) * 142;
+  const k = inkStrokeEase(0, 1, p);
+  const rPct = k * 146;
+  const rPx = (rPct / 100) * 1920 * 0.78;
+  const ringAlpha = Math.max(0, 1 - ease(0.62, 0.98, p));
 
   return (
     <AbsoluteFill style={{ zIndex: 1 }}>
@@ -344,26 +359,37 @@ const InkBloomComponent: React.FC<
       >
         {children}
       </AbsoluteFill>
-      {p > 0.01 && p < 0.95 && (
+      {p > 0.01 && p < 0.97 && (
         <svg
           viewBox="0 0 1920 1080"
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
         >
+          {/* Layered wet-ink tide rings (水墨晕染水痕) */}
           <circle
             cx={960}
             cy={540}
-            r={(rPct / 100) * 1920 * 0.78}
+            r={Math.max(4, rPx - 14)}
             fill="none"
-            stroke="rgba(22, 20, 18, 0.42)"
-            strokeWidth={24}
+            stroke={`rgba(24, 21, 18, ${(0.22 * ringAlpha).toFixed(3)})`}
+            strokeWidth={34}
           />
           <circle
             cx={960}
             cy={540}
-            r={(rPct / 100) * 1920 * 0.78 + 10}
+            r={rPx}
             fill="none"
-            stroke="rgba(22, 20, 18, 0.16)"
-            strokeWidth={14}
+            stroke={`rgba(20, 18, 15, ${(0.46 * ringAlpha).toFixed(3)})`}
+            strokeWidth={16}
+            strokeDasharray="160 18 96 14 210 22"
+          />
+          <circle
+            cx={960}
+            cy={540}
+            r={rPx + 16}
+            fill="none"
+            stroke={`rgba(176, 46, 34, ${(0.18 * ringAlpha).toFixed(3)})`}
+            strokeWidth={6}
+            strokeDasharray="48 36 82 28"
           />
         </svg>
       )}

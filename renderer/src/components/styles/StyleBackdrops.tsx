@@ -551,14 +551,18 @@ export const RisoBackdrop: React.FC<{ scene: SceneSpec; frame: number }> = ({
 };
 
 /**
- * 5. L19 Chinese Xieyi Ink Wash (宣纸留白与墨晕) Backdrop
+ * 5. L19 Chinese Xieyi Ink Wash (宣纸留白·墨竹扶风·宋式装裱) Backdrop
  */
 export const InkBackdrop: React.FC<{ scene: SceneSpec; frame: number }> = ({
   scene,
   frame,
 }) => {
   const tk = resolveInkTokens(scene.palette);
-  const t = frame / Math.max(1, scene.fps);
+  const fps = Math.max(1, scene.fps);
+  const t = frame / fps;
+  const prog = Math.max(0, Math.min(1, frame / Math.max(1, scene.frames - 1)));
+  const swayDeg = Math.sin(t * 1.25) * 2.4;
+  const mistShift = Math.sin(t * 0.42) * 26;
 
   return (
     <AbsoluteFill style={{ backgroundColor: tk.paper, pointerEvents: "none" }}>
@@ -567,61 +571,176 @@ export const InkBackdrop: React.FC<{ scene: SceneSpec; frame: number }> = ({
         style={{ width: "100%", height: "100%", display: "block" }}
       >
         <defs>
-          <radialGradient id="ink-xuan-wash" cx="50%" cy="46%" r="70%">
+          <radialGradient id="ink-xuan-wash" cx="50%" cy="46%" r="72%">
             <stop offset="0%" stopColor={tk.paper} />
-            <stop offset="76%" stopColor={tk.paper} />
+            <stop offset="72%" stopColor={tk.paper} />
             <stop offset="100%" stopColor={tk.paperWarm} />
           </radialGradient>
+          <radialGradient id="ink-stain-top" cx="14%" cy="16%" r="38%">
+            <stop offset="0%" stopColor="rgba(38, 35, 30, 0.055)" />
+            <stop offset="65%" stopColor="rgba(38, 35, 30, 0.018)" />
+            <stop offset="100%" stopColor="rgba(242, 236, 222, 0)" />
+          </radialGradient>
+          <radialGradient id="ink-stain-bot" cx="88%" cy="84%" r="42%">
+            <stop offset="0%" stopColor="rgba(120, 96, 68, 0.065)" />
+            <stop offset="70%" stopColor="rgba(38, 35, 30, 0.015)" />
+            <stop offset="100%" stopColor="rgba(242, 236, 222, 0)" />
+          </radialGradient>
           <linearGradient id="ink-far-mist" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(36, 34, 30, 0.08)" />
-            <stop offset="65%" stopColor="rgba(36, 34, 30, 0.02)" />
+            <stop offset="0%" stopColor="rgba(34, 31, 27, 0.075)" />
+            <stop offset="68%" stopColor="rgba(34, 31, 27, 0.02)" />
             <stop offset="100%" stopColor="rgba(242, 236, 222, 0)" />
           </linearGradient>
         </defs>
 
+        {/* Warm handmade Xuan paper base & subtle wet-ink paper diffusion */}
         <rect x={0} y={0} width={1920} height={1080} fill="url(#ink-xuan-wash)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#ink-stain-top)" />
+        <rect x={0} y={0} width={1920} height={1080} fill="url(#ink-stain-bot)" />
 
-        {/* Subtle far-distance清墨 (qing-ink) mountain mist silhouette leaving 75% blank paper */}
+        {/* Distant breathing清墨 mountain-mist horizon leaving >75% poetic negative space */}
         <path
-          d={`M -40 430 Q ${340 + Math.sin(t * 0.3) * 14} 330 760 405 T 1560 365 T 1960 415 L 1960 560 L -40 560 Z`}
+          d={`M -60 790 Q ${360 + mistShift} 705 820 770 T 1620 735 T 1980 780 L 1980 960 L -60 960 Z`}
           fill="url(#ink-far-mist)"
         />
+        <path
+          d={`M -60 410 Q ${320 - mistShift * 0.7} 335 760 398 T 1560 362 T 1980 408 L 1980 535 L -60 535 Z`}
+          fill="url(#ink-far-mist)"
+          opacity={0.62}
+        />
 
-        {/* Delicate handmade Xuan paper fibres */}
-        {Array.from({ length: 18 }, (_, i) => {
-          const fx = ((i * 197 + 83) % 1780) + 70;
-          const fy = ((i * 131 + 61) % 940) + 70;
+        {/* Delicate handmade Xuan mulberry paper fibres */}
+        {Array.from({ length: 22 }, (_, i) => {
+          const fx = ((i * 197 + 83) % 1760) + 80;
+          const fy = ((i * 131 + 61) % 920) + 80;
           return (
             <path
               key={i}
-              d={`M ${fx} ${fy} Q ${fx + 14} ${fy - 4} ${fx + 26} ${fy + 3}`}
+              d={`M ${fx} ${fy} Q ${fx + 15} ${fy - 4} ${fx + 28} ${fy + 3}`}
               fill="none"
-              stroke="rgba(120, 106, 84, 0.16)"
+              stroke="rgba(116, 102, 80, 0.15)"
               strokeWidth={1.1}
               strokeLinecap="round"
             />
           );
         })}
 
-        {/* Classical scroll colophon corner mark */}
-        <g transform="translate(1828, 76)">
+        {/* Swaying Xieyi Ink Bamboo Silhouette in Top-Left Outer Margin (Z1_水墨 reference) */}
+        <g
+          transform={`translate(46, 22) rotate(${swayDeg.toFixed(2)}, 20, 20)`}
+          opacity={0.42}
+        >
+          {/* Segmented bamboo culm */}
+          <path
+            d="M 18 -10 Q 34 86 52 184"
+            fill="none"
+            stroke={tk.zhong}
+            strokeWidth={4.2}
+            strokeLinecap="round"
+          />
+          <path
+            d="M 54 192 Q 66 268 76 344"
+            fill="none"
+            stroke={tk.dan}
+            strokeWidth={3.1}
+            strokeLinecap="round"
+          />
+          {/* Bamboo nodes (竹节) */}
+          <line x1={31} y1={84} x2={41} y2={81} stroke={tk.nong} strokeWidth={2.4} strokeLinecap="round" />
+          <line x1={48} y1={186} x2={58} y2={183} stroke={tk.nong} strokeWidth={2.2} strokeLinecap="round" />
+          {/* Calligraphic bamboo leaves (撇竹叶) */}
+          <g transform={`rotate(${(Math.sin(t * 1.8) * 3.2).toFixed(2)}, 38, 90)`}>
+            <path d="M 37 86 Q 76 72 118 82 Q 78 88 37 86 Z" fill={tk.nong} />
+            <path d="M 37 88 Q 68 102 106 124 Q 65 111 37 88 Z" fill={tk.zhong} />
+            <path d="M 35 88 Q 16 114 -2 142 Q 18 118 35 88 Z" fill={tk.dan} />
+          </g>
+          <g transform={`rotate(${(Math.sin(t * 1.6 + 0.9) * 3.6).toFixed(2)}, 54, 190)`}>
+            <path d="M 54 188 Q 96 176 142 192 Q 96 196 54 188 Z" fill={tk.nong} />
+            <path d="M 54 190 Q 88 212 124 242 Q 82 222 54 190 Z" fill={tk.zhong} />
+            <path d="M 53 191 Q 66 226 78 266 Q 59 230 53 191 Z" fill={tk.dan} />
+          </g>
+        </g>
+
+        {/* Subtle Bottom-Right Distant Reed / Bamboo Tip Echo */}
+        <g
+          transform={`translate(1858, 1040) rotate(${(-swayDeg * 0.9).toFixed(2)}, 0, 0)`}
+          opacity={0.32}
+        >
+          <path d="M 10 20 Q -14 -55 -34 -128" fill="none" stroke={tk.zhong} strokeWidth={3.2} strokeLinecap="round" />
+          <path d="M -22 -84 Q -64 -98 -104 -88 Q -62 -82 -22 -84 Z" fill={tk.zhong} />
+          <path d="M -28 -106 Q -62 -132 -92 -156 Q -55 -124 -28 -106 Z" fill={tk.dan} />
+        </g>
+
+        {/* Song-dynasty Double-Hairline Scroll Mounting Frame (宣纸装裱细线框) */}
+        <rect
+          x={42}
+          y={34}
+          width={1836}
+          height={1012}
+          fill="none"
+          stroke="rgba(92, 80, 64, 0.24)"
+          strokeWidth={1.4}
+        />
+        <rect
+          x={50}
+          y={42}
+          width={1820}
+          height={996}
+          fill="none"
+          stroke="rgba(92, 80, 64, 0.13)"
+          strokeWidth={0.9}
+        />
+
+        {/* Indented Classical Corner Accents (四角曲尺线) */}
+        {[
+          [42, 34, 1, 1],
+          [1878, 34, -1, 1],
+          [42, 1046, 1, -1],
+          [1878, 1046, -1, -1],
+        ].map(([cx, cy, sx, sy], idx) => (
+          <path
+            key={idx}
+            d={`M ${cx} ${cy + sy * 22} L ${cx + sx * 22} ${cy + sy * 22} L ${cx + sx * 22} ${cy}`}
+            fill="none"
+            stroke="rgba(176, 46, 34, 0.36)"
+            strokeWidth={1.3}
+          />
+        ))}
+
+        {/* Live Handscroll Progress Thread along Bottom Mounting Rule */}
+        <line
+          x1={76}
+          y1={1046}
+          x2={76 + 1768 * prog}
+          y2={1046}
+          stroke={tk.seal}
+          strokeWidth={2.2}
+          strokeOpacity={0.55}
+        />
+        <circle
+          cx={76 + 1768 * prog}
+          cy={1046}
+          r={3.5}
+          fill={tk.seal}
+          fillOpacity={0.75}
+        />
+
+        {/* Classical Scroll Colophon Corner Seal & Margin Caption */}
+        <g transform="translate(1832, 76)">
           <rect
             x={-14}
             y={-14}
             width={28}
             height={28}
             rx={2}
-            fill="none"
-            stroke={tk.seal}
-            strokeWidth={1.6}
-            strokeOpacity={0.62}
+            fill={tk.seal}
+            fillOpacity={0.86}
           />
           <text
             x={0}
             y={5}
             textAnchor="middle"
-            fill={tk.seal}
-            fillOpacity={0.75}
+            fill="#F2ECDE"
             fontFamily={INK_SERIF_FONT}
             fontSize={14}
             fontWeight={700}

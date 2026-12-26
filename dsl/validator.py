@@ -57,6 +57,11 @@ TEXT_BEARING_KINDS = frozenset(
         "stopwatch_dial",
         "timeline_editor",
         "filmstrip_stats",
+        "kinetic_flip",
+        "process_flow",
+        "layer_explode",
+        "split_vs",
+        "handscroll_stage",
     }
 )
 INTRINSIC_REVEAL_FRAMES: dict[str, int] = {
@@ -71,10 +76,15 @@ INTRINSIC_REVEAL_FRAMES: dict[str, int] = {
     "track_lanes": 18,
     "timeline_editor": 18,
     "filmstrip_stats": 18,
+    "kinetic_flip": 18,
+    "handscroll_stage": 18,
     "lower_third": 20,
     "spotlight_card": 20,
     "studio_window": 20,
     "progress_steps": 20,
+    "process_flow": 20,
+    "layer_explode": 20,
+    "split_vs": 20,
     "code_block": 22,
     "code_diff": 22,
     "terminal": 22,
@@ -271,6 +281,11 @@ def validate_scene(
                 "track_lanes",
                 "timeline_editor",
                 "filmstrip_stats",
+                "kinetic_flip",
+                "process_flow",
+                "layer_explode",
+                "split_vs",
+                "handscroll_stage",
             )
             and not (layer.slot or (layer.text and layer.text.strip()))
         ):

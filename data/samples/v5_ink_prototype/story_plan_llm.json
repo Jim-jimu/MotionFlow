@@ -1,0 +1,85 @@
+{
+  "film_title": "MotionFlow《一笔流生》",
+  "logline": "揭示传统动画生成的离散卡顿痛点，展示通过语义导演与并行流匹配解耦及三层协同架构，实现2.4倍通过率跃升与全帧零重叠的技术突破。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "卷一 · 设问",
+      "headline": "动画生成何以卡顿？",
+      "sub_headline": "传统逐帧生成如挤牙膏般静止越界",
+      "stage_text": "起点::单帧孤立|中段::时序断裂|终点::画面重叠",
+      "stage_sub": "",
+      "takeaway": "离散生成导致时空连贯性崩塌",
+      "metrics": [
+        0,
+        50,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "卷二 · 破局",
+      "headline": "解耦语义与时空",
+      "sub_headline": "摒弃串行等待转向并行流生机制",
+      "stage_text": "旧法：逐词串行易越界|新法：并行流生零冲突",
+      "stage_sub": "传统方式症结|并行流生突破",
+      "takeaway": "大模型导演与流匹配解耦是核心",
+      "metrics": [],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "卷三 · 机制",
+      "headline": "三步构建连续流",
+      "sub_headline": "从意图解析到流场映射再到校验",
+      "stage_text": "第一步::语义意图解析|第二步::连续流场映射|第三步::几何时空校验",
+      "stage_sub": "",
+      "takeaway": "因果递进确保每一帧逻辑自洽",
+      "metrics": [],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "卷四 · 解构",
+      "headline": "三层协同架构",
+      "sub_headline": "意境引导并行计算底层兜底",
+      "stage_text": "顶层::意境层导方向|中层::并行流算轨迹|底层::几何层保边界",
+      "stage_sub": "",
+      "takeaway": "分层剥离清晰展现系统鲁棒性",
+      "metrics": [],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "卷五 · 实证",
+      "headline": "2.4倍通过率跃升",
+      "sub_headline": "Code2Video-Compass基准对比",
+      "stage_text": "传统串行基线|并行流生新法",
+      "stage_sub": "逐词等待·易重叠越界|一步并行·全帧零冲突",
+      "takeaway": "量化数据证实效率与质量双优",
+      "metrics": [
+        19,
+        45
+      ],
+      "highlight_val": 2.4
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "卷六 · 定音",
+      "headline": "全帧零重叠成片",
+      "sub_headline": "MotionFlow定义动态叙事新标准",
+      "stage_text": "100%",
+      "stage_sub": "全帧零重叠时空校验",
+      "takeaway": "一笔流生，重塑视觉生成秩序",
+      "metrics": [],
+      "highlight_val": 100
+    }
+  ]
+}

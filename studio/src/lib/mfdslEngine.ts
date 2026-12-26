@@ -52,6 +52,11 @@ const TEXT_BEARING_KINDS = new Set<LayerKind>([
   "stopwatch_dial",
   "timeline_editor",
   "filmstrip_stats",
+  "kinetic_flip",
+  "process_flow",
+  "layer_explode",
+  "split_vs",
+  "handscroll_stage",
 ]);
 
 const INTRINSIC_REVEAL_FRAMES: Partial<Record<LayerKind, number>> = {
@@ -66,10 +71,15 @@ const INTRINSIC_REVEAL_FRAMES: Partial<Record<LayerKind, number>> = {
   track_lanes: 18,
   timeline_editor: 18,
   filmstrip_stats: 18,
+  kinetic_flip: 18,
+  handscroll_stage: 18,
   lower_third: 20,
   spotlight_card: 20,
   studio_window: 20,
   progress_steps: 20,
+  process_flow: 20,
+  layer_explode: 20,
+  split_vs: 20,
   code_block: 22,
   code_diff: 22,
   terminal: 22,

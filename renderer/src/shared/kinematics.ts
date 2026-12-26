@@ -222,6 +222,16 @@ export function defaultLayerBaseSize(
       return [0.88, 0.84];
     case "filmstrip_stats":
       return [0.9, 0.86];
+    case "kinetic_flip":
+      return [0.76, 0.42];
+    case "process_flow":
+      return [0.84, 0.44];
+    case "layer_explode":
+      return [0.82, 0.5];
+    case "split_vs":
+      return [0.84, 0.46];
+    case "handscroll_stage":
+      return [0.88, 0.5];
     case "skyline":
       return [1.0, 0.56];
     case "train":

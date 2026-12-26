@@ -287,11 +287,40 @@ def _add_scene_sfx(
                     )
         elif st == "ink":
             drum_mute_windows.append((offset_sec, offset_sec + scene.frames / fps))
-            add_voice(y, rng, t0 + 0.05, min(0.65, span * 0.45), 62, 0.095, "brush_air")
+            add_voice(y, rng, t0 + 0.04, min(0.62, span * 0.42), 62, 0.092, "brush_air")
             if layer.kind in ("poster_title", "title_card", "viewfinder", "ring"):
-                add_voice(y, rng, t0 + min(0.55, span * 0.5), 0.32, 48, 0.19, "stamp_thump", 0.24)
-            if layer.kind == "skyline":
-                add_voice(y, rng, t0 + 0.18, 0.22, 86, 0.08, "ink_drip", -0.3)
+                add_voice(y, rng, t0 + min(0.55, span * 0.48), 0.32, 48, 0.18, "stamp_thump", 0.22)
+            elif layer.kind == "kinetic_flip":
+                # Beat 2 red-brush strikethrough + Beat 3 vermilion thesis seal
+                add_voice(y, rng, t0 + span * 0.34, min(0.48, span * 0.26), 66, 0.115, "brush_air", -0.25)
+                add_voice(y, rng, t0 + span * 0.76, 0.34, 48, 0.22, "stamp_thump", 0.28)
+            elif layer.kind == "process_flow":
+                # Three sequential causal ink-bridge plucks + seal completion
+                for bi, b_frac in enumerate((0.14, 0.44, 0.74)):
+                    add_voice(
+                        y,
+                        rng,
+                        t0 + span * b_frac,
+                        0.75,
+                        PENTATONIC_D[6 + bi * 2],
+                        0.11,
+                        "guqin",
+                        -0.35 + bi * 0.35,
+                    )
+                add_voice(y, rng, t0 + span * 0.85, 0.30, 50, 0.17, "stamp_thump", 0.32)
+            elif layer.kind == "layer_explode":
+                # Scroll unrolling sweep + 3 staggered leader-line chimes
+                add_voice(y, rng, t0 + span * 0.26, min(0.7, span * 0.34), 60, 0.105, "brush_air")
+                for li, l_frac in enumerate((0.48, 0.63, 0.78)):
+                    add_voice(y, rng, t0 + span * l_frac, 0.55, PENTATONIC_D[8 + li], 0.068, "glock", 0.3 * ((-1) ** li))
+            elif layer.kind == "split_vs":
+                # Divider brush sweep + final verdict seal stamp
+                add_voice(y, rng, t0 + span * 0.32, min(0.75, span * 0.38), 58, 0.115, "brush_air")
+                add_voice(y, rng, t0 + span * 0.78, 0.36, 46, 0.23, "stamp_thump", 0.25)
+            elif layer.kind in ("handscroll_stage", "skyline"):
+                add_voice(y, rng, t0 + 0.16, 0.24, 86, 0.08, "ink_drip", -0.3)
+                for wi, w_frac in enumerate((0.24, 0.54, 0.84)):
+                    add_voice(y, rng, t0 + span * w_frac, 0.22, 82 + wi * 3, 0.065, "ink_drip", -0.35 + wi * 0.35)
             continue
 
         # Shared Bauhaus / mechanical interaction cues

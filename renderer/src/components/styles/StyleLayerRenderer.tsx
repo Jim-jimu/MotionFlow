@@ -1793,6 +1793,43 @@ const VermilionSealSvg: React.FC<{
   );
 };
 
+function parseStagePairs(
+  lines: string[],
+  sub: string | undefined,
+  defaultItems: Array<{ title: string; detail: string }>
+): Array<{ title: string; detail: string }> {
+  const subParts = (sub ?? "")
+    .split("|")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (lines.length === 1 && lines[0].includes("->")) {
+    const arrowParts = lines[0]
+      .split("->")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (arrowParts.length >= 2) {
+      return arrowParts.map((p, i) => ({
+        title: p,
+        detail: subParts[i] ?? defaultItems[i % defaultItems.length].detail,
+      }));
+    }
+  }
+  const source = lines.length >= 2 ? lines : defaultItems.map((d) => d.title);
+  return source.map((raw, idx) => {
+    if (raw.includes("::")) {
+      const [t, d] = raw.split("::", 2);
+      return {
+        title: t.trim() || defaultItems[idx % defaultItems.length].title,
+        detail: (d?.trim() || subParts[idx] || defaultItems[idx % defaultItems.length].detail),
+      };
+    }
+    return {
+      title: raw.trim() || defaultItems[idx % defaultItems.length].title,
+      detail: subParts[idx] ?? (lines.length >= 2 && idx === 0 && subParts.length === 1 ? subParts[0] : defaultItems[idx % defaultItems.length].detail),
+    };
+  });
+}
+
 const InkLayerView: React.FC<StyleLayerRendererProps> = ({
   layer,
   scene,
@@ -1800,20 +1837,107 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
   cxNorm,
 }) => {
   const tk = resolveInkTokens(scene.palette);
-  const localSec = Math.max(0, frame - layer.show[0]) / Math.max(1, scene.fps);
-  const lines = getLayerLines(scene, layer, "INK WASH HORIZON");
+  const fps = Math.max(1, scene.fps);
+  const localFrame = Math.max(0, frame - layer.show[0]);
+  const spanFrames = Math.max(1, layer.show[1] - layer.show[0] - 1);
+  const localSec = localFrame / fps;
+  // Normalized layer lifecycle [0..1] so multi-beat choreography evolves across the ENTIRE shot
+  const u = Math.max(0, Math.min(1, localFrame / spanFrames));
+  const lines = getLayerLines(scene, layer, "一笔流生");
   const sub = getLayerSub(scene, layer);
 
+  // 0. Compact Handscroll Marginalia Tag / Colophon (`badge`, `pulse_pill`, `callout`, `lower_third`)
+  if (
+    layer.kind === "badge" ||
+    layer.kind === "pulse_pill" ||
+    layer.kind === "callout" ||
+    layer.kind === "lower_third"
+  ) {
+    const px = layer.fontPx ?? (layer.kind === "lower_third" ? 26 : 22);
+    const drawP = inkStrokeEase(0.0, 0.34, u);
+    const align = cxNorm < 0.42 ? "flex-start" : cxNorm > 0.58 ? "flex-end" : "center";
+    const pulse = 0.72 + 0.28 * Math.sin(localSec * 3.4);
+
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: align,
+        }}
+      >
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "7px 18px",
+            backgroundColor: "rgba(242, 236, 222, 0.86)",
+            borderLeft: `3.5px solid ${tk.seal}`,
+            borderBottom: `1.2px solid rgba(40, 36, 30, ${(0.28 * drawP).toFixed(2)})`,
+            boxShadow: "0 4px 16px rgba(32, 28, 22, 0.05)",
+          }}
+        >
+          <span
+            style={{
+              width: 9,
+              height: 9,
+              borderRadius: 1.5,
+              backgroundColor: tk.seal,
+              opacity: pulse,
+              display: "inline-block",
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              fontFamily: hasCjk(lines.join("")) ? INK_CALLIGRAPHY_FONT : INK_SERIF_FONT,
+              fontSize: px,
+              fontWeight: 700,
+              letterSpacing: hasCjk(lines.join("")) ? "0.08em" : "0.06em",
+              color: tk.jiao,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {lines.join(" · ")}
+          </span>
+          {sub && (
+            <span
+              style={{
+                fontFamily: INK_SERIF_FONT,
+                fontSize: Math.max(15, Math.round(px * 0.78)),
+                fontWeight: 600,
+                color: tk.zhong,
+                letterSpacing: "0.06em",
+                paddingLeft: 8,
+                borderLeft: "1px solid rgba(60, 52, 42, 0.25)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {sub}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 1. Hero Calligraphy Thesis Inscription (`poster_title`, `title_card`, `text`, `blur_text`, `shimmer_text`)
   if (
     layer.kind === "poster_title" ||
     layer.kind === "title_card" ||
     layer.kind === "text" ||
-    layer.kind === "callout" ||
-    layer.kind === "badge"
+    layer.kind === "blur_text" ||
+    layer.kind === "shimmer_text"
   ) {
-    const fontPx = layer.fontPx ?? 108;
+    const fontPx = layer.fontPx ?? 96;
     const align = cxNorm < 0.44 ? "flex-start" : cxNorm > 0.56 ? "flex-end" : "center";
-    const sealP = outCubic(0.45, 0.85, localSec);
+    const sealP = outCubic(0.32, 0.72, localSec);
+    const brushRuleP = inkStrokeEase(0.18, 0.85, localSec);
+    const sealChar = layer.shape === "rounded" ? "立" : layer.color === 2 ? "破" : "墨";
 
     return (
       <div
@@ -1832,11 +1956,10 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
               display: "flex",
               alignItems: "center",
               gap: 10,
-              marginBottom: 14,
-              opacity: inkStrokeEase(0.02, 0.5, localSec),
+              marginBottom: 10,
+              opacity: inkStrokeEase(0.02, 0.42, localSec),
             }}
           >
-            {/* L19: Small vermilion square marks the start of each inscription colophon */}
             <span
               style={{
                 width: 11,
@@ -1848,10 +1971,11 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
             <span
               style={{
                 fontFamily: INK_SERIF_FONT,
-                fontSize: Math.max(20, Math.round(fontPx * 0.24)),
+                fontSize: Math.max(19, Math.round(fontPx * 0.25)),
                 fontWeight: 600,
                 letterSpacing: "0.14em",
                 color: tk.zhong,
+                whiteSpace: "nowrap",
               }}
             >
               {sub}
@@ -1859,10 +1983,11 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           </div>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-          <div>
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: align }}>
             {lines.map((ln, idx) => {
-              const p = inkStrokeEase(0.08 + idx * 0.18, 0.68 + idx * 0.18, localSec);
+              const p = inkStrokeEase(0.05 + idx * 0.16, 0.58 + idx * 0.16, localSec);
+              const driftX = (1 - p) * -18;
               return (
                 <div
                   key={idx}
@@ -1870,11 +1995,12 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
                     fontFamily: INK_CALLIGRAPHY_FONT,
                     fontSize: fontPx,
                     fontWeight: 700,
-                    lineHeight: 1.16,
+                    lineHeight: 1.15,
                     letterSpacing: hasCjk(ln) ? "0.06em" : "-0.01em",
                     color: tk.jiao,
                     opacity: p,
-                    filter: p < 0.85 ? `blur(${((1 - p) * 3.5).toFixed(2)}px)` : undefined,
+                    transform: `translateX(${driftX.toFixed(1)}px)`,
+                    filter: p < 0.88 ? `blur(${((1 - p) * 3.2).toFixed(2)}px)` : undefined,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -1882,15 +2008,39 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
                 </div>
               );
             })}
+            {/* Tapered Flying-White Brushstroke Underline */}
+            <svg
+              width={Math.min(760, Math.max(180, fontPx * 4.4))}
+              height={14}
+              viewBox="0 0 420 14"
+              style={{ marginTop: 4, overflow: "visible" }}
+            >
+              <path
+                d={`M 2 8 Q 165 3 ${4 + 408 * brushRuleP} 7`}
+                fill="none"
+                stroke={layer.color === 2 ? tk.seal : tk.nong}
+                strokeWidth={3.4}
+                strokeLinecap="round"
+                opacity={0.78}
+              />
+              <path
+                d={`M 36 11 Q 210 8 ${16 + 382 * brushRuleP} 11`}
+                fill="none"
+                stroke={tk.dan}
+                strokeWidth={1.3}
+                strokeDasharray="24 8 16 6"
+                strokeLinecap="round"
+              />
+            </svg>
           </div>
 
           {/* White-carved Vermilion Seal (白文朱砂印) */}
-          <svg width={64} height={64} viewBox="-34 -34 68 68" style={{ flexShrink: 0 }}>
+          <svg width={58} height={58} viewBox="-34 -34 68 68" style={{ flexShrink: 0 }}>
             <VermilionSealSvg
               x={0}
               y={0}
-              size={52}
-              char="印"
+              size={48}
+              char={sealChar}
               color={tk.seal}
               progress={sealP}
             />
@@ -1900,9 +2050,1115 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
     );
   }
 
+  // 2. `kinetic_flip`: 3-Beat Old Misconception -> Vermilion Brush Strikethrough -> New Breakthrough Thesis
+  if (layer.kind === "kinetic_flip") {
+    const pairs = parseStagePairs(lines, sub, [
+      { title: "逐帧串行等待 · 画面静止卡顿", detail: "传统自回归动画生成" },
+      { title: "全帧并行流生 · 帧帧皆有气韵", detail: "连续流匹配时空编排" },
+    ]);
+    const oldItem = pairs[0];
+    const newItem = pairs[1] ?? {
+      title: "全帧并行流生 · 零重叠一步成卷",
+      detail: "流匹配时空约束求解",
+    };
+
+    const pOld = inkStrokeEase(0.0, 0.18, u);
+    const pStrike = inkStrokeEase(0.18, 0.38, u);
+    const pPoSeal = outCubic(0.28, 0.42, u);
+    const pBridge = inkStrokeEase(0.32, 0.48, u);
+    const pNew = inkStrokeEase(0.36, 0.60, u);
+    const pUnder = inkStrokeEase(0.46, 0.68, u);
+    const pLiSeal = outCubic(0.58, 0.73, u);
+
+    const oldDim = lerp(0.92, 0.42, pStrike);
+
+    return (
+      <svg viewBox="0 0 1460 454" style={{ width: "100%", height: "100%", overflow: "visible" }}>
+        {/* Beat 1: Upper Muted Xuan Strip (旧式之困) */}
+        <g opacity={pOld}>
+          <rect
+            x={76}
+            y={28}
+            width={1308}
+            height={146}
+            rx={8}
+            fill="rgba(36, 33, 28, 0.045)"
+            stroke="rgba(62, 56, 46, 0.22)"
+            strokeWidth={1.4}
+          />
+          <rect x={76} y={28} width={6} height={146} fill={tk.zhong} />
+          <text
+            x={116}
+            y={70}
+            fill={tk.zhong}
+            fontFamily={INK_SERIF_FONT}
+            fontSize={21}
+            fontWeight={600}
+            letterSpacing="0.12em"
+          >
+            {`【旧式之困】 ${oldItem.detail}`}
+          </text>
+          <text
+            x={116}
+            y={136}
+            fill={tk.nong}
+            fillOpacity={oldDim}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={52}
+            fontWeight={700}
+            letterSpacing="0.04em"
+          >
+            {oldItem.title}
+          </text>
+
+          {/* Beat 2: Animated Vermilion Dry-Brush Strikethrough (朱砂飞白批抹) */}
+          {pStrike > 0.01 && (
+            <g>
+              <path
+                d={`M 106 122 Q 540 112 ${106 + 1050 * pStrike} 124`}
+                fill="none"
+                stroke={tk.seal}
+                strokeWidth={9.5}
+                strokeLinecap="round"
+                opacity={0.86}
+              />
+              <path
+                d={`M 124 130 Q 590 121 ${124 + 1020 * pStrike} 131`}
+                fill="none"
+                stroke={tk.seal}
+                strokeWidth={2.6}
+                strokeDasharray="36 10 22 8 48 12"
+                strokeLinecap="round"
+                opacity={0.72}
+              />
+            </g>
+          )}
+
+          <g transform="translate(1316, 102) rotate(-8)">
+            <VermilionSealSvg x={0} y={0} size={46} char="破" color={tk.seal} progress={pPoSeal} />
+          </g>
+        </g>
+
+        {/* Causal Vertical Brush Flow Drop (转折承接笔势) */}
+        {pBridge > 0.01 && (
+          <g>
+            <path
+              d={`M 210 176 C 210 202, 232 214, 232 ${176 + 68 * pBridge}`}
+              fill="none"
+              stroke={tk.seal}
+              strokeWidth={3.2}
+              strokeLinecap="round"
+            />
+            <circle cx={232} cy={176 + 68 * pBridge} r={5.5 * pBridge} fill={tk.seal} />
+            <text
+              x={252}
+              y={218}
+              fill={tk.seal}
+              fontFamily={INK_SERIF_FONT}
+              fontSize={20}
+              fontWeight={700}
+              letterSpacing="0.14em"
+              opacity={pBridge}
+            >
+              一笔破局 · 转入并行流场
+            </text>
+          </g>
+        )}
+
+        {/* Beat 3: Lower Luminous Xuan Scroll Breakthrough Card (并行立新) */}
+        {pNew > 0.01 && (
+          <g
+            opacity={pNew}
+            transform={`translate(0, ${((1 - pNew) * 22).toFixed(1)})`}
+          >
+            <rect
+              x={76}
+              y={246}
+              width={1308}
+              height={180}
+              rx={10}
+              fill="rgba(248, 243, 232, 0.95)"
+              stroke={tk.seal}
+              strokeWidth={2.0}
+              strokeOpacity={0.58}
+            />
+            <rect x={76} y={246} width={8} height={180} fill={tk.seal} />
+            <text
+              x={116}
+              y={292}
+              fill={tk.seal}
+              fontFamily={INK_SERIF_FONT}
+              fontSize={22}
+              fontWeight={700}
+              letterSpacing="0.12em"
+            >
+              {`【新境之立】 ${newItem.detail}`}
+            </text>
+            <text
+              x={116}
+              y={368}
+              fill={tk.jiao}
+              fontFamily={INK_CALLIGRAPHY_FONT}
+              fontSize={62}
+              fontWeight={700}
+              letterSpacing="0.04em"
+            >
+              {newItem.title}
+            </text>
+            {/* Loaded Jiao-Ink Flying-White Brush Underline */}
+            <path
+              d={`M 114 396 Q 620 388 ${114 + 1080 * pUnder} 395`}
+              fill="none"
+              stroke={tk.jiao}
+              strokeWidth={5.2}
+              strokeLinecap="round"
+            />
+            <path
+              d={`M 140 404 Q 640 398 ${140 + 1020 * pUnder} 403`}
+              fill="none"
+              stroke={tk.zhong}
+              strokeWidth={1.8}
+              strokeDasharray="32 9 18 7"
+              strokeLinecap="round"
+            />
+            <VermilionSealSvg x={1316} y={336} size={56} char="立" color={tk.seal} progress={pLiSeal} />
+          </g>
+        )}
+      </svg>
+    );
+  }
+
+  // 3. `process_flow` (+ `node_graph`, `progress_steps`): Sequential Causal Ink Chain Across Whole Shot
+  if (
+    layer.kind === "process_flow" ||
+    layer.kind === "node_graph" ||
+    layer.kind === "progress_steps"
+  ) {
+    const stages = parseStagePairs(lines, sub, [
+      { title: "诗意立意", detail: "大模型导演规划六幕叙事" },
+      { title: "全帧流生", detail: "流匹配并行生成时空轨迹" },
+      { title: "零叠成卷", detail: "逐帧几何校验一步渲染" },
+    ]).slice(0, 4);
+    const n = stages.length;
+    const numerals = ["壹", "贰", "叁", "肆"];
+    const cardW = n <= 3 ? 390 : 310;
+    const gapW = n <= 3 ? 130 : 76;
+    const totalW = n * cardW + (n - 1) * gapW;
+    const startX = (1612 - totalW) / 2;
+
+    // Continuous qi-pulse position across [0..1]
+    const qiProg = inkStrokeEase(0.04, 0.76, u);
+    const qiX = startX + cardW * 0.5 + (totalW - cardW) * qiProg;
+
+    return (
+      <svg viewBox="0 0 1612 476" style={{ width: "100%", height: "100%", overflow: "visible" }}>
+        {/* Connecting Flying-White Calligraphy Brush Bridges */}
+        {stages.slice(0, -1).map((_, idx) => {
+          const bStart = 0.13 + idx * (0.46 / Math.max(1, n - 1));
+          const bEnd = bStart + 0.19;
+          const bp = inkStrokeEase(bStart, bEnd, u);
+          const x0 = startX + idx * (cardW + gapW) + cardW - 6;
+          const x1 = x0 + gapW + 12;
+          const xm = (x0 + x1) / 2;
+          const curX = lerp(x0, x1, bp);
+          return (
+            <g key={`bridge-${idx}`}>
+              {/* Faint guide track */}
+              <path
+                d={`M ${x0} 236 Q ${xm} 204 ${x1} 236`}
+                fill="none"
+                stroke="rgba(60, 52, 42, 0.16)"
+                strokeWidth={2}
+                strokeDasharray="6 6"
+              />
+              {bp > 0.01 && (
+                <>
+                  <path
+                    d={`M ${x0} 236 Q ${lerp(x0, xm, bp)} ${lerp(236, 204, bp)} ${curX} ${lerp(220, 236, bp)}`}
+                    fill="none"
+                    stroke={tk.jiao}
+                    strokeWidth={6}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={`M ${x0 + 6} 243 Q ${lerp(x0, xm, bp)} ${lerp(243, 212, bp)} ${curX} ${lerp(227, 243, bp)}`}
+                    fill="none"
+                    stroke={tk.seal}
+                    strokeWidth={2.2}
+                    strokeDasharray="18 6 12 5"
+                    strokeLinecap="round"
+                  />
+                  {/* Brush arrowhead */}
+                  {bp > 0.75 && (
+                    <path
+                      d={`M ${x1 - 18} 224 L ${x1 + 2} 236 L ${x1 - 18} 248`}
+                      fill="none"
+                      stroke={tk.seal}
+                      strokeWidth={3.2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+                </>
+              )}
+            </g>
+          );
+        })}
+
+        {/* Sequential Hanging-Scroll Medallion Cards */}
+        {stages.map((stItem, idx) => {
+          const cStart = idx * (0.48 / Math.max(1, n - 1));
+          const cEnd = Math.min(0.72, cStart + 0.20);
+          const cp = inkStrokeEase(cStart, cEnd, u);
+          const cxCard = startX + idx * (cardW + gapW);
+          const isFinal = idx === n - 1;
+          const metricVal = layer.data && layer.data[idx] !== undefined ? layer.data[idx] : undefined;
+          const ensoCirc = 2 * Math.PI * 38;
+
+          return (
+            <g
+              key={`stage-${idx}`}
+              opacity={Math.max(0.12, cp)}
+              transform={`translate(${cxCard}, ${(52 + (1 - cp) * 20).toFixed(1)})`}
+            >
+              {/* Scroll leaf card */}
+              <rect
+                x={0}
+                y={0}
+                width={cardW}
+                height={372}
+                rx={12}
+                fill={isFinal ? "rgba(248, 242, 229, 0.96)" : "rgba(244, 238, 225, 0.88)"}
+                stroke={isFinal ? tk.seal : "rgba(42, 38, 32, 0.34)"}
+                strokeWidth={isFinal ? 2.2 : 1.5}
+              />
+              {/* Top & bottom scroll wooden roller trims */}
+              <line x1={18} y1={14} x2={cardW - 18} y2={14} stroke={isFinal ? tk.seal : tk.zhong} strokeWidth={2.4} />
+              <line x1={18} y1={358} x2={cardW - 18} y2={358} stroke="rgba(60, 52, 42, 0.25)" strokeWidth={1.4} />
+
+              {/* Brushed Enso Step Ring */}
+              <g transform={`translate(${cardW / 2}, 86)`}>
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={38}
+                  fill="none"
+                  stroke={isFinal ? "rgba(176, 46, 34, 0.18)" : tk.qing}
+                  strokeWidth={12}
+                />
+                <circle
+                  cx={0}
+                  cy={0}
+                  r={38}
+                  fill="none"
+                  stroke={isFinal ? tk.seal : tk.jiao}
+                  strokeWidth={5.5}
+                  strokeDasharray={`${(ensoCirc * 0.9 * cp).toFixed(1)} ${ensoCirc.toFixed(1)}`}
+                  strokeLinecap="round"
+                  transform="rotate(-110)"
+                />
+                <text
+                  x={0}
+                  y={10}
+                  textAnchor="middle"
+                  fill={isFinal ? tk.seal : tk.jiao}
+                  fontFamily={INK_CALLIGRAPHY_FONT}
+                  fontSize={30}
+                  fontWeight={700}
+                >
+                  {numerals[idx] ?? `${idx + 1}`}
+                </text>
+              </g>
+
+              {/* Stage Title */}
+              <text
+                x={cardW / 2}
+                y={192}
+                textAnchor="middle"
+                fill={tk.jiao}
+                fontFamily={INK_CALLIGRAPHY_FONT}
+                fontSize={n <= 3 ? 42 : 34}
+                fontWeight={700}
+                letterSpacing="0.05em"
+              >
+                {stItem.title}
+              </text>
+
+              {/* Brush divider hairline */}
+              <line
+                x1={cardW * 0.22}
+                y1={218}
+                x2={cardW * 0.22 + cardW * 0.56 * cp}
+                y2={218}
+                stroke={isFinal ? tk.seal : tk.dan}
+                strokeWidth={1.8}
+              />
+
+              {/* Stage Causal Explanation */}
+              <text
+                x={cardW / 2}
+                y={266}
+                textAnchor="middle"
+                fill={tk.nong}
+                fontFamily={INK_SERIF_FONT}
+                fontSize={25}
+                fontWeight={700}
+              >
+                {stItem.detail}
+              </text>
+
+              {/* Optional Stage Quantitative Evidence */}
+              {metricVal !== undefined && (
+                <g transform={`translate(${cardW / 2}, 318)`}>
+                  <rect
+                    x={-68}
+                    y={-22}
+                    width={136}
+                    height={36}
+                    rx={18}
+                    fill={isFinal ? "rgba(176, 46, 34, 0.12)" : "rgba(32, 28, 24, 0.06)"}
+                  />
+                  <text
+                    x={0}
+                    y={4}
+                    textAnchor="middle"
+                    fill={isFinal ? tk.seal : tk.nong}
+                    fontFamily={INK_SERIF_FONT}
+                    fontSize={21}
+                    fontWeight={700}
+                  >
+                    {`${Math.round(metricVal * cp)}`}
+                  </text>
+                </g>
+              )}
+
+              {isFinal && (
+                <VermilionSealSvg
+                  x={cardW - 44}
+                  y={322}
+                  size={40}
+                  char="成"
+                  color={tk.seal}
+                  progress={outCubic(0.60, 0.74, u)}
+                />
+              )}
+            </g>
+          );
+        })}
+
+        {/* Travelling Cinnabar Qi-Pulse Orb gliding continuously from Act Start to Act End */}
+        <circle cx={qiX} cy={236} r={14} fill={tk.seal} fillOpacity={0.18} />
+        <circle cx={qiX} cy={236} r={6} fill={tk.seal} />
+      </svg>
+    );
+  }
+
+  // 4. `layer_explode` (+ `bento_grid`, `studio_window`): 3-Plane Isometric Scroll Separation & Leader Callouts
+  if (
+    layer.kind === "layer_explode" ||
+    layer.kind === "bento_grid" ||
+    layer.kind === "studio_window"
+  ) {
+    const planes = parseStagePairs(lines, sub, [
+      { title: "意境叙事层", detail: "语义导演统筹六幕因果脉络" },
+      { title: "并行流场层", detail: "连续流匹配同步求解全帧轨迹" },
+      { title: "时空几何层", detail: "安全区与零重叠刚性约束校验" },
+    ]).slice(0, 3);
+    while (planes.length < 3) {
+      planes.push({ title: `画卷第${planes.length + 1}层`, detail: "时空协同约束" });
+    }
+
+    const enterP = inkStrokeEase(0.0, 0.16, u);
+    const spread = outCubic(0.14, 0.48, u);
+    const planeY = [270 - 148 * spread, 270, 270 + 148 * spread];
+    const badges = ["壹", "贰", "叁"];
+
+    // Isometric diamond/parallelogram helper centered at (787, cy)
+    const isoPoints = (cy: number) =>
+      `${787 - 270},${cy + 12} ${787 - 70},${cy - 66} ${787 + 270},${cy - 12} ${787 + 70},${cy + 66}`;
+
+    return (
+      <svg viewBox="0 0 1574 540" style={{ width: "100%", height: "100%", overflow: "visible" }}>
+        {/* Vertical Plumb Ink-Threads connecting the 4 corners across separated planes */}
+        {spread > 0.03 &&
+          [
+            [787 - 250, 10],
+            [787 - 70, -62],
+            [787 + 250, -10],
+            [787 + 70, 62],
+          ].map(([px, dyOff], i) => (
+            <line
+              key={`plumb-${i}`}
+              x1={px}
+              y1={planeY[0] + dyOff}
+              x2={px}
+              y2={planeY[2] + dyOff}
+              stroke="rgba(176, 46, 34, 0.30)"
+              strokeWidth={1.4}
+              strokeDasharray="5 5"
+            />
+          ))}
+
+        {/* Render Bottom -> Middle -> Top so painter's order is crisp */}
+        {[2, 1, 0].map((idx) => {
+          const cy = planeY[idx];
+          const callStart = 0.32 + idx * 0.11;
+          const callP = inkStrokeEase(callStart, Math.min(0.74, callStart + 0.16), u);
+          const isRight = idx !== 1;
+
+          return (
+            <g key={`plane-${idx}`} opacity={enterP}>
+              {/* Soft drop shadow */}
+              <polygon
+                points={isoPoints(cy + 10)}
+                fill="rgba(22, 19, 15, 0.08)"
+              />
+              {/* Isometric Xuan Scroll Sheet */}
+              <polygon
+                points={isoPoints(cy)}
+                fill={
+                  idx === 0
+                    ? "rgba(250, 245, 235, 0.97)"
+                    : idx === 1
+                      ? "rgba(244, 237, 224, 0.95)"
+                      : "rgba(237, 229, 214, 0.94)"
+                }
+                stroke={idx === 0 ? tk.seal : tk.jiao}
+                strokeWidth={idx === 0 ? 2.4 : 1.8}
+              />
+
+              {/* Distinct Internal Layer Visual Artwork */}
+              {idx === 0 && (
+                <g>
+                  {/* Top Plane: Calligraphic Script & Vermilion Seal */}
+                  <line x1={715} y1={cy - 22} x2={855} y2={cy - 4} stroke={tk.jiao} strokeWidth={5} strokeLinecap="round" />
+                  <line x1={685} y1={cy - 2} x2={825} y2={cy + 16} stroke={tk.zhong} strokeWidth={3.2} strokeLinecap="round" />
+                  <rect x={856} y={cy - 12} width={20} height={20} fill={tk.seal} rx={2} />
+                </g>
+              )}
+              {idx === 1 && (
+                <g>
+                  {/* Middle Plane: Parallel Continuous Flow Streamlines + Moving Qi Dots */}
+                  {[-18, 0, 18].map((off, si) => {
+                    const dotT = (u * 1.4 + si * 0.28) % 1;
+                    const dx = lerp(635, 935, dotT);
+                    const dy = cy + off + Math.sin(dotT * Math.PI * 2) * 8;
+                    return (
+                      <g key={si}>
+                        <path
+                          d={`M 635 ${cy + off + 6} Q 787 ${cy + off - 22} 935 ${cy + off - 4}`}
+                          fill="none"
+                          stroke={si === 1 ? tk.seal : tk.nong}
+                          strokeWidth={si === 1 ? 3.0 : 2.0}
+                          strokeLinecap="round"
+                        />
+                        <circle cx={dx} cy={dy} r={4.2} fill={si === 1 ? tk.seal : tk.jiao} />
+                      </g>
+                    );
+                  })}
+                </g>
+              )}
+              {idx === 2 && (
+                <g>
+                  {/* Bottom Plane: Verified Non-Overlapping Bounding Grid */}
+                  <polygon
+                    points={`${787 - 150},${cy + 6} ${787 - 40},${cy - 34} ${787 + 20},${cy - 22} ${787 - 90},${cy + 18}`}
+                    fill="none"
+                    stroke={tk.nong}
+                    strokeWidth={1.8}
+                  />
+                  <polygon
+                    points={`${787 + 10},${cy + 12} ${787 + 95},${cy - 20} ${787 + 165},${cy - 6} ${787 + 80},${cy + 26}`}
+                    fill="none"
+                    stroke={tk.seal}
+                    strokeWidth={1.8}
+                  />
+                </g>
+              )}
+
+              {/* Beat 3: Animated Leader Line & Inscription Callout (引线题跋) */}
+              {callP > 0.02 && (
+                <g opacity={callP}>
+                  {isRight ? (
+                    <>
+                      <line
+                        x1={787 + 235}
+                        y1={cy - 8}
+                        x2={787 + 235 + 115 * callP}
+                        y2={cy - 8}
+                        stroke={tk.seal}
+                        strokeWidth={2.0}
+                      />
+                      <circle cx={787 + 235} cy={cy - 8} r={4.5} fill={tk.seal} />
+                      <g transform={`translate(${787 + 365}, ${cy - 8})`}>
+                        <rect x={0} y={-24} width={34} height={34} rx={3} fill={tk.seal} />
+                        <text
+                          x={17}
+                          y={1}
+                          textAnchor="middle"
+                          fill="#F2ECDE"
+                          fontFamily={INK_CALLIGRAPHY_FONT}
+                          fontSize={21}
+                          fontWeight={700}
+                        >
+                          {badges[idx]}
+                        </text>
+                        <text
+                          x={48}
+                          y={0}
+                          fill={tk.jiao}
+                          fontFamily={INK_CALLIGRAPHY_FONT}
+                          fontSize={34}
+                          fontWeight={700}
+                        >
+                          {planes[idx].title}
+                        </text>
+                        <text
+                          x={48}
+                          y={34}
+                          fill={tk.nong}
+                          fontFamily={INK_SERIF_FONT}
+                          fontSize={23}
+                          fontWeight={600}
+                        >
+                          {planes[idx].detail}
+                        </text>
+                      </g>
+                    </>
+                  ) : (
+                    <>
+                      <line
+                        x1={787 - 235}
+                        y1={cy + 8}
+                        x2={787 - 235 - 115 * callP}
+                        y2={cy + 8}
+                        stroke={tk.seal}
+                        strokeWidth={2.0}
+                      />
+                      <circle cx={787 - 235} cy={cy + 8} r={4.5} fill={tk.seal} />
+                      <g transform={`translate(${787 - 365}, ${cy + 8})`}>
+                        <rect x={-34} y={-24} width={34} height={34} rx={3} fill={tk.jiao} />
+                        <text
+                          x={-17}
+                          y={1}
+                          textAnchor="middle"
+                          fill="#F2ECDE"
+                          fontFamily={INK_CALLIGRAPHY_FONT}
+                          fontSize={21}
+                          fontWeight={700}
+                        >
+                          {badges[idx]}
+                        </text>
+                        <text
+                          x={-48}
+                          y={0}
+                          textAnchor="end"
+                          fill={tk.jiao}
+                          fontFamily={INK_CALLIGRAPHY_FONT}
+                          fontSize={34}
+                          fontWeight={700}
+                        >
+                          {planes[idx].title}
+                        </text>
+                        <text
+                          x={-48}
+                          y={34}
+                          textAnchor="end"
+                          fill={tk.nong}
+                          fontFamily={INK_SERIF_FONT}
+                          fontSize={23}
+                          fontWeight={600}
+                        >
+                          {planes[idx].detail}
+                        </text>
+                      </g>
+                    </>
+                  )}
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
+  // 5. `split_vs` (+ `code_diff`, `track_lanes`): Sweeping Sword-Brush Divider Comparison
+  if (
+    layer.kind === "split_vs" ||
+    layer.kind === "code_diff" ||
+    layer.kind === "track_lanes"
+  ) {
+    const sides = parseStagePairs(lines, sub, [
+      { title: "自回归逐词串行", detail: "耗时漫长 · 局部失调" },
+      { title: "流匹配全帧并行", detail: "一步成卷 · 零叠合规" },
+    ]);
+    const leftSide = sides[0];
+    const rightSide = sides[1] ?? { title: "流匹配全帧并行", detail: "一步成卷 · 零叠合规" };
+
+    const leftTarget = layer.data && layer.data.length >= 1 ? layer.data[0] : 19;
+    const rightTarget = layer.data && layer.data.length >= 2 ? layer.data[1] : 90;
+    const ratioBadge =
+      layer.val !== undefined
+        ? `${layer.val}x`
+        : rightTarget > leftTarget && leftTarget > 0
+          ? `${(rightTarget / leftTarget).toFixed(1)}x`
+          : "跃升";
+
+    const openP = inkStrokeEase(0.0, 0.18, u);
+    const sweepP = outCubic(0.16, 0.58, u);
+    const countP = inkStrokeEase(0.12, 0.60, u);
+    const sealP = outCubic(0.56, 0.72, u);
+
+    // Divider sweeps from 50% (x=806) to 36% (x=580), expanding the winning right scroll!
+    const splitX = lerp(806, 580, sweepP);
+    const leftW = splitX - 64;
+    const rightX = splitX + 24;
+    const rightW = 1548 - rightX;
+
+    return (
+      <svg viewBox="0 0 1612 496" style={{ width: "100%", height: "100%", overflow: "visible" }} opacity={openP}>
+        {/* Left Compressed Legacy Scroll */}
+        <g>
+          <rect
+            x={52}
+            y={34}
+            width={leftW}
+            height={428}
+            rx={10}
+            fill="rgba(38, 35, 30, 0.06)"
+            stroke="rgba(60, 54, 46, 0.28)"
+            strokeWidth={1.5}
+          />
+          <text
+            x={88}
+            y={88}
+            fill={tk.zhong}
+            fontFamily={INK_SERIF_FONT}
+            fontSize={20}
+            fontWeight={700}
+            letterSpacing="0.12em"
+          >
+            旧法对照 · BASELINE
+          </text>
+          <text
+            x={88}
+            y={152}
+            fill={tk.nong}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={42}
+            fontWeight={700}
+          >
+            {leftSide.title}
+          </text>
+          <text
+            x={88}
+            y={196}
+            fill={tk.zhong}
+            fontFamily={INK_SERIF_FONT}
+            fontSize={21}
+          >
+            {leftSide.detail}
+          </text>
+
+          {/* Halting serial blocks visualization */}
+          {[0, 1, 2, 3].map((bi) => {
+            const blockActive = u > 0.18 + bi * 0.22;
+            const bw = Math.max(44, (leftW - 110) / 4 - 10);
+            return (
+              <rect
+                key={bi}
+                x={88 + bi * (bw + 10)}
+                y={246}
+                width={bw}
+                height={24}
+                rx={4}
+                fill={blockActive ? tk.zhong : "rgba(60, 54, 46, 0.14)"}
+              />
+            );
+          })}
+
+          <text
+            x={88}
+            y={386}
+            fill={tk.zhong}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={74}
+            fontWeight={700}
+          >
+            {`${Math.round(leftTarget * countP)}%`}
+          </text>
+        </g>
+
+        {/* Central Sweeping Jiao-Ink Sword-Brush Divider (墨锋分界横扫) */}
+        <g>
+          <path
+            d={`M ${splitX + 6} 14 Q ${splitX - 4} 248 ${splitX + 8} 482`}
+            fill="none"
+            stroke={tk.jiao}
+            strokeWidth={7.5}
+            strokeLinecap="round"
+          />
+          <path
+            d={`M ${splitX + 13} 28 Q ${splitX + 4} 252 ${splitX + 14} 470`}
+            fill="none"
+            stroke={tk.seal}
+            strokeWidth={2.2}
+            strokeDasharray="28 10 18 8"
+            strokeLinecap="round"
+          />
+          <circle cx={splitX + 6} cy={248} r={24} fill={tk.paper} stroke={tk.jiao} strokeWidth={2.4} />
+          <text
+            x={splitX + 6}
+            y={255}
+            textAnchor="middle"
+            fill={tk.seal}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={20}
+            fontWeight={700}
+          >
+            对决
+          </text>
+        </g>
+
+        {/* Right Expanded Parallel-Flow Breakthrough Scroll */}
+        <g>
+          <rect
+            x={rightX}
+            y={34}
+            width={rightW}
+            height={428}
+            rx={12}
+            fill="rgba(250, 245, 234, 0.96)"
+            stroke={tk.seal}
+            strokeWidth={2.2}
+          />
+          <rect x={rightX} y={34} width={8} height={428} fill={tk.seal} />
+
+          <text
+            x={rightX + 44}
+            y={88}
+            fill={tk.seal}
+            fontFamily={INK_SERIF_FONT}
+            fontSize={21}
+            fontWeight={700}
+            letterSpacing="0.14em"
+          >
+            流生新境 · PARALLEL FLOW
+          </text>
+          <text
+            x={rightX + 44}
+            y={156}
+            fill={tk.jiao}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={52}
+            fontWeight={700}
+          >
+            {rightSide.title}
+          </text>
+          <text
+            x={rightX + 44}
+            y={202}
+            fill={tk.zhong}
+            fontFamily={INK_SERIF_FONT}
+            fontSize={23}
+            fontWeight={600}
+          >
+            {rightSide.detail}
+          </text>
+
+          {/* Simultaneous Parallel Ink Streams Surging Together */}
+          {[0, 1, 2].map((ri) => {
+            const barMax = Math.max(180, rightW - 140);
+            const barCur = barMax * inkStrokeEase(0.14 + ri * 0.04, 0.68 + ri * 0.04, u);
+            return (
+              <g key={ri}>
+                <rect
+                  x={rightX + 44}
+                  y={234 + ri * 22}
+                  width={barMax}
+                  height={11}
+                  rx={5.5}
+                  fill="rgba(36, 32, 28, 0.08)"
+                />
+                <rect
+                  x={rightX + 44}
+                  y={234 + ri * 22}
+                  width={barCur}
+                  height={11}
+                  rx={5.5}
+                  fill={ri === 0 ? tk.seal : tk.jiao}
+                />
+              </g>
+            );
+          })}
+
+          <text
+            x={rightX + 44}
+            y={404}
+            fill={tk.jiao}
+            fontFamily={INK_CALLIGRAPHY_FONT}
+            fontSize={96}
+            fontWeight={700}
+          >
+            {`${Math.round(rightTarget * countP)}%`}
+          </text>
+
+          {/* Speedup / Advantage Pill + Vermilion Verdict Seal */}
+          <g transform={`translate(${rightX + rightW - 190}, 366)`}>
+            <rect
+              x={-54}
+              y={-26}
+              width={108}
+              height={46}
+              rx={23}
+              fill="rgba(176, 46, 34, 0.12)"
+              stroke={tk.seal}
+              strokeWidth={1.6}
+            />
+            <text
+              x={0}
+              y={5}
+              textAnchor="middle"
+              fill={tk.seal}
+              fontFamily={INK_SERIF_FONT}
+              fontSize={24}
+              fontWeight={700}
+            >
+              {ratioBadge}
+            </text>
+          </g>
+          <VermilionSealSvg
+            x={rightX + rightW - 64}
+            y={364}
+            size={54}
+            char="胜"
+            color={tk.seal}
+            progress={sealP}
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  // 6. `handscroll_stage` (+ `timeline_editor`, `filmstrip_stats`): Living Shanshui Handscroll & Frame Track
+  if (
+    layer.kind === "handscroll_stage" ||
+    layer.kind === "timeline_editor" ||
+    layer.kind === "filmstrip_stats"
+  ) {
+    const waypoints = parseStagePairs(lines, sub, [
+      { title: "起笔 · 定意", detail: "F00 叙事锚定" },
+      { title: "运墨 · 流场", detail: "F48 全帧演化" },
+      { title: "收锋 · 成卷", detail: "F96 零叠落印" },
+    ]).slice(0, 3);
+    while (waypoints.length < 3) {
+      waypoints.push({ title: `卷目 ${waypoints.length + 1}`, detail: "帧级同步" });
+    }
+
+    const washIn = inkStrokeEase(0.0, 0.18, u);
+    const sailP = outCubic(0.03, 0.76, u);
+    const boatX = lerp(225, 1455, sailP);
+    const boatY = 304 + Math.sin(localSec * 2.6) * 3.5;
+    const parallaxFar = -u * 54;
+    const parallaxMid = -u * 108;
+    const wpXs = [360, 845, 1330];
+
+    return (
+      <svg viewBox="0 0 1690 540" style={{ width: "100%", height: "100%", overflow: "visible" }} opacity={washIn}>
+        <defs>
+          <clipPath id={`ink-scroll-clip-${layer.id}`}>
+            <rect x={54} y={20} width={1582} height={356} rx={8} />
+          </clipPath>
+          <linearGradient id="hs-mtn-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(32, 29, 25, 0.26)" />
+            <stop offset="80%" stopColor="rgba(32, 29, 25, 0.05)" />
+            <stop offset="100%" stopColor="rgba(242, 236, 222, 0)" />
+          </linearGradient>
+          <linearGradient id="hs-mtn-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(22, 20, 18, 0.76)" />
+            <stop offset="76%" stopColor="rgba(28, 25, 22, 0.18)" />
+            <stop offset="100%" stopColor="rgba(242, 236, 222, 0)" />
+          </linearGradient>
+        </defs>
+
+        {/* Mounted Handscroll Painting Viewport */}
+        <rect
+          x={54}
+          y={20}
+          width={1582}
+          height={356}
+          rx={8}
+          fill="rgba(247, 241, 229, 0.92)"
+          stroke="rgba(58, 50, 40, 0.35)"
+          strokeWidth={1.8}
+        />
+        {/* Left & Right Rosewood Scroll Rollers (檀木画轴) */}
+        <rect x={38} y={12} width={16} height={372} rx={6} fill={tk.jiao} />
+        <rect x={1636} y={12} width={16} height={372} rx={6} fill={tk.jiao} />
+
+        <g clipPath={`url(#ink-scroll-clip-${layer.id})`}>
+          {/* Cinnabar Rising Sun */}
+          <circle cx={1335 + parallaxFar * 0.35} cy={98} r={44} fill={tk.seal} fillOpacity={0.82} />
+
+          {/* Far Parallax Mist Mountain Range */}
+          <g transform={`translate(${parallaxFar.toFixed(1)}, 0)`}>
+            <path
+              d="M 0 280 C 160 190, 290 92, 430 112 C 570 132, 660 230, 810 205 C 960 180, 1085 78, 1235 98 C 1380 118, 1510 218, 1820 175 L 1820 340 L 0 340 Z"
+              fill="url(#hs-mtn-far)"
+            />
+          </g>
+
+          {/* Mid-Foreground Nong-Ink Crags & Drifting Cloud Band */}
+          <g transform={`translate(${parallaxMid.toFixed(1)}, 0)`}>
+            <path
+              d="M 0 315 C 145 225, 255 152, 375 170 C 495 188, 595 276, 735 256 C 865 238, 975 158, 1110 182 C 1245 206, 1365 282, 1510 246 C 1645 212, 1745 162, 1860 238 L 1860 365 L 0 365 Z"
+              fill="url(#hs-mtn-near)"
+            />
+          </g>
+
+          {/* Gliding Ink Swallows */}
+          {[0, 1, 2].map((bi) => {
+            const sx = 340 + bi * 110 + u * 260;
+            const sy = 88 + bi * 22 + Math.sin(localSec * 4.2 + bi) * 6;
+            const wing = 4 + Math.sin(localSec * 7 + bi) * 4;
+            return (
+              <path
+                key={bi}
+                d={`M ${sx - 14} ${sy - wing} Q ${sx - 5} ${sy + 2} ${sx} ${sy + 4} Q ${sx + 5} ${sy + 2} ${sx + 14} ${sy - wing}`}
+                fill="none"
+                stroke={tk.jiao}
+                strokeWidth={2.3}
+                strokeLinecap="round"
+              />
+            );
+          })}
+
+          {/* River Wake Ripples */}
+          {[0, 1, 2, 3, 4].map((ri) => {
+            const rx = 140 + ri * 290 - (u * 120) % 240;
+            const ry = 318 + (ri % 2) * 22;
+            return (
+              <path
+                key={ri}
+                d={`M ${rx} ${ry} Q ${rx + 75} ${ry - 5} ${rx + 150} ${ry} T ${rx + 300} ${ry}`}
+                fill="none"
+                stroke={tk.dan}
+                strokeWidth={1.8}
+                strokeLinecap="round"
+              />
+            );
+          })}
+
+          {/* Sailing Xieyi Ink Skiff (一叶扁舟) */}
+          <g transform={`translate(${boatX.toFixed(1)}, ${boatY.toFixed(1)})`}>
+            {/* Wake trail behind skiff */}
+            <path
+              d="M -125 10 Q -65 4 -24 8"
+              fill="none"
+              stroke={tk.zhong}
+              strokeWidth={2}
+              strokeDasharray="16 6 10 5"
+              strokeLinecap="round"
+            />
+            {/* Skiff hull brushstroke */}
+            <path
+              d="M -68 4 Q -18 20 58 6 Q 74 2 84 -6 Q 38 4 -22 4 Q -52 4 -68 4 Z"
+              fill={tk.jiao}
+            />
+            {/* Arched woven canopy & poleman silhouette */}
+            <path
+              d="M -20 3 Q 4 -22 28 3"
+              fill="none"
+              stroke={tk.nong}
+              strokeWidth={3.5}
+              strokeLinecap="round"
+            />
+            <circle cx={-34} cy={-14} r={4.5} fill={tk.jiao} />
+            <path d="M -34 -9 L -31 4 M -44 12 L -22 -6" stroke={tk.jiao} strokeWidth={2.4} strokeLinecap="round" />
+            {/* Glowing Cinnabar Bow Lantern */}
+            <circle cx={66} cy={-4} r={9} fill={tk.seal} fillOpacity={0.25} />
+            <circle cx={66} cy={-4} r={4.8} fill={tk.seal} />
+          </g>
+        </g>
+
+        {/* Vertical Playhead Plumb Line linking Skiff directly to Spatiotemporal Frame Ruler */}
+        <line
+          x1={boatX}
+          y1={322}
+          x2={boatX}
+          y2={434}
+          stroke={tk.seal}
+          strokeWidth={1.8}
+          strokeDasharray="5 4"
+        />
+
+        {/* Lower Calligraphy Spatiotemporal Keyframe Track */}
+        <line x1={120} y1={434} x2={1570} y2={434} stroke="rgba(52, 46, 38, 0.28)" strokeWidth={2.2} />
+        <line x1={120} y1={434} x2={boatX} y2={434} stroke={tk.seal} strokeWidth={3.8} strokeLinecap="round" />
+        <circle cx={boatX} cy={434} r={7} fill={tk.seal} />
+
+        {/* Live Frame Readout Pill */}
+        <g transform={`translate(${Math.min(1510, Math.max(180, boatX))}, 402)`}>
+          <rect x={-56} y={-16} width={112} height={26} rx={13} fill={tk.jiao} />
+          <text
+            x={0}
+            y={2}
+            textAnchor="middle"
+            fill="#F2ECDE"
+            fontFamily={INK_SERIF_FONT}
+            fontSize={15}
+            fontWeight={700}
+          >
+            {`FRAME ${String(Math.min(scene.frames, Math.round(u * scene.frames))).padStart(2, "0")}`}
+          </text>
+        </g>
+
+        {/* Three Waypoint Milestones lighting up as Skiff passes */}
+        {waypoints.map((wp, wi) => {
+          const wx = wpXs[wi];
+          const reached = boatX >= wx - 24;
+          const activeP = reached ? 1 : 0.38;
+          return (
+            <g key={wi} transform={`translate(${wx}, 434)`} opacity={activeP}>
+              <polygon
+                points="0,-9 9,0 0,9 -9,0"
+                fill={reached ? tk.seal : tk.paper}
+                stroke={reached ? tk.seal : tk.zhong}
+                strokeWidth={2}
+              />
+              <text
+                x={0}
+                y={40}
+                textAnchor="middle"
+                fill={tk.jiao}
+                fontFamily={INK_CALLIGRAPHY_FONT}
+                fontSize={29}
+                fontWeight={700}
+              >
+                {wp.title}
+              </text>
+              <text
+                x={0}
+                y={72}
+                textAnchor="middle"
+                fill={reached ? tk.seal : tk.zhong}
+                fontFamily={INK_SERIF_FONT}
+                fontSize={18}
+                fontWeight={600}
+              >
+                {wp.detail}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    );
+  }
+
   if (layer.kind === "skyline") {
-    const t = frame / Math.max(1, scene.fps);
-    const washIn = inkStrokeEase(0, 0.65, localSec);
+    const t = frame / fps;
+    const washIn = inkStrokeEase(0, 0.55, localSec);
 
     return (
       <svg viewBox="0 475 1920 605" style={{ width: "100%", height: "100%", overflow: "visible" }}>
@@ -1919,24 +3175,20 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Faint vermilion sun / seal moon in empty sky */}
         <circle cx={1470} cy={525} r={58 * washIn} fill={tk.seal} fillOpacity={0.82} />
 
-        {/* Distant 淡墨 (dan-ink) boneless mountain range dissolving into mist */}
         <path
           d="M -40 825 C 120 710, 210 535, 345 555 C 460 572, 540 705, 670 675 C 815 640, 915 475, 1065 498 C 1205 520, 1295 685, 1435 665 C 1585 642, 1715 545, 1960 725 L 1960 885 L -40 885 Z"
           fill="url(#ink-mtn-dan)"
           opacity={washIn}
         />
 
-        {/* Foreground 浓墨 (nong-ink) crags dissolving downward into mist */}
         <path
           d="M -40 865 C 95 745, 185 628, 295 648 C 395 666, 485 790, 615 765 C 735 742, 815 645, 935 675 C 1055 705, 1145 815, 1265 785 C 1395 752, 1495 612, 1635 638 C 1755 660, 1845 745, 1960 735 L 1960 925 L -40 925 Z"
           fill="url(#ink-mtn-nong)"
           opacity={washIn}
         />
 
-        {/* Burnt-ink 苔点 (organic moss dots) along mountain ridge crests */}
         {[
           [275, 646, 3.6],
           [292, 643, 2.8],
@@ -1957,7 +3209,6 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           />
         ))}
 
-        {/* Two xieyi ink swallows gliding in blank sky */}
         {[0, 1].map((i) => {
           const bx = 480 + i * 96 + t * 28;
           const by = 528 + i * 30 + Math.sin(t * 3.6 + i) * 7;
@@ -1974,7 +3225,6 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           );
         })}
 
-        {/* Song-dynasty parallel water ripple lines on blank paper river */}
         {Array.from({ length: 7 }, (_, i) => {
           const wy = 890 + i * 24;
           const wx = 140 + ((i * 230 - t * 42) % 1400 + 1400) % 1400;
@@ -1994,15 +3244,12 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
   }
 
   if (layer.kind === "train") {
-    // Xieyi Flying-White (飞白) Calligraphy Brushstroke Skiff / Express Stroke
     return (
       <svg viewBox="-360 -70 720 140" style={{ width: "100%", height: "100%", overflow: "visible" }}>
-        {/* Main loaded wet-to-dry brush body */}
         <path
           d="M -320 18 Q -120 -26 160 -12 Q 285 -6 335 16 Q 260 32 90 26 Q -150 22 -320 18 Z"
           fill={tk.jiao}
         />
-        {/* Flying-white (飞白) dry bristle tracks trailing behind */}
         {[-8, 0, 8, 15].map((by, i) => (
           <line
             key={i}
@@ -2016,7 +3263,6 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
             strokeLinecap="round"
           />
         ))}
-        {/* Single tiny vermilion protagonist lantern accent (L19 §3) */}
         <circle cx={245} cy={2} r={8.5} fill={tk.seal} />
       </svg>
     );
@@ -2029,19 +3275,23 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
     layer.kind === "metric" ||
     layer.kind === "stat_card"
   ) {
-    // Zen Enso (水墨圆相) Wet-to-Dry Loaded Brush Ring + Center Inscription
-    const strokeP = inkStrokeEase(0.05, 0.85, localSec);
+    // Zen Enso (水墨圆相) Wet-to-Dry Loaded Brush Ring + Continuous Counter & Orbiting Qi
+    const strokeP = inkStrokeEase(0.02, 0.58, u);
+    const countP = outCubic(0.05, 0.62, u);
     const circ = 2 * Math.PI * 255;
-    const valStr =
+    const rawNum =
       layer.data && layer.data.length >= 2
-        ? `${layer.data[1]}`
-        : layer.val !== undefined
-          ? `${layer.val}`
-          : lines[0];
+        ? layer.data[1]
+        : layer.val;
+    const affix = rawNum !== undefined && lines[0] !== `${rawNum}` ? lines[0].replace(/[0-9.]+/g, "") : "";
+    const valStr =
+      rawNum !== undefined
+        ? `${Number.isInteger(rawNum) ? Math.round(rawNum * countP) : (rawNum * countP).toFixed(1)}${affix}`
+        : lines[0];
+    const orbitAngle = (-110 + strokeP * 330) * (Math.PI / 180);
 
     return (
       <svg viewBox="-360 -360 720 720" style={{ width: "100%", height: "100%", overflow: "visible" }}>
-        {/* Soft wet halo wash */}
         <circle
           cx={0}
           cy={0}
@@ -2053,7 +3303,6 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           strokeLinecap="round"
           transform="rotate(-110)"
         />
-        {/* Core浓焦墨 Enso stroke */}
         <circle
           cx={0}
           cy={0}
@@ -2065,26 +3314,33 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
           strokeLinecap="round"
           transform="rotate(-110)"
         />
-        {/* Dry flying-white bristle tail with gentle meditative rotation */}
         <circle
           cx={0}
           cy={0}
-          r={263}
+          r={265}
           fill="none"
           stroke={tk.zhong}
           strokeWidth={4}
           strokeDasharray="24 14 18 22"
           opacity={strokeP}
-          transform={`rotate(${(localSec * 8.5).toFixed(2)})`}
+          transform={`rotate(${(localSec * 14).toFixed(2)})`}
+        />
+        {/* Live Cinnabar Brush-Tip Node tracking the Enso arc */}
+        <circle
+          cx={Math.cos(orbitAngle) * 255}
+          cy={Math.sin(orbitAngle) * 255}
+          r={11}
+          fill={tk.seal}
+          opacity={strokeP}
         />
 
         <text
           x={0}
-          y={28}
+          y={24}
           textAnchor="middle"
           fill={tk.jiao}
           fontFamily={INK_CALLIGRAPHY_FONT}
-          fontSize={128}
+          fontSize={122}
           fontWeight={700}
         >
           {valStr}
@@ -2092,7 +3348,7 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
         {sub && (
           <text
             x={0}
-            y={94}
+            y={92}
             textAnchor="middle"
             fill={tk.zhong}
             fontFamily={INK_SERIF_FONT}
@@ -2106,16 +3362,16 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
         <VermilionSealSvg
           x={0}
           y={166}
-          size={44}
+          size={46}
           char="定"
           color={tk.seal}
-          progress={outCubic(0.55, 0.95, localSec)}
+          progress={outCubic(0.54, 0.72, u)}
         />
       </svg>
     );
   }
 
-  // Ink-wash vertical bamboo/brush pillar chart
+  // Ink-wash vertical bamboo/brush pillar chart (spread across full shot duration)
   const vals = layer.data && layer.data.length >= 2 ? layer.data : [35, 58, 76, 95];
   const maxV = Math.max(1, ...vals);
   const tones = [tk.dan, tk.zhong, tk.nong, tk.jiao];
@@ -2128,7 +3384,7 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
       </text>
       <path d="M 40 432 Q 450 426 860 434" fill="none" stroke={tk.nong} strokeWidth={3} strokeLinecap="round" />
       {vals.map((v, i) => {
-        const p = inkStrokeEase(0.1 + i * 0.14, 0.68 + i * 0.14, localSec);
+        const p = inkStrokeEase(0.06 + i * 0.16, 0.44 + i * 0.16, u);
         const bx = 110 + i * (700 / vals.length);
         const bh = (v / maxV) * 290 * p;
         return (
@@ -2172,7 +3428,20 @@ const InkLayerView: React.FC<StyleLayerRendererProps> = ({
   );
 };
 
+const V5_NARRATIVE_ONLY_KINDS = new Set([
+  "kinetic_flip",
+  "process_flow",
+  "layer_explode",
+  "split_vs",
+  "handscroll_stage",
+]);
+
 export const StyleLayerRenderer: React.FC<StyleLayerRendererProps> = (props) => {
+  // If any non-ink style invokes a v5 narrative primitive before per-style skins are customized,
+  // route kinetic_flip/process_flow/layer_explode/split_vs/handscroll_stage cleanly.
+  if (props.styleName !== "ink" && V5_NARRATIVE_ONLY_KINDS.has(props.layer.kind)) {
+    return <InkLayerView {...props} />;
+  }
   switch (props.styleName) {
     case "swiss":
       return <SwissLayerView {...props} />;

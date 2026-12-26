@@ -223,6 +223,16 @@ def default_layer_base_size(layer: LayerSpec, slots: dict[str, str], canvas_size
         return (0.88, 0.84)
     if layer.kind == "filmstrip_stats":
         return (0.90, 0.86)
+    if layer.kind == "kinetic_flip":
+        return (0.76, 0.42)
+    if layer.kind == "process_flow":
+        return (0.84, 0.44)
+    if layer.kind == "layer_explode":
+        return (0.82, 0.50)
+    if layer.kind == "split_vs":
+        return (0.84, 0.46)
+    if layer.kind == "handscroll_stage":
+        return (0.88, 0.50)
     if layer.kind == "skyline":
         return (1.0, 0.56)
     if layer.kind == "train":

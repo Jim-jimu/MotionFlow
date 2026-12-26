@@ -85,6 +85,14 @@ const BAUHAUS_KINDS = new Set<LayerKind>([
   "filmstrip_stats",
 ]);
 
+const NARRATIVE_V5_KINDS = new Set<LayerKind>([
+  "kinetic_flip",
+  "process_flow",
+  "layer_explode",
+  "split_vs",
+  "handscroll_stage",
+]);
+
 const ONDA_KINDS = new Set<LayerKind>([
   "title_card",
   "stat_card",
@@ -561,8 +569,21 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
 
         const useOndaInKeynote =
           customStyle === "keynote" && KEYNOTE_NATIVE_ONDA.has(layer.kind);
+        const effectiveCustomStyle:
+          | "swiss"
+          | "blueprint"
+          | "keynote"
+          | "riso"
+          | "ink"
+          | null =
+          customStyle ??
+          (NARRATIVE_V5_KINDS.has(layer.kind)
+            ? isBauhausScene
+              ? "swiss"
+              : "keynote"
+            : null);
         const useCustomStyleLayer =
-          Boolean(customStyle) &&
+          Boolean(effectiveCustomStyle) &&
           !useOndaInKeynote &&
           !LEGACY_PRIMITIVE_KINDS.has(layer.kind);
         const isBauhausLayer =
@@ -616,9 +637,9 @@ export const MotionFlowCanvas: React.FC<MotionFlowCompositionProps> = ({
               pointerEvents: "none",
             }}
           >
-            {useCustomStyleLayer && customStyle ? (
+            {useCustomStyleLayer && effectiveCustomStyle ? (
               <StyleLayerRenderer
-                styleName={customStyle}
+                styleName={effectiveCustomStyle}
                 layer={layer}
                 scene={scene}
                 frame={frame}
