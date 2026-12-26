@@ -45,20 +45,22 @@ class ELFConfig:
     proj_dropout: float = 0.0
     vocab_size: int = 32100
 
-    # Balanced flow-matching schedule (covers both macro layout t<0.45 and fine token crystallization t>0.5)
-    denoiser_p_mean: float = -0.35
-    denoiser_p_std: float = 1.15
+    # Pretrain-aligned denoiser schedule shifted gently toward terminal crystallization
+    # without hitting (1 - t)^(-2) v-loss gradient blowup at t > 0.80 (99.5% of t <= 0.73)
+    denoiser_p_mean: float = -1.20
+    denoiser_p_std: float = 0.85
     denoiser_noise_scale: float = 2.0
     t_eps: float = 0.05
     time_schedule: str = "logit_normal"
 
-    decoder_prob: float = 0.30
+    # Dedicated mode=1 terminal discrete anchor decoder over noisy ODE endpoints
+    # (keeps mode=0 velocity trunk 100% free of mode=1 unembedding subspace interference)
+    decoder_prob: float = 0.28
     decoder_noise_scale: float = 1.0
-    decoder_p_mean: float = 0.8
-    decoder_p_std: float = 0.8
+    decoder_p_mean: float = 0.55
+    decoder_p_std: float = 0.90
 
-    # End-of-flow discrete token anchor cross-entropy supervision on denoiser steps (t >= anchor_min_t)
-    anchor_ce_weight: float = 0.35
+    anchor_ce_weight: float = 0.0
     anchor_min_t: float = 0.30
 
     label_drop_prob: float = 0.10
