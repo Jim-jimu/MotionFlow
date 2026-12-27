@@ -1,0 +1,1168 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "Edge NPU: 算力下沉革命",
+  "theme": "keynote_flow_narrative_v5",
+  "style": "keynote",
+  "palette": [
+    "#07090F",
+    "#B7F34A",
+    "#F4F7FB",
+    "#8A95A9"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "ACT 01 · 困境 | 云端推理遭遇瓶颈",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "keynote",
+        "atmo": "keynote",
+        "palette": [
+          "#07090F",
+          "#B7F34A",
+          "#F4F7FB",
+          "#8A95A9"
+        ],
+        "slots": {
+          "s_tag": "ACT 01 · 困境",
+          "s_head": "云端推理遭遇瓶颈",
+          "s_sub": "数据往返导致响应滞后",
+          "s_stage": "发起请求::毫秒级等待|网络传输::带宽耗尽|返回结果::画面卡顿",
+          "s_take": "传统云架构已无法支撑实时交互需求"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage",
+            "data": [
+              50,
+              50
+            ],
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "ACT 02 · 破局 | 算力下沉至端侧",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "keynote",
+        "atmo": "keynote",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.003
+            ],
+            [
+              -0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#060A10",
+          "#38BDF8",
+          "#F0F7FC",
+          "#8699AD"
+        ],
+        "slots": {
+          "s_tag": "ACT 02 · 破局",
+          "s_head": "算力下沉至端侧",
+          "s_sub": "摒弃远程依赖转向本地计算",
+          "s_stage": "云端高延迟不可控|端侧低延迟更稳定",
+          "s_take": "将推理引擎植入芯片内部是根本解法",
+          "s_stage_sub": "远程传输瓶颈|片上直接处理"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "ACT 03 · 机制 | 三步重构数据流",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "keynote",
+        "atmo": "keynote",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#080710",
+          "#8B7CFF",
+          "#F3F2FA",
+          "#8D89A6"
+        ],
+        "slots": {
+          "s_tag": "ACT 03 · 机制",
+          "s_head": "三步重构数据流",
+          "s_sub": "核心工作机制层层递进",
+          "s_stage": "存算一体::消除搬运|稀疏调度::只算有效|硬件零拷::直达输出",
+          "s_take": "通过架构创新彻底打通数据通路"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "val": 100,
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "ACT 04 · 架构 | 三层立体架构",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "mobile_productivity",
+        "style": "keynote",
+        "atmo": "keynote",
+        "palette": [
+          "#07090F",
+          "#B7F34A",
+          "#F4F7FB",
+          "#8A95A9"
+        ],
+        "slots": {
+          "s_tag": "ACT 04 · 架构",
+          "s_head": "三层立体架构",
+          "s_sub": "拆解NPU内部空间布局",
+          "s_stage": "应用层::任务分发|逻辑层::矩阵运算|物理层::存储耦合",
+          "s_take": "垂直整合实现极致能效比"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              22,
+              36
+            ],
+            "val": 0,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "ACT 05 · 实证 | 性能全面碾压",
+      "transition": "keynote-expand",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "fintech_quant",
+        "style": "keynote",
+        "atmo": "keynote",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.003
+            ],
+            [
+              -0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#0A0807",
+          "#FF7A1A",
+          "#F7F4F0",
+          "#9E9288"
+        ],
+        "slots": {
+          "s_tag": "ACT 05 · 实证",
+          "s_head": "性能全面碾压",
+          "s_sub": "新旧方案量化数据对比",
+          "s_stage": "传统云端基线|新一代端侧NPU",
+          "s_take": "实测数据显示性能呈指数级跃升",
+          "s_stage_sub": "吞吐量受限且波动大|吞吐提升四倍且稳定"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              22,
+              94
+            ],
+            "val": 4.2,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "ACT 06 · 终局 | 极致流畅体验",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "keynote",
+        "atmo": "keynote",
+        "palette": [
+          "#060A10",
+          "#38BDF8",
+          "#F0F7FC",
+          "#8699AD"
+        ],
+        "slots": {
+          "s_tag": "ACT 06 · 终局",
+          "s_head": "极致流畅体验",
+          "s_sub": "达成率锁定最终成果",
+          "s_stage": "99.8%",
+          "s_take": "端侧神经芯片定义下一代智能终端标准",
+          "s_stage_sub": "帧率稳定达成"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.1
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.4575
+            ],
+            "size": [
+              0.38,
+              0.26
+            ],
+            "fontPx": 56,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "ring",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "val": 8,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.27,
+              0.5225
+            ],
+            "size": [
+              0.33,
+              0.46
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.3775,
+              0.3775,
+              0.1675,
+              0.1675
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.04,
+              1.04,
+              0.86,
+              0.86
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}

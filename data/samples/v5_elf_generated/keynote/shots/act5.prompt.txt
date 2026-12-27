@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) dark liquid-glass product keynote scene: Act 5 of 6 (split_vs): Stage a sweeping-divider dual-panel benchmark confrontation with a central hero headline that docks upward to the top header. Slots: s_tag(tag,7em) s_head(title,6em) s_sub(sub,10em) s_stage(pair2,7em) s_take(takeaway,15em) s_stage_sub(pair2,9em). Data: series=22,94 val=4.2.

@@ -1,0 +1,1216 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "零碳交通几何重构",
+  "theme": "bauhaus_flow_narrative_v5",
+  "style": "bauhaus",
+  "palette": [
+    "#F7F1DF",
+    "#11141A",
+    "#163FD2",
+    "#F3462B",
+    "#FFCC18"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "ACT 01 · 城市脉搏 | 静态路网失效",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.003
+            ],
+            [
+              0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F7F1DF",
+          "#11141A",
+          "#163FD2",
+          "#F3462B",
+          "#FFCC18"
+        ],
+        "slots": {
+          "s_tag": "ACT 01 · 城市脉搏",
+          "s_head": "静态路网失效",
+          "s_sub": "传统规划无法应对动态流量波动",
+          "s_stage": "早高峰::单向饱和|平峰期::双向闲置|晚高峰::反向拥堵",
+          "s_take": "固定车道导致资源时空错配"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "handscroll_stage",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              38,
+              38,
+              50,
+              62
+            ],
+            "val": 38,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "ACT 02 · 范式翻转 | 拒绝被动等待",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F3EDE0",
+          "#141820",
+          "#0E7C66",
+          "#E8482D",
+          "#F4B41A"
+        ],
+        "slots": {
+          "s_tag": "ACT 02 · 范式翻转",
+          "s_head": "拒绝被动等待",
+          "s_sub": "从刚性隔离转向柔性响应机制",
+          "s_stage": "潮汐拥堵空驶耗能|动态路权精准匹配",
+          "s_take": "可变路权打破物理空间限制",
+          "s_stage_sub": "传统方案症结|新架构核心突破"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.1333,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.1333,
+            "to": 0.1333,
+            "at": 0,
+            "stiffness": 140,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "ACT 03 · 三步引擎 | 协同闭环构建",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "palette": [
+          "#F7F1DF",
+          "#11141A",
+          "#163FD2",
+          "#F3462B",
+          "#FFCC18"
+        ],
+        "slots": {
+          "s_tag": "ACT 03 · 三步引擎",
+          "s_head": "协同闭环构建",
+          "s_sub": "路权·调度·能源三位一体联动",
+          "s_stage": "动态路权::实时分配|车网协同::智能调度|光储充网::绿色供能",
+          "s_take": "三环节环环相扣消除系统内耗"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "subSlot": "s_take",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.54
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "ACT 04 · 架构透视 | 立体分层解构",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "mobile_productivity",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#FFCC18",
+          "#11141A",
+          "#163FD2",
+          "#F3462B",
+          "#F7F1DF"
+        ],
+        "slots": {
+          "s_tag": "ACT 04 · 架构透视",
+          "s_head": "立体分层解构",
+          "s_sub": "底层支撑中层控制顶层应用",
+          "s_stage": "感知层::全域数据采集|决策层::算法优化调度|执行层::设施自动响应",
+          "s_take": "数据流驱动物理设施高效运转"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage",
+            "data": [
+              22,
+              36
+            ],
+            "val": 0,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "ACT 05 · 实证对决 | 效率倍增验证",
+      "transition": "bauhaus-curtain",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.003
+            ],
+            [
+              0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F7F1DF",
+          "#11141A",
+          "#163FD2",
+          "#F3462B",
+          "#FFCC18"
+        ],
+        "slots": {
+          "s_tag": "ACT 05 · 实证对决",
+          "s_head": "效率倍增验证",
+          "s_sub": "新旧方案量化指标直接对比",
+          "s_stage": "传统基线方案|新一代智慧方案",
+          "s_take": "综合能耗降低同时运力大幅提升",
+          "s_stage_sub": "通行效率仅38%|通行效率高达92%"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              38,
+              92
+            ],
+            "val": 2.4,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "ACT 06 · 终局定音 | 零碳愿景达成",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "urban_transit",
+        "style": "bauhaus",
+        "atmo": "bauhaus",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#11141A",
+          "#F7F1DF",
+          "#163FD2",
+          "#F3462B",
+          "#FFCC18"
+        ],
+        "slots": {
+          "s_tag": "ACT 06 · 终局定音",
+          "s_head": "零碳愿景达成",
+          "s_sub": "技术落地推动城市可持续进化",
+          "s_stage": "92%",
+          "s_take": "智慧交通重塑城市绿色生命力",
+          "s_stage_sub": "目标达成率"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.1
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.48
+            ],
+            "size": [
+              0.38,
+              0.26
+            ],
+            "fontPx": 56,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "viewfinder",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage",
+            "val": 92,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.27,
+              0.5
+            ],
+            "size": [
+              0.33,
+              0.46
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "x",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.5,
+              0.5,
+              0.71,
+              0.71
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.04,
+              1.04,
+              0.86,
+              0.86
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) schematic blueprint specification scene: Act 1 of 6 (handscroll_stage): Stage a synchronized panorama motion stage and three-waypoint frame timeline with a central hero headline that docks upward to the top header. Slots: s_tag(tag,8em) s_head(title,8em) s_sub(sub,10em) s_stage(stages3,4em) s_take(takeaway,15em). Data: series=0,50,100 val=100.

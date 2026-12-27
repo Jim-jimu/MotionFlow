@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) warm Risograph stencil print scene: Act 5 of 6 (split_vs): Stage a sweeping-divider dual-panel benchmark confrontation with a central hero headline that docks upward to the top header. Slots: s_tag(tag,8em) s_head(title,6em) s_sub(sub,10em) s_stage(pair2,6em) s_take(takeaway,14em) s_stage_sub(pair2,7em). Data: series=44,96 val=2.2.

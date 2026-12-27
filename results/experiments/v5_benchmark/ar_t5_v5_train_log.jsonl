@@ -1,0 +1,20 @@
+{"epoch": 1, "loss": 3.48814, "epoch_sec": 12.45}
+{"epoch": 2, "loss": 0.36461, "epoch_sec": 11.49}
+{"epoch": 3, "loss": 0.156, "epoch_sec": 11.49}
+{"epoch": 4, "loss": 0.09253, "epoch_sec": 11.49}
+{"epoch": 5, "loss": 0.06313, "epoch_sec": 11.49, "val_syntax_rate": 1.0, "val_valid_rate": 0.7188}
+{"epoch": 6, "loss": 0.04715, "epoch_sec": 11.49}
+{"epoch": 7, "loss": 0.03845, "epoch_sec": 11.47}
+{"epoch": 8, "loss": 0.03267, "epoch_sec": 11.47}
+{"epoch": 9, "loss": 0.02928, "epoch_sec": 11.48}
+{"epoch": 10, "loss": 0.02681, "epoch_sec": 11.47, "val_syntax_rate": 1.0, "val_valid_rate": 0.8906}
+{"epoch": 11, "loss": 0.02491, "epoch_sec": 11.49}
+{"epoch": 12, "loss": 0.02357, "epoch_sec": 11.47}
+{"epoch": 13, "loss": 0.0228, "epoch_sec": 11.49}
+{"epoch": 14, "loss": 0.02207, "epoch_sec": 11.48}
+{"epoch": 15, "loss": 0.02159, "epoch_sec": 11.47, "val_syntax_rate": 1.0, "val_valid_rate": 0.9375}
+{"epoch": 16, "loss": 0.02119, "epoch_sec": 11.44}
+{"epoch": 17, "loss": 0.02115, "epoch_sec": 11.44}
+{"epoch": 18, "loss": 0.02071, "epoch_sec": 11.42}
+{"epoch": 19, "loss": 0.02077, "epoch_sec": 11.42}
+{"epoch": 20, "loss": 0.02078, "epoch_sec": 11.43, "val_syntax_rate": 1.0, "val_valid_rate": 0.9375}

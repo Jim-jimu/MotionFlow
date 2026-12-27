@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) high-contrast frosted-glass keynote scene: Act 6 of 6 (ring): Stage a radial focus gauge with progressive counter readout with a central hero headline that docks upward to the top header. Slots: s_tag(tag,7em) s_head(title,6em) s_sub(sub,9em) s_stage(text,3em) s_take(takeaway,18em) s_stage_sub(text,6em). Data: val=99.8.

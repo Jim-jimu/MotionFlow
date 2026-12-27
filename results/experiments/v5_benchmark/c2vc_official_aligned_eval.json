@@ -1,0 +1,188 @@
+{
+  "benchmark": "code2video-compass/Code2Video-Compass",
+  "official_repo": "https://github.com/code2video-compass/Code2Video-Compass",
+  "task": "t2v",
+  "declared_scope": "80 commercial Motion Graphics T2V tasks (c2vc_mg_single_test.jsonl)",
+  "attempted_tasks_per_model": 80,
+  "metric_implementations": {
+    "01_ES_TC": "Official Code2Video-Compass 01_execution_success_and_token_consumption/run.py",
+    "02_TQ": "Official DOVER++ technical branch calibrated sigmoid((raw - 0.1107) / 0.07355) [0-1]",
+    "03_AQ": "Official Aesthetic Predictor V2.5 (SigLIP SO400M backbone, 1 FPS frame mean) [1-10]",
+    "04_MS": "Official VBench AMT-S 24 FPS frame interpolation smoothness (PySceneDetect hard-cut excluded) [0-1]",
+    "05_L_TVA": "Official VBench ViCLIP-L sliding-window Local TVAlign (LongAV 0.8*mean + 0.2*P25) [0-1]",
+    "06_G_TVA": "Official Qwen/Qwen3-VL-Embedding-8B full-video (<=64 frames) Global TVAlign cosine [-1, 1]",
+    "11_IF": "Official Code2Video-Compass QA checklist Instruction Following via qwen3.8-flash (inline MP4, 2 FPS, temp=0) [0-1]",
+    "12_CC_VD_MQ_VE": "Official Code2Video-Compass 4-dimension Holistic Video Quality rubrics via qwen3.8-flash (inline MP4, 2 FPS, temp=0) [1-5]"
+  },
+  "protocol_note": "Strictly follows official Code2Video-Compass evaluation/README.md Section 5: reports BOTH full_cohort_mean_N80 (N=80 attempted tasks, counting failed/unrendered attempts as 0.0) and rendered_only_mean (averaged over successfully rendered videos).",
+  "models": {
+    "t5_small_v5_k1_proj": {
+      "attempted_tasks": 80,
+      "executed_tasks": 80,
+      "ES": 1.0,
+      "TC": 413.21,
+      "full_cohort_mean_N80": {
+        "TQ": 0.1293,
+        "AQ": 3.4735,
+        "MS": 0.9962,
+        "L_TVA": 0.5227,
+        "G_TVA": 0.463,
+        "IF": 0.073,
+        "CC": 1.0625,
+        "VD": 1.875,
+        "MQ": 1.5375,
+        "VE": 1.15
+      },
+      "rendered_only_mean": {
+        "TQ": 0.1293,
+        "AQ": 3.4735,
+        "MS": 0.9962,
+        "L_TVA": 0.5227,
+        "G_TVA": 0.463,
+        "IF": 0.0739,
+        "CC": 1.0759,
+        "VD": 1.8987,
+        "MQ": 1.557,
+        "VE": 1.1646
+      },
+      "scored_counts": {
+        "TQ": 80,
+        "AQ": 80,
+        "MS": 80,
+        "L_TVA": 80,
+        "G_TVA": 80,
+        "IF": 79,
+        "CC": 79,
+        "VD": 79,
+        "MQ": 79,
+        "VE": 79
+      }
+    },
+    "elf_b_v5_k1_proj": {
+      "attempted_tasks": 80,
+      "executed_tasks": 75,
+      "ES": 0.9375,
+      "TC": 410.65,
+      "full_cohort_mean_N80": {
+        "TQ": 0.1217,
+        "AQ": 3.2948,
+        "MS": 0.934,
+        "L_TVA": 0.4876,
+        "G_TVA": 0.4365,
+        "IF": 0.0725,
+        "CC": 0.9875,
+        "VD": 1.7375,
+        "MQ": 1.4375,
+        "VE": 1.0375
+      },
+      "rendered_only_mean": {
+        "TQ": 0.1298,
+        "AQ": 3.5144,
+        "MS": 0.9962,
+        "L_TVA": 0.5201,
+        "G_TVA": 0.4656,
+        "IF": 0.0774,
+        "CC": 1.0533,
+        "VD": 1.8533,
+        "MQ": 1.5333,
+        "VE": 1.1067
+      },
+      "scored_counts": {
+        "TQ": 75,
+        "AQ": 75,
+        "MS": 75,
+        "L_TVA": 75,
+        "G_TVA": 75,
+        "IF": 75,
+        "CC": 75,
+        "VD": 75,
+        "MQ": 75,
+        "VE": 75
+      }
+    },
+    "t5_small_v5_k4_proj": {
+      "attempted_tasks": 80,
+      "executed_tasks": 80,
+      "ES": 1.0,
+      "TC": 412.68,
+      "full_cohort_mean_N80": {
+        "TQ": 0.1277,
+        "AQ": 3.4492,
+        "MS": 0.9962,
+        "L_TVA": 0.5191,
+        "G_TVA": 0.463,
+        "IF": 0.0759,
+        "CC": 0.9625,
+        "VD": 1.7875,
+        "MQ": 1.425,
+        "VE": 1.05
+      },
+      "rendered_only_mean": {
+        "TQ": 0.1277,
+        "AQ": 3.4492,
+        "MS": 0.9962,
+        "L_TVA": 0.5191,
+        "G_TVA": 0.463,
+        "IF": 0.0788,
+        "CC": 1.0,
+        "VD": 1.8571,
+        "MQ": 1.4805,
+        "VE": 1.0909
+      },
+      "scored_counts": {
+        "TQ": 80,
+        "AQ": 80,
+        "MS": 80,
+        "L_TVA": 80,
+        "G_TVA": 80,
+        "IF": 77,
+        "CC": 77,
+        "VD": 77,
+        "MQ": 77,
+        "VE": 77
+      }
+    },
+    "elf_b_v5_k4_proj": {
+      "attempted_tasks": 80,
+      "executed_tasks": 80,
+      "ES": 1.0,
+      "TC": 410.04,
+      "full_cohort_mean_N80": {
+        "TQ": 0.1275,
+        "AQ": 3.4877,
+        "MS": 0.9962,
+        "L_TVA": 0.5173,
+        "G_TVA": 0.4635,
+        "IF": 0.0735,
+        "CC": 0.95,
+        "VD": 1.6875,
+        "MQ": 1.3625,
+        "VE": 1.0375
+      },
+      "rendered_only_mean": {
+        "TQ": 0.1275,
+        "AQ": 3.4877,
+        "MS": 0.9962,
+        "L_TVA": 0.5173,
+        "G_TVA": 0.4635,
+        "IF": 0.0773,
+        "CC": 1.0,
+        "VD": 1.7763,
+        "MQ": 1.4342,
+        "VE": 1.0921
+      },
+      "scored_counts": {
+        "TQ": 80,
+        "AQ": 80,
+        "MS": 80,
+        "L_TVA": 80,
+        "G_TVA": 80,
+        "IF": 76,
+        "CC": 76,
+        "VD": 76,
+        "MQ": 76,
+        "VE": 76
+      }
+    }
+  }
+}

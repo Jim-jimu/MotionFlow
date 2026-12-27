@@ -1,0 +1,89 @@
+{
+  "film_title": "Design Token Grid: 秩序重构",
+  "logline": "通过语义原子、比例映射与自动校验三步，将设计交付一致性从41%跃升至98%，终结人工排版碎片化。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "01 · 现状审视",
+      "headline": "人工排版陷入混乱",
+      "sub_headline": "传统流程导致跨端失真严重",
+      "stage_text": "起稿::主观随意|开发::理解偏差|上线::视觉破碎",
+      "stage_sub": "",
+      "takeaway": "缺乏统一标准，效率低下且错误频发",
+      "metrics": [
+        0,
+        50,
+        100
+      ],
+      "highlight_val": 41
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "02 · 破局反转",
+      "headline": "网格自动化接管",
+      "sub_headline": "从手工调整转向系统驱动",
+      "stage_text": "依赖设计师手动微调像素|基于规则引擎自动生成布局",
+      "stage_sub": "人力瓶颈不可控|机器逻辑可复用",
+      "takeaway": "消除人为误差，确立唯一真理源",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "03 · 核心机制",
+      "headline": "三步构建确定性",
+      "sub_headline": "解析语义至全端同步的链路",
+      "stage_text": "定义::语义原子标记|映射::响应式比例计算|校验::全端自动比对",
+      "stage_sub": "",
+      "takeaway": "标准化流程确保输出结果一致",
+      "metrics": [
+        1,
+        2,
+        3
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "04 · 架构拆解",
+      "headline": "三层解耦系统",
+      "sub_headline": "透视底层数据到上层渲染",
+      "stage_text": "表现层::UI组件渲染|逻辑层::Token转换引擎|数据层::原始规范定义",
+      "stage_sub": "",
+      "takeaway": "层级隔离保障维护性与扩展性",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "05 · 量化实证",
+      "headline": "一致性大幅跃升",
+      "sub_headline": "新旧方案交付质量对比",
+      "stage_text": "传统手工基线|自动化网格方案",
+      "stage_sub": "多端还原度仅四成|全端像素级精准匹配",
+      "takeaway": "交付准确率提升近两倍半",
+      "metrics": [
+        41,
+        98
+      ],
+      "highlight_val": 2.4
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "06 · 终局定音",
+      "headline": "达成极致标准",
+      "sub_headline": "系统闭环验证最终成果",
+      "stage_text": "98%",
+      "stage_sub": "交付一致性指数",
+      "takeaway": "工程化思维重塑设计生产力",
+      "metrics": [],
+      "highlight_val": 98
+    }
+  ]
+}

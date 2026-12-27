@@ -1,0 +1,1186 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "具身协同：蓝图重构",
+  "theme": "blueprint_flow_narrative_v5",
+  "style": "blueprint",
+  "palette": [
+    "#142E63",
+    "#E8F1FA",
+    "#2B5DA8",
+    "#D93829"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "SPEC 01 · 现状 | 传统控制僵化失衡",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "fintech_quant",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "palette": [
+          "#142E63",
+          "#E8F1FA",
+          "#2B5DA8",
+          "#D93829"
+        ],
+        "slots": {
+          "s_tag": "SPEC 01 · 现状",
+          "s_head": "传统控制僵化失衡",
+          "s_sub": "模块割裂导致动作生硬",
+          "s_stage": "感知滞后::数据孤岛|决策断层::指令冲突|执行失调::重心偏移",
+          "s_take": "独立模块无法应对复杂动态环境"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              0,
+              50,
+              100
+            ],
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "SPEC 02 · 破局 | 全身协同架构革新",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "mobile_productivity",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#0F2350",
+          "#E7F0F9",
+          "#1D3F80",
+          "#E04030"
+        ],
+        "slots": {
+          "s_tag": "SPEC 02 · 破局",
+          "s_head": "全身协同架构革新",
+          "s_sub": "打破壁垒实现端到端联动",
+          "s_stage": "离散指令拼接易失稳|连续力矩流全域协同",
+          "s_take": "从局部响应转向整体动态平衡",
+          "s_stage_sub": "刚性耦合缺陷|柔性自适应优势"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "subSlot": "s_stage",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "val": 0,
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage_sub",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "SPEC 03 · 机制 | 三步闭环实时调控",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.003
+            ],
+            [
+              -0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#1D427A",
+          "#F0F6FC",
+          "#3564A8",
+          "#CC3324"
+        ],
+        "slots": {
+          "s_tag": "SPEC 03 · 机制",
+          "s_head": "三步闭环实时调控",
+          "s_sub": "感知到执行的毫秒级链路",
+          "s_stage": "多模态融合::全域感知|力矩映射::平滑过渡|包络约束::安全边界",
+          "s_take": "建立感知-规划-执行的高速回路"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              100,
+              10
+            ],
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "SPEC 04 · 架构 | 三层解构系统内核",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "palette": [
+          "#102752",
+          "#E5EFFA",
+          "#244E92",
+          "#D63B2C"
+        ],
+        "slots": {
+          "s_tag": "SPEC 04 · 架构",
+          "s_head": "三层解构系统内核",
+          "s_sub": "立体分层确保逻辑清晰",
+          "s_stage": "感知层::视觉触觉输入|力矩层::关节动力分配|安全层::碰撞检测拦截",
+          "s_take": "各层独立运算又紧密咬合"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage",
+            "data": [
+              22,
+              36
+            ],
+            "val": 0,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.11,
+              0.12
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "SPEC 05 · 实证 | 稳定性量化对比",
+      "transition": "blueprint-fig",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "fintech_quant",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#142E63",
+          "#E8F1FA",
+          "#2B5DA8",
+          "#D93829"
+        ],
+        "slots": {
+          "s_tag": "SPEC 05 · 实证",
+          "s_head": "稳定性量化对比",
+          "s_sub": "新旧方案性能显著差异",
+          "s_stage": "传统基线方案|新一代协同方案",
+          "s_take": "实测数据显示稳定性大幅提升",
+          "s_stage_sub": "频繁跌倒风险高|零碰撞运行极稳"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              65,
+              99
+            ],
+            "val": 1.5,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "SPEC 06 · 终局 | 达成极致平衡",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "mobile_productivity",
+        "style": "blueprint",
+        "atmo": "blueprint",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#0F2350",
+          "#E7F0F9",
+          "#1D3F80",
+          "#E04030"
+        ],
+        "slots": {
+          "s_tag": "SPEC 06 · 终局",
+          "s_head": "达成极致平衡",
+          "s_sub": "定义具身智能新标准",
+          "s_stage": "99.5%",
+          "s_take": "精准控制重塑机器人运动能力",
+          "s_stage_sub": "零碰撞稳定率"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "subSlot": "s_stage",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.1
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.48
+            ],
+            "size": [
+              0.38,
+              0.26
+            ],
+            "fontPx": 56,
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "x",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.5,
+              0.5,
+              0.71,
+              0.71
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.04,
+              1.04,
+              0.86,
+              0.86
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}

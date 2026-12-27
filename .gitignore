@@ -19,6 +19,8 @@ build/
 out/*.mp4
 out/*.webm
 results/renders/
+results/experiments/*/predictions/
+results/experiments/*/c2vc_per_video_raw/
 data/raw/
 data/datasets/*.jsonl
 

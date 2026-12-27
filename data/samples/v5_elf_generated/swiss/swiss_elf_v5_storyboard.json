@@ -1,0 +1,1244 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "Design Token Grid: 秩序重构",
+  "theme": "swiss_flow_narrative_v5",
+  "style": "swiss",
+  "palette": [
+    "#EAE9E5",
+    "#111111",
+    "#E30613",
+    "#7D7B74"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "01 · 现状审视 | 人工排版陷入混乱",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#EAE9E5",
+          "#111111",
+          "#E30613",
+          "#7D7B74"
+        ],
+        "slots": {
+          "s_tag": "01 · 现状审视",
+          "s_head": "人工排版陷入混乱",
+          "s_sub": "传统流程导致跨端失真严重",
+          "s_stage": "起稿::主观随意|开发::理解偏差|上线::视觉破碎",
+          "s_take": "缺乏统一标准，效率低下且错误频发"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              50,
+              50
+            ],
+            "val": 41,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "02 · 破局反转 | 网格自动化接管",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "fintech_quant",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#E9ECEF",
+          "#0B0B0B",
+          "#1F3FFF",
+          "#737A82"
+        ],
+        "slots": {
+          "s_tag": "02 · 破局反转",
+          "s_head": "网格自动化接管",
+          "s_sub": "从手工调整转向系统驱动",
+          "s_stage": "依赖设计师手动微调像素|基于规则引擎自动生成布局",
+          "s_take": "消除人为误差，确立唯一真理源",
+          "s_stage_sub": "人力瓶颈不可控|机器逻辑可复用"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "03 · 核心机制 | 三步构建确定性",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "mobile_productivity",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.01,
+              0.003
+            ],
+            [
+              0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#EAE9E5",
+          "#111111",
+          "#E30613",
+          "#7D7B74"
+        ],
+        "slots": {
+          "s_tag": "03 · 核心机制",
+          "s_head": "三步构建确定性",
+          "s_sub": "解析语义至全端同步的链路",
+          "s_stage": "定义::语义原子标记|映射::响应式比例计算|校验::全端自动比对",
+          "s_take": "标准化流程确保输出结果一致"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_open",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "data": [
+              1,
+              3
+            ],
+            "val": 100,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_open",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_open",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "04 · 架构拆解 | 三层解耦系统",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.003
+            ],
+            [
+              -0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F2F0EA",
+          "#141414",
+          "#FF5A00",
+          "#7A7770"
+        ],
+        "slots": {
+          "s_tag": "04 · 架构拆解",
+          "s_head": "三层解耦系统",
+          "s_sub": "透视底层数据到上层渲染",
+          "s_stage": "表现层::UI组件渲染|逻辑层::Token转换引擎|数据层::原始规范定义",
+          "s_take": "层级隔离保障维护性与扩展性"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.456
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage",
+            "data": [
+              22,
+              28
+            ],
+            "val": 0,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.4842,
+              0.5
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.456,
+              0.456,
+              0.126,
+              0.126
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "05 · 量化实证 | 一致性大幅跃升",
+      "transition": "swiss-knife",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#EAE9E5",
+          "#111111",
+          "#E30613",
+          "#7D7B74"
+        ],
+        "slots": {
+          "s_tag": "05 · 量化实证",
+          "s_head": "一致性大幅跃升",
+          "s_sub": "新旧方案交付质量对比",
+          "s_stage": "传统手工基线|自动化网格方案",
+          "s_take": "交付准确率提升近两倍半",
+          "s_stage_sub": "多端还原度仅四成|全端像素级精准匹配"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              41,
+              98
+            ],
+            "val": 2.4,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "06 · 终局定音 | 达成极致标准",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "swiss",
+        "atmo": "swiss",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#ECEEE9",
+          "#111312",
+          "#008F5A",
+          "#727873"
+        ],
+        "slots": {
+          "s_tag": "06 · 终局定音",
+          "s_head": "达成极致标准",
+          "s_sub": "系统闭环验证最终成果",
+          "s_stage": "98%",
+          "s_take": "工程化思维重塑设计生产力",
+          "s_stage_sub": "交付一致性指数"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.1
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.48
+            ],
+            "size": [
+              0.38,
+              0.26
+            ],
+            "fontPx": 62,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "stopwatch_dial",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "val": 98,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.27,
+              0.5
+            ],
+            "size": [
+              0.33,
+              0.46
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.86,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "x",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.5,
+              0.5,
+              0.71,
+              0.71
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.04,
+              1.04,
+              0.86,
+              0.86
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}

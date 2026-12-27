@@ -1,0 +1,89 @@
+{
+  "film_title": "绿电微网：从浪费到96%消纳",
+  "logline": "通过气象预测、分布式储能与点对点交易三层协同，解决弃风弃光难题，将绿电消纳率从44%提升至96%。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "卷一 · 设问",
+      "headline": "绿电去哪了？",
+      "sub_headline": "风光无限好，电网却吃不饱",
+      "stage_text": "发电高峰::风光过剩|传输瓶颈::线路拥堵|终端闲置::有电难用",
+      "stage_sub": "",
+      "takeaway": "传统大电网难以匹配波动性绿电特性",
+      "metrics": [
+        0,
+        50,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "ACT 02 · 破局",
+      "headline": "告别被动消纳",
+      "sub_headline": "旧模式导致大量弃风弃光",
+      "stage_text": "集中调度滞后致浪费|分布式协同精准调控",
+      "stage_sub": "单向输送僵化|双向互动灵活",
+      "takeaway": "微网架构实现源荷实时动态平衡",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "STEP 03 · 机制",
+      "headline": "三步闭环调控",
+      "sub_headline": "构建智能微网核心工作流",
+      "stage_text": "气象预测::预判出力曲线|储能削峰::平滑供需缺口|点对交易::激活本地市场",
+      "stage_sub": "",
+      "takeaway": "预测-存储-交易形成完整数据闭环",
+      "metrics": [
+        1,
+        2,
+        3
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "LAYER 04 · 架构",
+      "headline": "三维分层解构",
+      "sub_headline": "系统底层逻辑可视化拆解",
+      "stage_text": "感知层::全域数据采集|决策层::AI算法调度|执行层::设备自动响应",
+      "stage_sub": "",
+      "takeaway": "软硬件协同支撑毫秒级响应能力",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "DATA 05 · 实证",
+      "headline": "效率翻倍提升",
+      "sub_headline": "新旧方案关键指标对比",
+      "stage_text": "传统基线方案|新一代微网",
+      "stage_sub": "消纳率仅44%|消纳率高达96%",
+      "takeaway": "量化数据证实技术路径有效性",
+      "metrics": [
+        44,
+        96
+      ],
+      "highlight_val": 2.18
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "FINAL 06 · 定音",
+      "headline": "96%绿电消纳",
+      "sub_headline": "全球能源转型新范式",
+      "stage_text": "96%",
+      "stage_sub": "目标达成率",
+      "takeaway": "清洁电力高效利用成为现实",
+      "metrics": [],
+      "highlight_val": 96
+    }
+  ]
+}

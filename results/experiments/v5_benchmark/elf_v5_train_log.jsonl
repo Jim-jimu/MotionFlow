@@ -1,0 +1,64 @@
+{"epoch": 1, "step": 112, "lr": 0.0003531, "loss": 0.86655, "l2_loss": 0.96187, "ce_loss": 0.64023, "epoch_sec": 52.69}
+{"epoch": 2, "step": 224, "lr": 0.0004999, "loss": 0.48387, "l2_loss": 0.66191, "ce_loss": 0.02776, "epoch_sec": 52.47}
+{"epoch": 3, "step": 336, "lr": 0.0004993, "loss": 0.32624, "l2_loss": 0.4522, "ce_loss": 0.00474, "epoch_sec": 52.47}
+{"epoch": 4, "step": 448, "lr": 0.0004981, "loss": 0.22481, "l2_loss": 0.31355, "ce_loss": 0.00274, "epoch_sec": 52.43}
+{"epoch": 5, "step": 560, "lr": 0.0004963, "loss": 0.16974, "l2_loss": 0.23499, "ce_loss": 0.00166, "epoch_sec": 52.41}
+{"epoch": 6, "step": 672, "lr": 0.000494, "loss": 0.13105, "l2_loss": 0.18091, "ce_loss": 0.00129, "epoch_sec": 52.41}
+{"epoch": 7, "step": 784, "lr": 0.0004911, "loss": 0.10703, "l2_loss": 0.14848, "ce_loss": 0.0011, "epoch_sec": 52.42}
+{"epoch": 8, "step": 896, "lr": 0.0004876, "loss": 0.08998, "l2_loss": 0.12282, "ce_loss": 0.0008, "epoch_sec": 52.45, "val_samples": 64, "val_syntax_rate": 0.0, "val_valid_rate": 0.0, "val_projected_valid_rate": 0.0156, "val_eval_sec": 2.93, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=semic_science style=bauhaus atmo=bauhaus; palette bauhaus_night; cam zoom=1.04..1.03 pan=0.008,0.0033:-0.01,-0.003; layer b_tag kind=badge slot=", "new_best": true}
+{"epoch": 9, "step": 1008, "lr": 0.0004836, "loss": 0.0734, "l2_loss": 0.10295, "ce_loss": 0.00084, "epoch_sec": 52.16}
+{"epoch": 10, "step": 1120, "lr": 0.000479, "loss": 0.06414, "l2_loss": 0.08917, "ce_loss": 0.0007, "epoch_sec": 52.19}
+{"epoch": 11, "step": 1232, "lr": 0.0004739, "loss": 0.05754, "l2_loss": 0.07958, "ce_loss": 0.00071, "epoch_sec": 52.18}
+{"epoch": 12, "step": 1344, "lr": 0.0004684, "loss": 0.05108, "l2_loss": 0.07098, "ce_loss": 0.00049, "epoch_sec": 52.17}
+{"epoch": 13, "step": 1456, "lr": 0.0004623, "loss": 0.04592, "l2_loss": 0.06426, "ce_loss": 0.00045, "epoch_sec": 52.16}
+{"epoch": 14, "step": 1568, "lr": 0.0004557, "loss": 0.04125, "l2_loss": 0.05734, "ce_loss": 0.00043, "epoch_sec": 52.15}
+{"epoch": 15, "step": 1680, "lr": 0.0004486, "loss": 0.03936, "l2_loss": 0.05479, "ce_loss": 0.00047, "epoch_sec": 52.14}
+{"epoch": 16, "step": 1792, "lr": 0.0004411, "loss": 0.0352, "l2_loss": 0.04829, "ce_loss": 0.00046, "epoch_sec": 52.13, "val_samples": 64, "val_syntax_rate": 0.0938, "val_valid_rate": 0.0156, "val_projected_valid_rate": 0.6719, "val_eval_sec": 3.16, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_primry; cam zoom=1..1.04 pan=0.008,0.003:-0.008,-0.003; layer b_tag kind=badge s", "new_best": true}
+{"epoch": 17, "step": 1904, "lr": 0.0004332, "loss": 0.03573, "l2_loss": 0.0486, "ce_loss": 0.00038, "epoch_sec": 52.14}
+{"epoch": 18, "step": 2016, "lr": 0.0004249, "loss": 0.03261, "l2_loss": 0.04492, "ce_loss": 0.00032, "epoch_sec": 52.12}
+{"epoch": 19, "step": 2128, "lr": 0.0004161, "loss": 0.02924, "l2_loss": 0.04083, "ce_loss": 0.00031, "epoch_sec": 52.11}
+{"epoch": 20, "step": 2240, "lr": 0.0004071, "loss": 0.02913, "l2_loss": 0.04116, "ce_loss": 0.00034, "epoch_sec": 52.11}
+{"epoch": 21, "step": 2352, "lr": 0.0003976, "loss": 0.02777, "l2_loss": 0.03823, "ce_loss": 0.00024, "epoch_sec": 52.13}
+{"epoch": 22, "step": 2464, "lr": 0.0003878, "loss": 0.0259, "l2_loss": 0.03571, "ce_loss": 0.00026, "epoch_sec": 52.14}
+{"epoch": 23, "step": 2576, "lr": 0.0003778, "loss": 0.02473, "l2_loss": 0.03432, "ce_loss": 0.00022, "epoch_sec": 52.15}
+{"epoch": 24, "step": 2688, "lr": 0.0003675, "loss": 0.02368, "l2_loss": 0.03308, "ce_loss": 0.00018, "epoch_sec": 52.17, "val_samples": 64, "val_syntax_rate": 0.3906, "val_valid_rate": 0.0781, "val_projected_valid_rate": 0.8438, "val_eval_sec": 3.18, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_; cam zoom=0.98..1.03 pan=0.008,0.003:-0.008,-0.003; layer b_tag kind=badge slot", "new_best": true}
+{"epoch": 25, "step": 2800, "lr": 0.0003569, "loss": 0.02259, "l2_loss": 0.03081, "ce_loss": 0.00024, "epoch_sec": 52.17}
+{"epoch": 26, "step": 2912, "lr": 0.0003461, "loss": 0.02295, "l2_loss": 0.0316, "ce_loss": 0.00024, "epoch_sec": 52.17}
+{"epoch": 27, "step": 3024, "lr": 0.0003351, "loss": 0.01999, "l2_loss": 0.0284, "ce_loss": 0.00029, "epoch_sec": 52.18}
+{"epoch": 28, "step": 3136, "lr": 0.0003239, "loss": 0.02093, "l2_loss": 0.02894, "ce_loss": 0.00013, "epoch_sec": 52.19}
+{"epoch": 29, "step": 3248, "lr": 0.0003126, "loss": 0.01957, "l2_loss": 0.02725, "ce_loss": 0.00018, "epoch_sec": 52.17}
+{"epoch": 30, "step": 3360, "lr": 0.0003012, "loss": 0.01995, "l2_loss": 0.02797, "ce_loss": 0.0002, "epoch_sec": 52.18}
+{"epoch": 31, "step": 3472, "lr": 0.0002898, "loss": 0.01878, "l2_loss": 0.02623, "ce_loss": 0.00016, "epoch_sec": 52.17}
+{"epoch": 32, "step": 3584, "lr": 0.0002782, "loss": 0.01834, "l2_loss": 0.02521, "ce_loss": 0.00014, "epoch_sec": 52.15, "val_samples": 64, "val_syntax_rate": 0.3594, "val_valid_rate": 0.1875, "val_projected_valid_rate": 0.8281, "val_eval_sec": 2.97, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_atelier; cam zoom=1..1.04 pan=0.01,0.003:-0.01,-0.003; layer b_tag kind=badge sl", "new_best": true}
+{"epoch": 33, "step": 3696, "lr": 0.0002667, "loss": 0.01756, "l2_loss": 0.02446, "ce_loss": 0.00016, "epoch_sec": 52.04}
+{"epoch": 34, "step": 3808, "lr": 0.0002552, "loss": 0.01711, "l2_loss": 0.0233, "ce_loss": 0.00025, "epoch_sec": 52.04}
+{"epoch": 35, "step": 3920, "lr": 0.0002437, "loss": 0.01733, "l2_loss": 0.02363, "ce_loss": 0.00013, "epoch_sec": 52.04}
+{"epoch": 36, "step": 4032, "lr": 0.0002322, "loss": 0.01662, "l2_loss": 0.02327, "ce_loss": 0.00011, "epoch_sec": 52.05}
+{"epoch": 37, "step": 4144, "lr": 0.0002209, "loss": 0.01724, "l2_loss": 0.0239, "ce_loss": 0.00011, "epoch_sec": 52.05}
+{"epoch": 38, "step": 4256, "lr": 0.0002097, "loss": 0.01647, "l2_loss": 0.0224, "ce_loss": 0.00013, "epoch_sec": 52.06}
+{"epoch": 39, "step": 4368, "lr": 0.0001986, "loss": 0.01549, "l2_loss": 0.02172, "ce_loss": 9e-05, "epoch_sec": 52.05}
+{"epoch": 40, "step": 4480, "lr": 0.0001877, "loss": 0.01619, "l2_loss": 0.02219, "ce_loss": 6e-05, "epoch_sec": 52.03, "val_samples": 64, "val_syntax_rate": 0.4844, "val_valid_rate": 0.1406, "val_projected_valid_rate": 0.8594, "val_eval_sec": 3.0, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_atelier; cam zoom=1..1.04 pan=0.01,0.003:-0.01,-0.003; layer b_tag kind=badge sl"}
+{"epoch": 41, "step": 4592, "lr": 0.0001771, "loss": 0.01535, "l2_loss": 0.02147, "ce_loss": 9e-05, "epoch_sec": 52.05}
+{"epoch": 42, "step": 4704, "lr": 0.0001666, "loss": 0.01516, "l2_loss": 0.02076, "ce_loss": 0.00015, "epoch_sec": 52.09}
+{"epoch": 43, "step": 4816, "lr": 0.0001564, "loss": 0.01487, "l2_loss": 0.02047, "ce_loss": 6e-05, "epoch_sec": 52.08}
+{"epoch": 44, "step": 4928, "lr": 0.0001465, "loss": 0.01482, "l2_loss": 0.02061, "ce_loss": 7e-05, "epoch_sec": 52.03}
+{"epoch": 45, "step": 5040, "lr": 0.000137, "loss": 0.0146, "l2_loss": 0.02006, "ce_loss": 7e-05, "epoch_sec": 52.02}
+{"epoch": 46, "step": 5152, "lr": 0.0001277, "loss": 0.01469, "l2_loss": 0.02007, "ce_loss": 7e-05, "epoch_sec": 52.01}
+{"epoch": 47, "step": 5264, "lr": 0.0001188, "loss": 0.01382, "l2_loss": 0.01908, "ce_loss": 6e-05, "epoch_sec": 52.01}
+{"epoch": 48, "step": 5376, "lr": 0.0001103, "loss": 0.01399, "l2_loss": 0.01905, "ce_loss": 6e-05, "epoch_sec": 52.01, "val_samples": 64, "val_syntax_rate": 0.5938, "val_valid_rate": 0.3594, "val_projected_valid_rate": 0.8594, "val_eval_sec": 3.06, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_atelier; cam zoom=1..1.04 pan=0.008,0.003:-0.008,-0.003; layer b_tag kind=badge ", "new_best": true}
+{"epoch": 49, "step": 5488, "lr": 0.0001022, "loss": 0.01339, "l2_loss": 0.0189, "ce_loss": 0.0001, "epoch_sec": 52.06}
+{"epoch": 50, "step": 5600, "lr": 9.45e-05, "loss": 0.01384, "l2_loss": 0.0192, "ce_loss": 0.00011, "epoch_sec": 52.06}
+{"epoch": 51, "step": 5712, "lr": 8.73e-05, "loss": 0.01281, "l2_loss": 0.01789, "ce_loss": 7e-05, "epoch_sec": 52.07}
+{"epoch": 52, "step": 5824, "lr": 8.05e-05, "loss": 0.01333, "l2_loss": 0.01856, "ce_loss": 8e-05, "epoch_sec": 52.06}
+{"epoch": 53, "step": 5936, "lr": 7.42e-05, "loss": 0.01345, "l2_loss": 0.01834, "ce_loss": 5e-05, "epoch_sec": 52.08}
+{"epoch": 54, "step": 6048, "lr": 6.84e-05, "loss": 0.01338, "l2_loss": 0.01859, "ce_loss": 5e-05, "epoch_sec": 52.1}
+{"epoch": 55, "step": 6160, "lr": 6.31e-05, "loss": 0.0139, "l2_loss": 0.01925, "ce_loss": 5e-05, "epoch_sec": 52.06}
+{"epoch": 56, "step": 6272, "lr": 5.83e-05, "loss": 0.01284, "l2_loss": 0.01797, "ce_loss": 5e-05, "epoch_sec": 52.04, "val_samples": 64, "val_syntax_rate": 0.7188, "val_valid_rate": 0.2969, "val_projected_valid_rate": 0.9375, "val_eval_sec": 3.2, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_atelier; cam zoom=1..1.04 pan=0.008,0.003:-0.008,-0.003; layer b_tag kind=badge "}
+{"epoch": 57, "step": 6384, "lr": 5.41e-05, "loss": 0.01289, "l2_loss": 0.01785, "ce_loss": 4e-05, "epoch_sec": 52.04}
+{"epoch": 58, "step": 6496, "lr": 5.04e-05, "loss": 0.01294, "l2_loss": 0.01792, "ce_loss": 6e-05, "epoch_sec": 52.13}
+{"epoch": 59, "step": 6608, "lr": 4.72e-05, "loss": 0.01313, "l2_loss": 0.01844, "ce_loss": 8e-05, "epoch_sec": 52.11}
+{"epoch": 60, "step": 6720, "lr": 4.46e-05, "loss": 0.01246, "l2_loss": 0.01748, "ce_loss": 3e-05, "epoch_sec": 52.08}
+{"epoch": 61, "step": 6832, "lr": 4.26e-05, "loss": 0.01269, "l2_loss": 0.01753, "ce_loss": 5e-05, "epoch_sec": 52.04}
+{"epoch": 62, "step": 6944, "lr": 4.12e-05, "loss": 0.01206, "l2_loss": 0.01683, "ce_loss": 7e-05, "epoch_sec": 52.03}
+{"epoch": 63, "step": 7056, "lr": 4.03e-05, "loss": 0.01266, "l2_loss": 0.01775, "ce_loss": 5e-05, "epoch_sec": 52.13}
+{"epoch": 64, "step": 7168, "lr": 4e-05, "loss": 0.01212, "l2_loss": 0.01659, "ce_loss": 4e-05, "epoch_sec": 52.15, "val_samples": 64, "val_syntax_rate": 0.5781, "val_valid_rate": 0.4062, "val_projected_valid_rate": 0.8594, "val_eval_sec": 2.91, "sample_preview": "scene fps=30 frames=180 size=1920x1080 safe=0.045 theme=mobile_productivity style=bauhaus atmo=bauhaus; palette bauhaus_atelier; cam zoom=1..1.04 pan=0.008,0.003:-0.008,-0.003; layer b_tag kind=badge ", "new_best": true}

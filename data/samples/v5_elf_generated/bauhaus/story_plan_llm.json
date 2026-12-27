@@ -1,0 +1,89 @@
+{
+  "film_title": "零碳交通几何重构",
+  "logline": "以包豪斯构成主义视角，拆解潮汐拥堵痛点，通过路权、调度与能源三维协同，实现通行效率2.4倍跃升。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "ACT 01 · 城市脉搏",
+      "headline": "静态路网失效",
+      "sub_headline": "传统规划无法应对动态流量波动",
+      "stage_text": "早高峰::单向饱和|平峰期::双向闲置|晚高峰::反向拥堵",
+      "stage_sub": "",
+      "takeaway": "固定车道导致资源时空错配",
+      "metrics": [
+        38,
+        50,
+        62
+      ],
+      "highlight_val": 38
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "ACT 02 · 范式翻转",
+      "headline": "拒绝被动等待",
+      "sub_headline": "从刚性隔离转向柔性响应机制",
+      "stage_text": "潮汐拥堵空驶耗能|动态路权精准匹配",
+      "stage_sub": "传统方案症结|新架构核心突破",
+      "takeaway": "可变路权打破物理空间限制",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "ACT 03 · 三步引擎",
+      "headline": "协同闭环构建",
+      "sub_headline": "路权·调度·能源三位一体联动",
+      "stage_text": "动态路权::实时分配|车网协同::智能调度|光储充网::绿色供能",
+      "stage_sub": "",
+      "takeaway": "三环节环环相扣消除系统内耗",
+      "metrics": [
+        1,
+        2,
+        3
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "ACT 04 · 架构透视",
+      "headline": "立体分层解构",
+      "sub_headline": "底层支撑中层控制顶层应用",
+      "stage_text": "感知层::全域数据采集|决策层::算法优化调度|执行层::设施自动响应",
+      "stage_sub": "",
+      "takeaway": "数据流驱动物理设施高效运转",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "ACT 05 · 实证对决",
+      "headline": "效率倍增验证",
+      "sub_headline": "新旧方案量化指标直接对比",
+      "stage_text": "传统基线方案|新一代智慧方案",
+      "stage_sub": "通行效率仅38%|通行效率高达92%",
+      "takeaway": "综合能耗降低同时运力大幅提升",
+      "metrics": [
+        38,
+        92
+      ],
+      "highlight_val": 2.4
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "ACT 06 · 终局定音",
+      "headline": "零碳愿景达成",
+      "sub_headline": "技术落地推动城市可持续进化",
+      "stage_text": "92%",
+      "stage_sub": "目标达成率",
+      "takeaway": "智慧交通重塑城市绿色生命力",
+      "metrics": [],
+      "highlight_val": 92
+    }
+  ]
+}

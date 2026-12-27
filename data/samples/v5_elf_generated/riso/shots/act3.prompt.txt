@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) textured Riso data-journalism scene: Act 3 of 6 (process_flow): Stage a sequential three-stage causal mechanism chain with animated bridges with a central hero headline that docks upward to the top header. Slots: s_tag(tag,8em) s_head(title,6em) s_sub(sub,11em) s_stage(stages3,4em) s_take(takeaway,16em). Data: series=1,2,3 val=100.

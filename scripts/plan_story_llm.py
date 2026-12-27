@@ -66,23 +66,23 @@ STYLE_SIGNATURE_TRANSITION: dict[str, str] = {
     "riso": "riso-roller",
 }
 
-DIRECTOR_SYSTEM_PROMPT = """你是一位顶尖的动态图形（Motion Graphics）叙事导演与信息可视化设计师，擅长东方水墨写意（Oriental Ink-Wash）与现代动态字排结合的科普/概念短片。
-用户会给你一个短片主题。请你规划一部逻辑严密、层层递进、观众一眼就能看懂来龙去脉的 **6幕（约20秒）水墨动态叙事短片脚本**。
+DIRECTOR_SYSTEM_PROMPT = """你是一位顶尖的动态图形（Motion Graphics）叙事导演与信息可视化设计师，擅长将现代动态字排、数据叙事与多元视觉风格（东方水墨写意、暗黑科技发布会、包豪斯构成海报、瑞士国际主义网格、工程蓝图规范、Risograph 丝网套印）深度融合。
+用户会给你一个短片主题与目标视觉风格。请你规划一部逻辑严密、层层递进、观众一眼就能看懂来龙去脉的 **6幕（约20秒）动态图形叙事短片脚本**。
 
 核心叙事铁律：
 1. **严禁空洞词藻堆砌或无逻辑拼凑**：6幕必须构成一条完整的因果论证链（起·提出核心命题 -> 破·揭示传统痛点并反转破局 -> 转·拆解三步核心工作机制 -> 析·三维分层剖析系统架构 -> 证·用真实量化数据对比新旧方案 -> 合·总结升华与终局定音）。
 2. **文案极度精炼、直白有力**：
-   - `chapter_tag`：4~6字卷标，如 `"卷一 · 设问"`、`"卷二 · 破局"`、`"卷三 · 机制"`、`"卷四 · 解构"`、`"卷五 · 实证"`、`"卷六 · 定音"`。
+   - `chapter_tag`：4~8字幕标（水墨风用如 `"卷一 · 设问"`，现代/科技/海报风用如 `"ACT 01 · 痛点"` 或 `"01 · 核心命题"`）。
    - `headline`：每幕主标题，**严格控制在 6~10 个汉字以内**（单行不换行），必须是一句大白话就能懂的核心论点！
    - `sub_headline`：主标题上方的因果导语，**严格控制在 10~16 个字以内**，承接上一幕、引出本幕。
    - `takeaway`：每幕结尾底部的点睛结论签，**严格控制在 12~20 个字以内**。
 3. **6幕必须依次绑定以下6种完全不同的视觉演绎原型（`archetype`）**，严禁重复模板：
-   - 第1幕 `"handscroll_stage"`（千里山水帧轨长卷）：`stage_text` 格式为 `"节点1::说明1|节点2::说明2|节点3::说明3"`（每个节点标题4~6字，说明5~8字），展示一叶扁舟随时间轴穿行三处关键节点。
-   - 第2幕 `"kinetic_flip"`（朱砂批注破旧立新）：`stage_text` 格式为 `"旧方案痛点短句|新方案破局短句"`（各8~12字），`stage_sub` 格式为 `"传统方式症结|并行流生突破"`（各6~9字），画面会先写出旧痛点，再用朱砂红笔划掉并盖“破”印，随后展开新方案并盖“立”印。
-   - 第3幕 `"process_flow"`（水墨因果三步递进链）：`stage_text` 格式为 `"第一步::作用说明|第二步::作用说明|第三步::作用说明"`（步名4字，说明6~9字），`metrics` 为3个递进整数（如 `[1, 4, 30]` 或 `[10, 60, 100]`）。
-   - 第4幕 `"layer_explode"`（三叠画卷视差剥离拆解）：`stage_text` 格式为 `"顶层名称::职责说明|中层名称::职责说明|底层名称::职责说明"`（层名4~5字，说明7~10字），一卷合一画册在立体空间剥离成三层并拉出引线题跋。
-   - 第5幕 `"split_vs"`（墨锋横扫新旧实证对决）：`stage_text` 格式为 `"传统串行基线|并行流生新法"`（各5~7字），`stage_sub` 格式为 `"逐词等待·易重叠越界|一步并行·全帧零冲突"`（各8~11字），`metrics` 为 `[旧指标百分比整数, 新指标百分比整数]`（如 `[19, 90]`），`highlight_val` 为倍数（如 `2.4` 或 `4.0`）。
-   - 第6幕 `"ring"`（水墨圆相终局定音）：`stage_text` 为核心达成指标短语（如 `"100%"`），`stage_sub` 为圆相中心副题（6~10字，如 `"全帧零重叠时空校验"`），`highlight_val` 为 `100`。
+   - 第1幕 `"handscroll_stage"`（全景帧轨演进舞台）：`stage_text` 格式为 `"节点1::说明1|节点2::说明2|节点3::说明3"`（每个节点标题4~6字，说明5~8字），展示主视觉随时间轴穿行三处关键节点。
+   - 第2幕 `"kinetic_flip"`（破旧立新命题翻转）：`stage_text` 格式为 `"旧方案痛点短句|新方案破局短句"`（各8~12字），`stage_sub` 格式为 `"传统方案症结|新架构核心突破"`（各6~9字），先呈现旧痛点并划除，再翻转展开新方案。
+   - 第3幕 `"process_flow"`（因果三步递进链）：`stage_text` 格式为 `"第一步::作用说明|第二步::作用说明|第三步::作用说明"`（步名4字，说明6~9字），`metrics` 为3个递进整数（如 `[1, 4, 30]` 或 `[15, 60, 100]`）。
+   - 第4幕 `"layer_explode"`（三维三层视差剥离拆解）：`stage_text` 格式为 `"顶层名称::职责说明|中层名称::职责说明|底层名称::职责说明"`（层名4~5字，说明7~10字），在立体空间剥离成三层并拉出引线标注。
+   - 第5幕 `"split_vs"`（新旧量化实证对决）：`stage_text` 格式为 `"传统基线方案|新一代方案"`（各5~7字），`stage_sub` 格式为 `"传统瓶颈简述|新方案优势简述"`（各8~11字），`metrics` 为 `[旧指标百分比整数, 新指标百分比整数]`（如 `[22, 94]`），`highlight_val` 为提升倍数（如 `2.4` 或 `4.2`）。
+   - 第6幕 `"ring"`（核心达成率终局定音）：`stage_text` 为核心达成指标短语（如 `"100%"` 或 `"99.7%"`），`stage_sub` 为仪表盘中心副题（6~10字），`highlight_val` 为 `0~100` 数值。
 
 只输出合法的 JSON 对象（不要 Markdown 代码块包裹），结构如下：
 {
@@ -123,8 +123,18 @@ def request_story_plan_from_llm(
     base_url: str,
     model: str,
     api_key: str,
+    style: str = "ink",
     timeout_sec: int = 45,
 ) -> dict[str, Any]:
+    style_label_map = {
+        "ink": "东方水墨写意（Oriental Ink-Wash）",
+        "keynote": "暗黑科技发布会（Dark Tech Keynote）",
+        "bauhaus": "包豪斯几何构成海报（Bauhaus Constructivist Poster）",
+        "swiss": "瑞士国际主义排版网格（Swiss Typographic Grid）",
+        "blueprint": "精密工程蓝图技术规范（Engineering Blueprint Spec）",
+        "riso": "Risograph 丝网套印数据叙事（Risograph Data Editorial）",
+    }
+    style_desc = style_label_map.get(style, style)
     url = base_url.rstrip("/") + "/chat/completions"
     payload = {
         "model": model,
@@ -137,9 +147,9 @@ def request_story_plan_from_llm(
             {
                 "role": "user",
                 "content": (
-                    f"请围绕以下主题，创作一部6幕东方水墨主题（Oriental Ink-Wash）动态图形叙事短片脚本：\n"
+                    f"请围绕以下主题，创作一部6幕【{style_desc}】风格动态图形叙事短片脚本：\n"
                     f"主题：{topic}\n"
-                    f"要求：故事脉络清晰、前后因果紧扣，让第一次看的观众在20秒内彻底看懂核心问题、解决机制与实验实证效果。"
+                    f"要求：故事脉络清晰、前后因果紧扣，让第一次看的观众在20秒内彻底看懂核心痛点、解决机制与量化实证效果。"
                 ),
             },
         ],
@@ -440,6 +450,7 @@ def main() -> int:
                 base_url=base_url,
                 model=model,
                 api_key=api_key,
+                style=args.style,
             )
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")
@@ -499,21 +510,26 @@ def main() -> int:
             "palette": storyboard.palette,
             "shot_batch": shot_batch,
         }
-        print(f"=== Running Parallel Batch=6 ELF-B v5 Flow Choreography ({args.elf_ckpt}) ===")
+        print(f"=== Running Parallel Batch=6 (K=4) ELF-B v5 Flow Choreography ({args.elf_ckpt}) ===")
         sb_out = guided_sample_storyboard(
             elf_model,
             encoder,
             tokenizer,
             sb_row,
             cfg,
-            SamplingSpec(mode="full", num_steps=32, branch_t=0.55, branch_candidates=4),
+            SamplingSpec(mode="parallel_proj", num_steps=32, parallel_particles=4),
             seed=2026,
         )
-        for sh, gen_sh in zip(storyboard.shots, sb_out["shots"]):
+        pal_cycle = STYLE_PALETTE_CYCLES.get(args.style, STYLE_PALETTE_CYCLES["ink"])
+        for idx_s, (sh, gen_sh) in enumerate(zip(storyboard.shots, sb_out["shot_outputs"])):
             from dsl import parse_mfdsl
 
-            sh.scene = parse_mfdsl(gen_sh["mfdsl"], slots=sh.scene.slots)
-            sh.scene.frames = args.shot_frames
+            gen_scene = parse_mfdsl(gen_sh["mfdsl"], slots=sh.scene.slots)
+            gen_scene.frames = args.shot_frames
+            gen_scene.style = args.style
+            gen_scene.atmo = args.style
+            gen_scene.palette = list(NAMED_PALETTES[pal_cycle[idx_s % len(pal_cycle)]])
+            sh.scene = gen_scene
         print(f"ELF-B v5 parallel choreography latency: {sb_out['wall_clock_sec']:.3f}s | valid={sb_out['storyboard_valid']}")
 
     report = validate_storyboard(storyboard)

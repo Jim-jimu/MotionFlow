@@ -400,7 +400,10 @@ export const App: React.FC = () => {
       const payload =
         stageMode === "scene"
           ? { scene: displayedScene, filename: `studio_${selectedPresetId}_${displayedScene.frames}f.mp4` }
-          : { storyboard: activeStoryboard, filename: `studio_${selectedPresetId}_30s.mp4` };
+          : {
+              storyboard: activeStoryboard,
+              filename: `studio_${selectedPresetId}_${Math.round(totalStageFrames / activeStoryboard.fps)}s.mp4`,
+            };
       const res = await fetch("/api/export-mp4", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -732,7 +735,7 @@ export const App: React.FC = () => {
                 onClick={handlePrimarySynthesize}
               >
                 <Sparkles size={16} strokeWidth={1.9} />
-                {targetFrames !== 180 ? t.primaryRechoreoBtn : t.primaryGenerateBtn}
+                {targetFrames !== baseScene.frames ? t.primaryRechoreoBtn : t.primaryGenerateBtn}
               </button>
             </section>
 
@@ -1013,6 +1016,7 @@ export const App: React.FC = () => {
                         {[
                           { frames: 180, label: "6.0s · 180f" },
                           { frames: 120, label: "4.0s · 120f" },
+                          { frames: 108, label: "3.6s · 108f" },
                           { frames: 90, label: "3.0s · 90f" },
                         ].map((opt) => (
                           <button
@@ -1028,7 +1032,7 @@ export const App: React.FC = () => {
                         ))}
                       </div>
 
-                      {targetFrames < 180 && (
+                      {targetFrames < baseScene.frames && (
                         <button
                           type="button"
                           className={`pill-btn ${previewNaiveConflict ? "vermilion" : ""}`}
@@ -1858,7 +1862,7 @@ export const App: React.FC = () => {
                   <div className="gauge-tile">
                     <span className="gauge-label">{t.dsTileSplits}</span>
                     <span className="gauge-value tabular">
-                      {DATASET_V2_SUMMARY.trainSamples} / 1,380
+                      {DATASET_V2_SUMMARY.trainSamples.toLocaleString()} / 1,380
                     </span>
                   </div>
                   <div className="gauge-tile">
@@ -1931,7 +1935,7 @@ export const App: React.FC = () => {
 
       <footer className="atelier-colophon">
         <span>{t.colophon}</span>
-        <span className="code-mono">MF-DSL v0.1 · 30 FPS · 120 BPM</span>
+        <span className="code-mono">MF-DSL v5.0 · 30 FPS · 120 BPM</span>
       </footer>
     </div>
   );

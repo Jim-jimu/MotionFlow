@@ -840,7 +840,9 @@ export function projectSceneConstraintsTs(
 
   // Preserve identical minReadableFrames threshold (e.g. 60f on single-beat >=90f scenes, 20f on multi-beat scenes)
   // so guided re-choreography and naive linear-scale baseline are evaluated against the exact same bar!
-  const hasMultiBeat = scene.layers.some((l) => Boolean(l.fadeOut));
+  const hasMultiBeat =
+    scene.layers.some((l) => Boolean(l.fadeOut)) ||
+    Boolean(scene.keyframes && scene.keyframes.length > 0);
   const origMinRead = scene.checks?.minReadableFrames ?? 60;
   const adaptedMinRead = hasMultiBeat
     ? Math.min(origMinRead, Math.max(18, Math.floor(fMax / 4.5)))
@@ -906,6 +908,45 @@ export function projectSceneConstraintsTs(
   const safeLo = scene.safe + 0.005;
   const safeHi = 1 - scene.safe - 0.005;
 
+  const translateLayer = (lyrObj: LayerSpec, dx: number, dy: number) => {
+    if (lyrObj.center) {
+      lyrObj.center = [
+        Number(Math.max(0.08, Math.min(0.92, lyrObj.center[0] + dx)).toFixed(4)),
+        Number(Math.max(0.08, Math.min(0.92, lyrObj.center[1] + dy)).toFixed(4)),
+      ];
+    }
+    if (Math.abs(dx) > 1e-5) {
+      for (const kf of scene.keyframes ?? []) {
+        if (kf.target === lyrObj.id && kf.prop === "x") {
+          kf.values = kf.values.map((v) =>
+            Number(Math.max(0.08, Math.min(0.92, v + dx)).toFixed(4))
+          );
+        }
+      }
+      for (const sp of scene.springs ?? []) {
+        if (sp.target === lyrObj.id && sp.prop === "x") {
+          sp.from = Number(Math.max(0.08, Math.min(0.92, sp.from + dx)).toFixed(4));
+          sp.to = Number(Math.max(0.08, Math.min(0.92, sp.to + dx)).toFixed(4));
+        }
+      }
+    }
+    if (Math.abs(dy) > 1e-5) {
+      for (const kf of scene.keyframes ?? []) {
+        if (kf.target === lyrObj.id && kf.prop === "y") {
+          kf.values = kf.values.map((v) =>
+            Number(Math.max(0.08, Math.min(0.92, v + dy)).toFixed(4))
+          );
+        }
+      }
+      for (const sp of scene.springs ?? []) {
+        if (sp.target === lyrObj.id && sp.prop === "y") {
+          sp.from = Number(Math.max(0.08, Math.min(0.92, sp.from + dy)).toFixed(4));
+          sp.to = Number(Math.max(0.08, Math.min(0.92, sp.to + dy)).toFixed(4));
+        }
+      }
+    }
+  };
+
   for (let iter = 0; iter < 6; iter++) {
     const rep = validateSceneTs(scene);
     if (rep.valid) break;
@@ -956,10 +997,7 @@ export function projectSceneConstraintsTs(
       else if (maxY > safeHi) shiftY = safeHi - maxY;
 
       if (Math.abs(shiftX) > 1e-5 || Math.abs(shiftY) > 1e-5) {
-        lyr.center = [
-          Number(Math.max(0.08, Math.min(0.92, lyr.center[0] + shiftX)).toFixed(4)),
-          Number(Math.max(0.08, Math.min(0.92, lyr.center[1] + shiftY)).toFixed(4)),
-        ];
+        translateLayer(lyr, shiftX, shiftY);
       }
     }
 
@@ -990,13 +1028,13 @@ export function projectSceneConstraintsTs(
             const penX = inter.width + 0.016;
             const penY = inter.height + 0.016;
             if (penX <= penY) {
-              const sgn = lb.center[0] >= la.center[0] ? 1 : -1;
-              la.center = [Number((la.center[0] - 0.5 * sgn * penX).toFixed(4)), la.center[1]];
-              lb.center = [Number((lb.center[0] + 0.5 * sgn * penX).toFixed(4)), lb.center[1]];
+              const sgn = sb.cx >= sa.cx ? 1 : -1;
+              translateLayer(la, -0.5 * sgn * penX, 0);
+              translateLayer(lb, 0.5 * sgn * penX, 0);
             } else {
-              const sgn = lb.center[1] >= la.center[1] ? 1 : -1;
-              la.center = [la.center[0], Number((la.center[1] - 0.5 * sgn * penY).toFixed(4))];
-              lb.center = [lb.center[0], Number((lb.center[1] + 0.5 * sgn * penY).toFixed(4))];
+              const sgn = sb.cy >= sa.cy ? 1 : -1;
+              translateLayer(la, 0, -0.5 * sgn * penY);
+              translateLayer(lb, 0, 0.5 * sgn * penY);
             }
           }
         }

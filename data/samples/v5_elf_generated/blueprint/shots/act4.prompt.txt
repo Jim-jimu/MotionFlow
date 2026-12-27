@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) schematic blueprint specification scene: Act 4 of 6 (layer_explode): Stage an isometric three-layer architecture separation diagram with staggered leader callouts with a central hero headline that docks upward to the top header. Slots: s_tag(tag,8em) s_head(title,8em) s_sub(sub,10em) s_stage(stages3,3em) s_take(takeaway,11em). Data: val=0.

@@ -1,0 +1,89 @@
+{
+  "film_title": "Edge NPU: 算力下沉革命",
+  "logline": "从云端高延迟痛点切入，揭示端侧存算一体、稀疏调度与零拷贝三层架构如何重塑推理效率，最终实现4.2倍吞吐提升与99.8%帧率稳定的量化实证。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "ACT 01 · 困境",
+      "headline": "云端推理遭遇瓶颈",
+      "sub_headline": "数据往返导致响应滞后",
+      "stage_text": "发起请求::毫秒级等待|网络传输::带宽耗尽|返回结果::画面卡顿",
+      "stage_sub": "",
+      "takeaway": "传统云架构已无法支撑实时交互需求",
+      "metrics": [
+        0,
+        50,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "ACT 02 · 破局",
+      "headline": "算力下沉至端侧",
+      "sub_headline": "摒弃远程依赖转向本地计算",
+      "stage_text": "云端高延迟不可控|端侧低延迟更稳定",
+      "stage_sub": "远程传输瓶颈|片上直接处理",
+      "takeaway": "将推理引擎植入芯片内部是根本解法",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "ACT 03 · 机制",
+      "headline": "三步重构数据流",
+      "sub_headline": "核心工作机制层层递进",
+      "stage_text": "存算一体::消除搬运|稀疏调度::只算有效|硬件零拷::直达输出",
+      "stage_sub": "",
+      "takeaway": "通过架构创新彻底打通数据通路",
+      "metrics": [
+        1,
+        10,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "ACT 04 · 架构",
+      "headline": "三层立体架构",
+      "sub_headline": "拆解NPU内部空间布局",
+      "stage_text": "应用层::任务分发|逻辑层::矩阵运算|物理层::存储耦合",
+      "stage_sub": "",
+      "takeaway": "垂直整合实现极致能效比",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "ACT 05 · 实证",
+      "headline": "性能全面碾压",
+      "sub_headline": "新旧方案量化数据对比",
+      "stage_text": "传统云端基线|新一代端侧NPU",
+      "stage_sub": "吞吐量受限且波动大|吞吐提升四倍且稳定",
+      "takeaway": "实测数据显示性能呈指数级跃升",
+      "metrics": [
+        22,
+        94
+      ],
+      "highlight_val": 4.2
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "ACT 06 · 终局",
+      "headline": "极致流畅体验",
+      "sub_headline": "达成率锁定最终成果",
+      "stage_text": "99.8%",
+      "stage_sub": "帧率稳定达成",
+      "takeaway": "端侧神经芯片定义下一代智能终端标准",
+      "metrics": [],
+      "highlight_val": 99.8
+    }
+  ]
+}

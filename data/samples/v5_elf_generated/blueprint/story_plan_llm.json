@@ -1,0 +1,89 @@
+{
+  "film_title": "具身协同：蓝图重构",
+  "logline": "从模块割裂的僵硬痛点出发，通过三层解构实现99.5%零碰撞平衡稳定率的工程突破。",
+  "acts": [
+    {
+      "act_id": "act1",
+      "archetype": "handscroll_stage",
+      "chapter_tag": "SPEC 01 · 现状",
+      "headline": "传统控制僵化失衡",
+      "sub_headline": "模块割裂导致动作生硬",
+      "stage_text": "感知滞后::数据孤岛|决策断层::指令冲突|执行失调::重心偏移",
+      "stage_sub": "",
+      "takeaway": "独立模块无法应对复杂动态环境",
+      "metrics": [
+        0,
+        50,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act2",
+      "archetype": "kinetic_flip",
+      "chapter_tag": "SPEC 02 · 破局",
+      "headline": "全身协同架构革新",
+      "sub_headline": "打破壁垒实现端到端联动",
+      "stage_text": "离散指令拼接易失稳|连续力矩流全域协同",
+      "stage_sub": "刚性耦合缺陷|柔性自适应优势",
+      "takeaway": "从局部响应转向整体动态平衡",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act3",
+      "archetype": "process_flow",
+      "chapter_tag": "SPEC 03 · 机制",
+      "headline": "三步闭环实时调控",
+      "sub_headline": "感知到执行的毫秒级链路",
+      "stage_text": "多模态融合::全域感知|力矩映射::平滑过渡|包络约束::安全边界",
+      "stage_sub": "",
+      "takeaway": "建立感知-规划-执行的高速回路",
+      "metrics": [
+        1,
+        10,
+        100
+      ],
+      "highlight_val": 100
+    },
+    {
+      "act_id": "act4",
+      "archetype": "layer_explode",
+      "chapter_tag": "SPEC 04 · 架构",
+      "headline": "三层解构系统内核",
+      "sub_headline": "立体分层确保逻辑清晰",
+      "stage_text": "感知层::视觉触觉输入|力矩层::关节动力分配|安全层::碰撞检测拦截",
+      "stage_sub": "",
+      "takeaway": "各层独立运算又紧密咬合",
+      "metrics": [],
+      "highlight_val": 0
+    },
+    {
+      "act_id": "act5",
+      "archetype": "split_vs",
+      "chapter_tag": "SPEC 05 · 实证",
+      "headline": "稳定性量化对比",
+      "sub_headline": "新旧方案性能显著差异",
+      "stage_text": "传统基线方案|新一代协同方案",
+      "stage_sub": "频繁跌倒风险高|零碰撞运行极稳",
+      "takeaway": "实测数据显示稳定性大幅提升",
+      "metrics": [
+        65,
+        99
+      ],
+      "highlight_val": 1.5
+    },
+    {
+      "act_id": "act6",
+      "archetype": "ring",
+      "chapter_tag": "SPEC 06 · 终局",
+      "headline": "达成极致平衡",
+      "sub_headline": "定义具身智能新标准",
+      "stage_text": "99.5%",
+      "stage_sub": "零碰撞稳定率",
+      "takeaway": "精准控制重塑机器人运动能力",
+      "metrics": [],
+      "highlight_val": 99.5
+    }
+  ]
+}

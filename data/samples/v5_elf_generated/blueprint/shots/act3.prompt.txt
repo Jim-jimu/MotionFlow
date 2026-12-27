@@ -1,0 +1,1 @@
+Choreograph a 3.6s (108-frame) schematic blueprint specification scene: Act 3 of 6 (process_flow): Stage a sequential three-stage causal mechanism chain with animated bridges with a central hero headline that docks upward to the top header. Slots: s_tag(tag,8em) s_head(title,8em) s_sub(sub,11em) s_stage(stages3,5em) s_take(takeaway,15em). Data: series=1,10,100 val=100.

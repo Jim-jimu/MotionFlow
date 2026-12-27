@@ -1,0 +1,1273 @@
+{
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "totalFrames": 573,
+  "durationSec": 19.1,
+  "title": "C2VC-0454-t2v",
+  "theme": "c2vc_storyboard",
+  "style": "ink",
+  "palette": [
+    "#F2ECDE",
+    "#161412",
+    "#B02E22",
+    "#5A554C"
+  ],
+  "shots": [
+    {
+      "id": "act1",
+      "title": "Opening question title reveal",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "biomed_science",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "ACT 01",
+          "s_head": "OPENING QUESTION TIT",
+          "s_sub": "Opening question title",
+          "s_take": "Final editorial manifesto and",
+          "s_stage": "Opening Question::title reveal|Idea Card::grid dealing and|Three-Dimensiona::card carousel scroll"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.78,
+              0.45
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act2",
+      "title": "Idea card grid dealing and arrangement",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              -0.008,
+              0.003
+            ],
+            [
+              0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "ACT 02",
+          "s_head": "IDEA CARD GRID",
+          "s_sub": "Idea card grid dealing and",
+          "s_take": "Final editorial manifesto and",
+          "s_stage": "Before: title reveal|Now: card carousel scroll",
+          "s_stage_sub": "Legacy Bottleneck|Verified Flow"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "kinetic_flip",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.76,
+              0.42
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act3",
+      "title": "Three-dimensional perspective card carousel scroll",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1.04,
+            1
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "ACT 03",
+          "s_head": "THREE-DIMENSIONAL",
+          "s_sub": "Three-dimensional",
+          "s_take": "Final editorial manifesto and",
+          "s_stage": "Opening Question::title reveal|Idea Card::grid dealing and|Three-Dimensiona::card carousel scroll"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "process_flow",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act4",
+      "title": "Specific knowledge definition and interactive formula assembly",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            0.98,
+            1.03
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.01,
+              0.003
+            ],
+            [
+              -0.01,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "ACT 04",
+          "s_head": "SPECIFIC KNOWLEDGE",
+          "s_sub": "Specific knowledge",
+          "s_take": "Final editorial manifesto and",
+          "s_stage": "Opening Question::title reveal|Idea Card::grid dealing and|Three-Dimensiona::card carousel scroll"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.19,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "layer_explode",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.78,
+              0.45
+            ],
+            "color": 1
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.84,
+            "to": 0.8,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act5",
+      "title": "Leverage list selection and dark mode transition",
+      "transition": "ink-bloom",
+      "transitionFrames": 15,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#F4EBD9",
+          "#181512",
+          "#C03628",
+          "#60574A"
+        ],
+        "slots": {
+          "s_tag": "ACT 05",
+          "s_head": "LEVERAGE LIST SELECT",
+          "s_sub": "Leverage list selection and",
+          "s_take": "Final editorial manifesto and",
+          "s_stage": "Opening Question|Three-Dimensiona",
+          "s_stage_sub": "title reveal|card carousel scroll"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.088
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "shape": "rounded",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.44
+            ],
+            "fontPx": 58,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "split_vs",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              22,
+              55
+            ],
+            "val": 2.5,
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.5,
+              0.545
+            ],
+            "size": [
+              0.8,
+              0.43
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "b_tag",
+            "prop": "x",
+            "from": 0.15,
+            "to": 0.19,
+            "at": 0,
+            "stiffness": 170,
+            "damping": 20,
+            "mass": 1
+          },
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 152,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "y",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.44,
+              0.44,
+              0.182,
+              0.182
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.06,
+              1.06,
+              0.82,
+              0.82
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    },
+    {
+      "id": "act6",
+      "title": "Multiplane horizontal leverage card slide",
+      "transition": "none",
+      "transitionFrames": 0,
+      "scene": {
+        "fps": 30,
+        "frames": 108,
+        "size": [
+          1920,
+          1080
+        ],
+        "safe": 0.045,
+        "theme": "precision_robotics",
+        "style": "ink",
+        "atmo": "ink",
+        "cam": {
+          "zoom": [
+            1,
+            1.04
+          ],
+          "rx": [
+            0,
+            0
+          ],
+          "ry": [
+            0,
+            0
+          ],
+          "pan": [
+            [
+              0.008,
+              0.003
+            ],
+            [
+              -0.008,
+              -0.003
+            ]
+          ]
+        },
+        "palette": [
+          "#EAE0C8",
+          "#1A1714",
+          "#A62B1F",
+          "#635B4E"
+        ],
+        "slots": {
+          "s_tag": "ACT 06",
+          "s_head": "MULTIPLANE HORIZONTA",
+          "s_sub": "Multiplane horizontal",
+          "s_stage": "91%",
+          "s_stage_sub": "4D VALIDITY RATE",
+          "s_take": "Final editorial manifesto and"
+        },
+        "layers": [
+          {
+            "id": "b_tag",
+            "kind": "badge",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_tag",
+            "fade": [
+              0,
+              10
+            ],
+            "center": [
+              0.8,
+              0.1
+            ],
+            "fontPx": 20,
+            "color": 2
+          },
+          {
+            "id": "h_main",
+            "kind": "poster_title",
+            "show": [
+              0,
+              108
+            ],
+            "slot": "s_head",
+            "subSlot": "s_sub",
+            "fade": [
+              0,
+              12
+            ],
+            "center": [
+              0.5,
+              0.3115
+            ],
+            "size": [
+              0.38,
+              0.26
+            ],
+            "fontPx": 56,
+            "color": 1
+          },
+          {
+            "id": "v_stage",
+            "kind": "stopwatch_dial",
+            "show": [
+              22,
+              108
+            ],
+            "slot": "s_stage",
+            "subSlot": "s_stage_sub",
+            "data": [
+              36,
+              91
+            ],
+            "fade": [
+              22,
+              34
+            ],
+            "center": [
+              0.2454,
+              0.6685
+            ],
+            "size": [
+              0.33,
+              0.46
+            ],
+            "color": 2
+          },
+          {
+            "id": "c_foot",
+            "kind": "callout",
+            "show": [
+              60,
+              108
+            ],
+            "slot": "s_take",
+            "fade": [
+              60,
+              70
+            ],
+            "center": [
+              0.5246,
+              0.868
+            ],
+            "fontPx": 21,
+            "color": 2
+          }
+        ],
+        "springs": [
+          {
+            "target": "v_stage",
+            "prop": "scale",
+            "from": 0.9,
+            "to": 1,
+            "at": 22,
+            "stiffness": 155,
+            "damping": 19,
+            "mass": 1
+          },
+          {
+            "target": "c_foot",
+            "prop": "y",
+            "from": 0.895,
+            "to": 0.868,
+            "at": 60,
+            "stiffness": 180,
+            "damping": 20,
+            "mass": 1
+          }
+        ],
+        "keyframes": [
+          {
+            "target": "h_main",
+            "prop": "x",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              0.5,
+              0.5,
+              0.29,
+              0.29
+            ]
+          },
+          {
+            "target": "h_main",
+            "prop": "scale",
+            "frames": [
+              0,
+              15,
+              27,
+              108
+            ],
+            "values": [
+              1.04,
+              1.04,
+              0.86,
+              0.86
+            ]
+          }
+        ],
+        "checks": {
+          "minReadableFrames": 22,
+          "noOverlap": []
+        }
+      }
+    }
+  ]
+}
