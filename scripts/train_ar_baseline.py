@@ -69,7 +69,7 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--max-input-length", type=int, default=304)
-    parser.add_argument("--max-target-length", type=int, default=384)
+    parser.add_argument("--max-target-length", type=int, default=460)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--eval-every", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)

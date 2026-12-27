@@ -224,13 +224,13 @@ def eval_ar_on_split(
         t0 = time.perf_counter()
         with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
             if k_candidates <= 1:
-                gen_ids = ar_model.generate(**enc, max_new_tokens=384, do_sample=False, num_beams=1)
+                gen_ids = ar_model.generate(**enc, max_new_tokens=460, do_sample=False, num_beams=1)
                 decoded = tokenizer.batch_decode(gen_ids, skip_special_tokens=True)
                 cand_lists = [[d.strip()] for d in decoded]
             else:
                 gen_ids = ar_model.generate(
                     **enc,
-                    max_new_tokens=384,
+                    max_new_tokens=460,
                     do_sample=True,
                     temperature=0.75,
                     top_p=0.92,
@@ -316,9 +316,10 @@ def eval_ar_storyboards(
     tokenizer,
     device: torch.device,
     sb_rows: List[Dict[str, Any]],
+    k_candidates: int = 1,
     apply_projection: bool = False,
 ) -> Dict[str, Any]:
-    """Sequential shot-by-shot autoregressive generation for 30s 6-shot storyboards."""
+    """Sequential shot-by-shot autoregressive generation for 6-shot storyboards."""
     ar_model.eval()
     use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(device)[0] >= 8
     sb_ok = 0
@@ -335,28 +336,52 @@ def eval_ar_storyboards(
             shot_tot += 1
             s_prompt = s_meta.get("prompt") or s_meta["condition"]
             s_slots = s_meta.get("slots") or {}
+            req_s = set(s_slots.keys())
             s_ents = set(s_meta.get("required_entities") or [])
             tgt_f = int(s_meta["frames"])
             enc = tokenizer([s_prompt], return_tensors="pt", truncation=True, max_length=304).to(device)
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=use_bf16):
-                g_ids = ar_model.generate(**enc, max_new_tokens=384, do_sample=False, num_beams=1)
-            pred = tokenizer.decode(g_ids[0], skip_special_tokens=True).strip()
-            if apply_projection:
-                pred = project_mfdsl_constraints(
-                    pred, s_slots, set(s_slots.keys()), tgt_f, required_entities=s_ents, prompt_text=s_prompt
-                )
-            sc, rep = validate_mfdsl(
-                pred, slots=s_slots, required_slots=set(s_slots.keys()), required_entities=s_ents
-            )
-            if rep.valid:
+                if k_candidates <= 1:
+                    g_ids = ar_model.generate(**enc, max_new_tokens=460, do_sample=False, num_beams=1)
+                    cands = [tokenizer.decode(g_ids[0], skip_special_tokens=True).strip()]
+                else:
+                    g_ids = ar_model.generate(
+                        **enc,
+                        max_new_tokens=460,
+                        do_sample=True,
+                        temperature=0.75,
+                        top_p=0.92,
+                        num_return_sequences=k_candidates,
+                    )
+                    cands = [tokenizer.decode(g, skip_special_tokens=True).strip() for g in g_ids]
+
+            best_sc = None
+            best_valid = False
+            best_rk = (-1, -1, -9999, -99999)
+            for raw_c in cands:
+                pred = raw_c
+                if apply_projection:
+                    pred = project_mfdsl_constraints(
+                        pred, s_slots, req_s, tgt_f, required_entities=s_ents, prompt_text=s_prompt
+                    )
+                sc, rep = validate_mfdsl(pred, slots=s_slots, required_slots=req_s, required_entities=s_ents)
+                rk = rank_validation_candidate(sc, rep)
+                if rk > best_rk:
+                    best_rk = rk
+                    best_sc = sc
+                    best_valid = bool(rep.valid and sc is not None)
+                if best_valid:
+                    break
+
+            if best_valid:
                 shot_ok += 1
-            if sc is not None:
-                sc.frames = tgt_f
+            if best_sc is not None:
+                best_sc.frames = tgt_f
                 is_last = idx == len(shot_batch) - 1
                 shots.append(
                     ShotSpec(
                         id=s_meta["shot_id"],
-                        scene=sc,
+                        scene=best_sc,
                         title=s_meta.get("event", ""),
                         transition="none" if is_last else s_meta.get("transition", "cross-fade"),
                         transition_frames=0 if is_last else 15,
@@ -486,17 +511,20 @@ def main() -> int:
             report["track_a1_test_ood"][ar_name] = m_ood
             report["track_a2_duration_compression"][ar_name] = m_ed
             report["track_b_c2vc_single"][ar_name] = m_c2
-            if ar_name in ("ar_t5_greedy_raw", "ar_t5_greedy_proj"):
+            if ar_name in ("ar_t5_greedy_raw", "ar_t5_greedy_proj", "ar_t5_sample_k4_proj"):
                 write_jsonl(pred_dir / f"{ar_name}_test_id.jsonl", p_id)
                 write_jsonl(pred_dir / f"{ar_name}_test_ood.jsonl", p_ood)
                 write_jsonl(pred_dir / f"{ar_name}_duration_edit.jsonl", p_ed)
                 write_jsonl(pred_dir / f"{ar_name}_c2vc_single.jsonl", p_c2)
 
         report["track_b_c2vc_30s_storyboard"]["ar_t5_sequential_6shots_raw"] = eval_ar_storyboards(
-            ar_model, tokenizer, device, c2vc_sb, apply_projection=False
+            ar_model, tokenizer, device, c2vc_sb, k_candidates=1, apply_projection=False
         )
         report["track_b_c2vc_30s_storyboard"]["ar_t5_sequential_6shots_proj"] = eval_ar_storyboards(
-            ar_model, tokenizer, device, c2vc_sb, apply_projection=True
+            ar_model, tokenizer, device, c2vc_sb, k_candidates=1, apply_projection=True
+        )
+        report["track_b_c2vc_30s_storyboard"]["ar_t5_k4_sequential_6shots_proj"] = eval_ar_storyboards(
+            ar_model, tokenizer, device, c2vc_sb, k_candidates=4, apply_projection=True
         )
         del ar_model
         if torch.cuda.is_available():
@@ -527,7 +555,7 @@ def main() -> int:
             report["track_a2_duration_compression"][name] = m_ed
             report["track_b_c2vc_single"][name] = m_c2
 
-            if name in ("elf_ode32_raw", "elf_ode32_proj", "elf_parallel_k4_raw", "motionflow_full_32steps"):
+            if name in ("elf_ode32_raw", "elf_ode32_proj", "elf_parallel_k4_raw", "elf_parallel_k4_proj", "motionflow_full_32steps"):
                 write_jsonl(pred_dir / f"{name}_test_id.jsonl", p_id)
                 write_jsonl(pred_dir / f"{name}_test_ood.jsonl", p_ood)
                 write_jsonl(pred_dir / f"{name}_duration_edit.jsonl", p_ed)
@@ -542,13 +570,14 @@ def main() -> int:
         m_ws, p_ws = eval_elf_on_split(elf_model, encoder, tokenizer, cfg, test_edit, ws_spec, args.batch_size, check_exact_frames=True)
         report["track_a2_duration_compression"][ws_name] = m_ws
 
-    # 4. Track B 30-Second 6-Shot Storyboard Batch-Parallel Generation (`Batch = 6` simultaneously!)
+    # 4. Track B 6-Act Storyboard Batch-Parallel Generation (`Batch = 6` simultaneously!)
     for sb_name, sb_spec in [
         ("elf_parallel_batch6_raw", SamplingSpec(mode="base", num_steps=32)),
         ("elf_parallel_batch6_proj", SamplingSpec(mode="post_repair", num_steps=32)),
         ("motionflow_full_parallel_batch6", SamplingSpec(mode="full", num_steps=32, branch_t=0.55, branch_candidates=4)),
+        ("elf_parallel_k4_batch6_proj", SamplingSpec(mode="parallel_proj", num_steps=32, parallel_particles=4)),
     ]:
-        print(f"[eval] Running 30s Multi-Shot Storyboards: {sb_name}...", flush=True)
+        print(f"[eval] Running 6-Act Multi-Shot Storyboards: {sb_name}...", flush=True)
         sb_outs = [
             guided_sample_storyboard(elf_model, encoder, tokenizer, row, cfg, sb_spec, seed=7000 + i)
             for i, row in enumerate(c2vc_sb)
@@ -565,8 +594,8 @@ def main() -> int:
             "latency_p50_sec": round(wt[len(wt) // 2], 4),
             "latency_p95_sec": round(wt[min(len(wt) - 1, int(len(wt) * 0.95))], 4),
         }
-        if sb_name == "motionflow_full_parallel_batch6":
-            write_jsonl(pred_dir / "motionflow_full_c2vc_storyboards.jsonl", sb_outs)
+        if sb_name in ("motionflow_full_parallel_batch6", "elf_parallel_k4_batch6_proj"):
+            write_jsonl(pred_dir / f"{sb_name}_c2vc_storyboards.jsonl", sb_outs)
 
     summary_path = out_dir / "eval_summary.json"
     summary_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
